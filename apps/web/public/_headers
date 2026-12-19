@@ -4,6 +4,10 @@
 /
   Link: </.well-known/api-catalog>; rel="api-catalog"
 
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600, no-transform
+
 /.well-known/api-catalog
   Content-Type: application/linkset+json
   Cache-Control: public, max-age=86400, no-transform
@@ -23,6 +27,18 @@
 /build-manifest.json
   Content-Type: application/json; charset=utf-8
   Cache-Control: no-store, no-transform
+
+/cli-manifest-public.pem
+  Content-Type: application/x-pem-file; charset=utf-8
+  Cache-Control: public, max-age=86400, no-transform
+
+/install-cli.sh
+  Content-Type: text/x-shellscript; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/install-cli.ps1
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
 
 /*
   X-Content-Type-Options: nosniff
@@ -55,4 +71,7 @@
   X-Robots-Tag: noindex, nofollow, noarchive
 
 /open/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/cli/*
   X-Robots-Tag: noindex, nofollow, noarchive

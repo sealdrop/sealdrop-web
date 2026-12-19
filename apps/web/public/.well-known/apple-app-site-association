@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["2J783TW2NB.io.sealdrop.app"],
+        "components": [
+          { "/": "/s/*" },
+          { "/": "/r/*" }
+        ]
+      }
+    ]
+  }
+}

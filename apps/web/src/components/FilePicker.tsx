@@ -53,13 +53,13 @@ export function FilePicker({ file, onFile }: Props) {
         />
         {file ? (
           <>
-            <span className="file-picker__icon" aria-hidden="true">📄</span>
+            <span className="file-picker__icon" aria-hidden="true">✓</span>
             <span className="file-picker__text">{file.name}</span>
             <span className="file-picker__hint">{formatBytes(file.size)} · {t("filePicker.tapToChange")}</span>
           </>
         ) : (
           <>
-            <span className="file-picker__icon" aria-hidden="true">📁</span>
+            <span className="file-picker__icon" aria-hidden="true">+</span>
             <span className="file-picker__text">{t("filePicker.tapToChoose")}</span>
             <span className="file-picker__hint">{t("filePicker.hint")}</span>
           </>

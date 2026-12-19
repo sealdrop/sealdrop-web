@@ -1,7 +1,16 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { formatExpiry, computePaddedTotalLength } from "./format.js";
 
 describe("formatExpiry", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-06-20T12:00:00.000Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("returns 'Open once' for remainingDownloads === 1", () => {
     const future = new Date(Date.now() + 86400000).toISOString();
     expect(formatExpiry(future, 1)).toBe("Open once");

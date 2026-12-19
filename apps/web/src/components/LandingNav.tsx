@@ -3,10 +3,13 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
+import { usePWAInstall } from "../lib/use-pwa-install.js";
 
 const FAB_ITEMS = [
   { to: "/how-it-works", labelKey: "landing.nav.howItWorks" },
   { to: "/security",     labelKey: "landing.nav.security" },
+  { to: "/cli",          labelKey: "landing.nav.cli" },
   { to: "/pro",          labelKey: "pro" },
   { to: "/receive",      labelKey: "landing.nav.createDropLink" },
   { to: "/send",         labelKey: "landing.nav.sendFile" },
@@ -15,6 +18,7 @@ const FAB_ITEMS = [
 export function LandingNav() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const { canInstall, install } = usePWAInstall();
 
   useEffect(() => {
     if (!open) return;
@@ -33,6 +37,7 @@ export function LandingNav() {
           <nav className="l-nav__links" aria-label="Landing navigation">
             <Link to="/how-it-works">{t("landing.nav.howItWorks")}</Link>
             <Link to="/security">{t("landing.nav.security")}</Link>
+            <Link to="/cli">{t("landing.nav.cli")}</Link>
             <Link to="/pro" className="l-nav__pro">
               <span>Pro</span>
               <span className="l-nav__pilot-badge"><i aria-hidden="true" />Pilot</span>
@@ -43,6 +48,7 @@ export function LandingNav() {
             <Link to="/send" className="l-nav__cta">{t("landing.nav.sendFile")}</Link>
           </div>
           <div className="l-nav__lang">
+            <ThemeToggle />
             <LanguageSwitcher />
           </div>
         </div>
@@ -70,6 +76,17 @@ export function LandingNav() {
               {to === "/pro" ? <><span>Pro</span><span className="l-nav__pilot-badge"><i aria-hidden="true" />Pilot</span></> : t(labelKey)}
             </Link>
           ))}
+          {canInstall && (
+            <button
+              className="l-fab__item l-fab__item--install"
+              style={{ "--i": FAB_ITEMS.length } as React.CSSProperties}
+              tabIndex={open ? 0 : -1}
+              type="button"
+              onClick={() => { void install(); setOpen(false); }}
+            >
+              {t("landing.nav.installApp")}
+            </button>
+          )}
         </div>
         <button
           className={`l-fab__trigger${open ? " l-fab__trigger--open" : ""}`}

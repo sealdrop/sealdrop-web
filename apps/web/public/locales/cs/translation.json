@@ -1,5 +1,6 @@
 {
   "common": {
+    "skipToContent": "Přejít na hlavní obsah",
     "back": "← Zpět",
     "goToSealDrop": "Přejít na SealDrop",
     "loading": "Načítání…",
@@ -19,7 +20,7 @@
     "openOnDevice": {
       "title": "Otevřít na jiném zařízení",
       "sendHint": "Chcete soubor otevřít na počítači? Vytvořte krátký kód místo kopírování dlouhého odkazu.",
-      "fileHint": "Chcete soubor raději stáhnout na počítači?",
+      "fileHint": "Chcete soubor raději stáhnout do počítače?",
       "createCode": "Vytvořit kód pro otevření",
       "creating": "Vytváření…",
       "error": "Nepodařilo se vytvořit kód pro otevření. Zkuste to znovu.",
@@ -28,7 +29,7 @@
       "onYourComputer": "na počítači",
       "step2": "Zadejte tento kód:",
       "expiryDuration": "10 minut",
-      "expires": "Platnost 10 minut.",
+      "expires": "Platnost: 10 minut.",
       "copyInstructions": "Zkopírovat pokyny",
       "instructionsText": "Poslal(a) jsem vám soubor přes SealDrop.\n\nPro otevření na počítači:\n1. Přejděte na https://sealdrop.io/open\n2. Zadejte tento kód: {{code}}\n\nPlatnost kódu vyprší za 10 minut.",
       "securityNote": "Tento kód otevírá stejný odkaz na soubor. Sdílejte ho pouze se zamýšleným příjemcem."
@@ -89,18 +90,18 @@
     "title": "Poslat soubor",
     "subtitle": "Zapečetěno ve vašem prohlížeči před odesláním.",
     "notePlaceholder": "Přidat poznámku (volitelné) — šifrováno end-to-end",
-    "sizePrivacy": "Soukromí velikosti",
+    "sizePrivacy": "Soukromí velikosti souboru",
     "padding": {
       "standard": "Standardní",
       "enhanced": "Rozšířené",
       "maximum": "Maximální",
       "descStandard": "Zaokrouhlí poslední blok na 4 KB",
-      "descEnhanced": "Zaokrouhlí upload na nejbližší 1 MB",
-      "descMaximum": "Zaokrouhlí upload na 10/50/100/500 MB nebo 1 GB",
-      "descFile": "odesláno ~{{size}}"
+      "descEnhanced": "Zaokrouhlí nahrávání na nejbližší 1 MB",
+      "descMaximum": "Zaokrouhlí nahrávání na 10/50/100/500 MB nebo 1 GB",
+      "descFile": "odesláno cca {{size}}"
     },
     "passphrase": {
-      "label": "Chránit heslem",
+      "label": "Chránit pomocí hesla",
       "placeholder": "Zadejte heslo (min. 8 znaků)",
       "tooShort": "Heslo musí mít alespoň 8 znaků."
     },
@@ -109,12 +110,19 @@
       "hint": "Po nahrání se vygeneruje krátký kód. Pošlete ho odděleně od odkazu."
     },
     "deleteLink": "Vygenerovat odkaz pro smazání",
+    "resume": {
+      "bannerTitle": "Přerušené nahrávání nalezeno.",
+      "bannerBody": "Znovu vyberte {{filename}} a pokračujte tam, kde jste skončili.",
+      "resumeBtn": "Pokračovat v nahrávání",
+      "dismiss": "Začít znovu",
+      "expiredError": "Předchozí nahrávání vypršelo — začněte prosím znovu."
+    },
     "sealBtn": "Zapečetit a sdílet",
     "sealing": "Pečetění souboru ve vašem prohlížeči…",
     "hashing": "Kontrola integrity souboru… {{pct}} %",
     "uploading": "Nahrávání zapečetěného souboru… {{pct}}%",
     "shared": {
-      "title": "Sdíleno do SealDrop",
+      "title": "Sdíleno přes SealDrop",
       "loaded": "Sdílený soubor je připraven. Zkontrolujte volby a zapečeťte ho.",
       "textOnly": "Sdílený text byl přidán jako šifrovaná poznámka. Pro pokračování vyberte soubor.",
       "empty": "Ze sdílení nic nepřišlo. Pro pokračování vyberte soubor.",
@@ -122,15 +130,15 @@
     },
     "safety": "Váš soubor je zašifrován před opuštěním vašeho zařízení.\nServer ukládá pouze zapečetěnou verzi.",
     "done": {
-      "title": "Soubor zapečetěn",
+      "title": "Soubor byl zapečetěn",
       "shareLink": "Odkaz ke sdílení",
       "shareLinkWarning": "Tento odkaz obsahuje klíčový materiál. Kdokoli s odkazem může soubor otevřít, pokud není vyžadován také přístupový kód nebo heslo.",
       "accessCode": "Přístupový kód",
       "accessCodeHint": "Pošlete přístupový kód odděleně od odkazu — oba jsou potřeba pro otevření souboru.",
       "accessCodeWarning": "Zacházejte s tímto kódem jako s tajemstvím. Pošlete ho jiným kanálem než odkaz.",
-      "deleteLink": "Odkaz pro smazání (uchovejte soukromý)",
+      "deleteLink": "Odkaz pro smazání (uchovejte ho soukromý)",
       "deleteLinkWarning": "Tento odkaz může trvale smazat zašifrovaný soubor. Uchovejte ho soukromě.",
-      "safetyBase": "Zamčeno ve vašem prohlížeči · Smazáno po vypršení",
+      "safetyBase": "Uzamčeno ve vašem prohlížeči · Smazáno po vypršení",
       "safetyCode": "K otevření souboru jsou potřeba odkaz i přístupový kód",
       "safetyPassphrase": "K otevření souboru je vyžadováno heslo",
       "safetyDefault": "Kdokoli s celým odkazem může soubor otevřít"
@@ -178,7 +186,7 @@
       "privateBrowsingHint": "Velké soubory nemusí v soukromém prohlížení fungovat. Pro nejlepší zážitek použijte běžné okno."
     },
     "done": {
-      "title": "Soubor otevřen",
+      "title": "Soubor byl otevřen",
       "subtitle": "Stahování by mělo začít.",
       "integrityOk": "Integrita ověřena — soubor odpovídá odeslanému.",
       "integrityFailed": "Upozornění: tento soubor může být neúplný nebo poškozený. Zkuste jej stáhnout znovu.",
@@ -187,7 +195,7 @@
   },
   "receive": {
     "title": "Přijmout soubor",
-    "subtitle": "Vytvořte soukromý odkaz pro příjem. Jen vy odemknete, co dorazí.",
+    "subtitle": "Vytvořte soukromý odkaz pro příjem. Jen vy odemknete doručené soubory.",
     "creating": "Vytváření příjmového místa…",
     "createBtn": "Vytvořit odkaz pro příjem",
     "safety": "Váš soukromý klíč je vygenerován ve vašem prohlížeči a nikdy není odeslán na server.",
@@ -198,20 +206,20 @@
       "subtitle": "Sdílejte odkaz pro příjem. Vlastnický odkaz uchovejte soukromý.",
       "dropLabel": "Odkaz pro příjem — bezpečný ke sdílení",
       "warning": "⚠️ Uchovejte soukromý. Vlastnický odkaz je jediný způsob, jak odemknout soubory zaslané vám. Uložte ho na bezpečné místo — nelze ho obnovit.",
-      "ownerLabel": "Vlastnický odkaz — soukromý",
-      "ownerLinkWarning": "Tento odkaz obsahuje váš soukromý klíč. Kdokoli s ním může odemknout soubory poslané do tohoto přijímacího místa.",
-      "safety": "Soubory nahrané sem jsou zapečetěny před odesláním.\nJen váš vlastnický odkaz je může odemknout."
+      "ownerLabel": "Odkaz vlastníka — soukromý",
+      "ownerLinkWarning": "Tento odkaz obsahuje váš soukromý klíč. Kdokoli, kdo ho má, může odemknout soubory poslané do tohoto místa pro příjem.",
+      "safety": "Soubory nahrané sem jsou zapečetěny před odesláním.\nOdemknout je může jen váš odkaz vlastníka."
     },
     "errorUpgrade": "Tento odkaz používá novější šifrovací protokol. Obnovte stránku a aktualizujte SealDrop."
   },
   "drop": {
     "loading": "Načítání příjmového místa…",
     "closed": {
-      "title": "Příjmové místo uzavřeno",
-      "subtitle": "Toto místo již nepřijímá soubory."
+      "title": "Místo pro příjem je uzavřeno",
+      "subtitle": "Toto místo už nepřijímá soubory."
     },
     "done": {
-      "title": "Soubor zapečetěn a odeslán",
+      "title": "Soubor byl zapečetěn a odeslán",
       "subtitle": "Příjemce ho bude moci odemknout pomocí svého vlastnického odkazu."
     },
     "ready": {
@@ -226,16 +234,16 @@
     "unsupported": "Toto místo pro příjem používá novější šifrovací protokol. Obnovte stránku a aktualizujte SealDrop."
   },
   "owner": {
-    "loading": "Načítání vašeho příjmového místa…",
+    "loading": "Načítání vašeho místa pro příjem…",
     "error": {
       "title": "Pohled vlastníka",
       "missingKey": "Tento odkaz je neúplný. V URL chybí soukromý klíč.",
-      "expired": "Toto příjmové místo již není dostupné.",
+      "expired": "Toto místo pro příjem už není dostupné.",
       "loadFailed": "Nepodařilo se načíst soubory. Zkuste to znovu."
     },
     "title": "Vaše zapečetěné soubory",
     "subtitle": "Soubory jsou odemknuty ve vašem prohlížeči pomocí vašeho soukromého klíče.",
-    "empty": "Zatím nebyly nahrány žádné soubory.\nUchovejte tuto stránku nebo váš vlastnický odkaz.",
+    "empty": "Zatím nebyly nahrány žádné soubory.\nUchovejte tuto stránku nebo odkaz vlastníka.",
     "sealedFile": "Zapečetěný soubor {{n}}",
     "fileUnavailable": "Soubor již není dostupný.",
     "unlockFailed": "Odemčení selhalo. Odkaz nebo soubor může být poškozený.",
@@ -261,16 +269,19 @@
     "nav": {
       "howItWorks": "Jak to funguje",
       "security": "Zabezpečení",
+      "cli": "CLI",
       "createDropLink": "Vytvořit odkaz pro příjem",
       "sendFile": "Poslat soubor",
-      "menu": "Otevřít menu"
+      "menu": "Otevřít menu",
+      "installApp": "Nainstalovat aplikaci",
+      "installIOSHint": "Klepněte na Sdílet → Přidat na plochu"
     },
     "home": {
-      "subtitle": "Pošlete nebo přijměte zapečetěný soubor.<br />Bez účtu. Zmizí po použití.",
+      "subtitle": "Pošlete nebo přijměte zapečetěný soubor.<br />Bez účtu. Po použití zmizí.",
       "sendTitle": "Poslat soubor",
-      "sendDesc": "Zapečetěte soubor a sdílejte odkaz. Po použití zmizí.",
+      "sendDesc": "Zapečeťte soubor a sdílejte odkaz. Po použití zmizí.",
       "receiveTitle": "Přijmout soubor",
-      "receiveDesc": "Vytvořte soukromý odkaz pro příjem. Jen vy odemknete, co dorazí.",
+      "receiveDesc": "Vytvořte soukromý odkaz pro příjem. Jen vy odemknete doručené soubory.",
       "safety": "Soubory jsou zamčeny ve vašem prohlížeči před nahráním.<br />Server nikdy nevidí obsah souborů ani klíče."
     },
     "footer": {
@@ -351,8 +362,13 @@
       "linkPrivacy": "Zásady ochrany osobních údajů",
       "linkSource": "Zdrojový kód frontendu"
     },
+    "cliTeaser": {
+      "heading": "SealDrop z vašeho terminálu",
+      "body": "Odesílejte a přijímejte šifrované soubory bez otevření prohlížeče. Bez API klíče.",
+      "learnMore": "Zjistit více"
+    },
     "cta": {
-      "eyebrow": "Připraveni",
+      "eyebrow": "Připraveni?",
       "heading": "Zapečeťte jeden soubor. Sdílejte jeden odkaz. Hotovo.",
       "sendBtn": "Poslat soubor",
       "dropBtn": "Vytvořit odkaz pro příjem"
@@ -360,7 +376,7 @@
   },
   "howItWorks": {
     "eyebrow": "Jak to funguje",
-    "heading": "Krok za krokem.",
+    "heading": "Krok za krokem",
     "tabSend": "Poslat soubor",
     "tabReceive": "Režim příjmu",
     "send": {
@@ -369,13 +385,13 @@
       "s2Title": "Prohlížeč vygeneruje jednorázový klíč",
       "s2Body": "Kryptograficky náhodný 256bitový klíč je vytvořen lokálně pomocí Web Crypto API. Nikdy se nedostane na server.",
       "s3Title": "Šifrování probíhá ve vašem prohlížeči",
-      "s3Body": "Obsah souboru a název jsou zašifrovány pomocí AES-GCM před jakýmkoliv síťovým požadavkem. Nic neopouští nešifrované.",
+      "s3Body": "Obsah souboru a název jsou zašifrovány pomocí AES-GCM před jakýmkoli síťovým požadavkem. Nic neopouští nešifrované.",
       "s4Title": "Na server se nahrává pouze šifrovaný obsah",
       "s4Body": "Šifrovaný blob a šifrovaná metadata jsou odeslána na server. Server ukládá bajty, které nemůže číst.",
       "s5Title": "Získáte odkaz ke sdílení",
       "s5Body": "Dešifrovací klíč žije v URL fragmentu (části za #). Prohlížeče nikdy nezahrnují fragmenty do HTTP požadavků, takže server klíč nikdy nevidí.",
-      "s6Title": "Příjemce dešifruje lokálně",
-      "s6Body": "Když někdo otevře odkaz, prohlížeč přečte klíč z fragmentu a dešifruje soubor na jejich zařízení. V tomto kroku se na server nic neposílá.",
+      "s6Title": "Příjemce dešifruje soubor lokálně",
+      "s6Body": "Když někdo otevře odkaz, prohlížeč přečte klíč z fragmentu a dešifruje soubor na svém zařízení. V tomto kroku se na server nic neposílá.",
       "s7Title": "Soubor zmizí",
       "s7Body": "Po prvním stažení nebo dosažení časového limitu server trvale smaže šifrovaný blob a záznam v databázi."
     },
@@ -383,17 +399,17 @@
       "s1Title": "Vytvořte odkaz pro příjem",
       "s1Body": "Váš prohlížeč vygeneruje hybridní pár klíčů X-Wing (ML-KEM-768 + X25519). Veřejný klíč je odeslán na server; soukromý klíč zůstává ve vašem prohlížeči a objeví se pouze ve vašem odkazu vlastníka.",
       "s2Title": "Váš soukromý klíč zůstává u vás",
-      "s2Body": "Soukromý klíč se objevuje pouze v URL fragmentu vašeho vlastnického odkazu. Server nemá kopii. Ztráta vlastnického odkazu znamená ztrátu schopnosti dešifrovat přijaté soubory.",
+      "s2Body": "Soukromý klíč se objevuje pouze ve fragmentu URL vašeho odkazu vlastníka. Server nemá kopii. Ztráta odkazu vlastníka znamená ztrátu schopnosti dešifrovat přijaté soubory.",
       "s3Title": "Sdílejte odkaz pro příjem",
       "s3Body": "Odkaz pro příjem obsahuje pouze náhodné ID, bez klíčů. Kdokoli s tímto odkazem může nahrát zašifrovaný soubor.",
       "s4Title": "Nahrávající šifrují na váš veřejný klíč",
-      "s4Body": "Prohlížeč každého nahrávajícího načte váš veřejný klíč, vygeneruje náhodný AES klíč pro soubor a soubor jím zašifruje.",
+      "s4Body": "Prohlížeč každého, kdo nahrává soubor, načte váš veřejný klíč, vygeneruje náhodný AES klíč pro soubor a soubor jím zašifruje.",
       "s5Title": "Klíč souboru je zabalen do vašeho veřejného klíče",
       "s5Body": "AES klíč souboru je pro vás zašifrován pomocí hybridní výměny X-Wing, odvození klíče HKDF-SHA-256 a zabalení AES-256-GCM. Rozbalit ho může pouze váš soukromý klíč.",
       "s6Title": "Server ukládá pouze šifrovaný obsah",
-      "s6Body": "Server drží zašifrovaný soubor a zabalený klíč. Bez vašeho soukromého klíče není ani jedno čitelné, ani pro server.",
+      "s6Body": "Server uchovává zašifrovaný soubor a zabalený klíč. Bez vašeho soukromého klíče není čitelné ani jedno z toho, a to ani pro server.",
       "s7Title": "Dešifrujete pomocí vlastnického odkazu",
-      "s7Body": "Otevřením vlastnického odkazu prohlížeč extrahuje váš soukromý klíč z fragmentu, rozbalí klíč souboru a dešifruje soubor lokálně."
+      "s7Body": "Po otevření odkazu vlastníka prohlížeč extrahuje váš soukromý klíč z fragmentu, rozbalí klíč souboru a dešifruje soubor lokálně."
     },
     "expiry": {
       "eyebrow": "Vypršení a smazání",
@@ -401,9 +417,9 @@
       "sendTitle": "Možnosti vypršení odesílání",
       "sendBody": "Otevřít jednou (výchozí), 1 hodina, 1 den nebo 7 dní. Soubor je smazán, jakmile je splněna první podmínka.",
       "receiveTitle": "Limity příjmového místa",
-      "receiveBody": "Přijmout 1 soubor (výchozí) nebo až 3 soubory. Příjmová místa vyprší dnes nebo za 7 dní, podle toho co nastane dříve.",
+      "receiveBody": "Přijmout 1 soubor (výchozí) nebo až 3 soubory. Místa pro příjem vyprší dnes nebo za 7 dní, podle toho, co nastane dříve.",
       "deletionTitle": "Co znamená smazání",
-      "deletionBody": "Šifrovaný blob je odstraněn z úložiště a databázový záznam je trvale vymazán. Žádná záloha, žádné obnovení, žádná stopa."
+      "deletionBody": "Šifrovaný blob je odstraněn z úložiště a databázový záznam je trvale vymazán. Žádná záloha, žádné obnovení, žádné stopy."
     },
     "securityLink": "Přečíst bezpečnostní model"
   },
@@ -428,10 +444,10 @@
     },
     "noWarranty": {
       "heading": "Bez záruky",
-      "body": "Služba je poskytována „tak, jak je“, bez jakékoli záruky. Nezaručujeme dostupnost, trvanlivost ani doručení. Soubory mohou být smazány dříve, než je jejich uvedená platnost, pokud služba zaznamenala technické problémy. Nepoužívejte SealDrop jako jedinou kopii důležitých dat."
+      "body": "Služba je poskytována „tak, jak je“, bez jakékoli záruky. Nezaručujeme dostupnost, trvanlivost ani doručení. Soubory mohou být smazány dříve, než vyprší jejich uvedená platnost, pokud služba zaznamená technické problémy. Nepoužívejte SealDrop jako jedinou kopii důležitých dat."
     },
     "takedowns": {
-      "heading": "Stahování obsahu a zneužití",
+      "heading": "Odstraňování obsahu a zneužití",
       "body1": "Vyhrazujeme si právo smazat soubory podle ID v reakci na věrohodná hlášení zneužití nebo zákonné požadavky, aniž bychom potvrzovali nebo prozrazovali obsah jakéhokoli souboru. Protože jsou soubory šifrovány end-to-end, nemůžeme kontrolovat jejich obsah, ale můžeme je smazat podle ID.",
       "body2Before": "Chcete-li nahlásit zneužití nebo zaslat právní požadavek, navštivte stránku ",
       "body2Link": "zneužití a právní záležitosti",
@@ -479,7 +495,7 @@
     },
     "transparency": {
       "heading": "Transparentnost",
-      "body1": "Věříme v upřímnost ohledně našich schopností. Požadavky, které nás žádají o technicky nemožné věci — například dešifrování souboru nebo identifikaci uživatele — obdrží čestnou odpověď vysvětlující, proč nemůžeme vyhovět. Toto není právní ani politické stanovisko: je to důsledek způsobu, jakým šifrování funguje.",
+      "body1": "Věříme v upřímnost ohledně našich schopností. Na požadavky, které nás žádají o technicky nemožné věci — například dešifrování souboru nebo identifikaci uživatele — odpovíme upřímně a vysvětlíme, proč jim nemůžeme vyhovět. Toto není právní ani politické stanovisko: je to důsledek způsobu, jakým šifrování funguje.",
       "body2Before": "Úplný technický model najdete na stránce ",
       "body2Link": "zabezpečení",
       "body2After": "."
@@ -512,11 +528,11 @@
   "securityPage": {
     "hero": {
       "eyebrow": "Bezpečnostní model",
-      "heading": "Server by nikdy neměl přečíst váš soubor."
+      "heading": "Server by nikdy neměl mít možnost přečíst váš soubor."
     },
     "cards": {
       "encryptedEyebrow": "Šifrováno před nahráním",
-      "encryptedBody": "AES-GCM 256-bit ve vašem prohlížeči — ještě než jediný bajt opustí vaše zařízení. Server přijímá pouze ciphertext.",
+      "encryptedBody": "256bitový AES-GCM ve vašem prohlížeči — ještě než jediný bajt opustí vaše zařízení. Server přijímá pouze zašifrovaná data.",
       "cannotReadEyebrow": "Nemůžeme to přečíst",
       "cannotReadBody": "Na naše servery nikdy nedorazí žádné klíče, názvy souborů ani prostý text. Ani úplný výpis databáze neodhalí nic čitelného.",
       "linkIsKeyEyebrow": "Odkaz je klíč",
@@ -548,49 +564,50 @@
     "primitives": {
       "eyebrow": "Kryptografická primitiva",
       "heading": "Co šifruje váš soubor.",
-      "aesTitle": "AES-GCM 256-bit",
-      "aesBody": "Každý soubor je uzamčen 256-bitovým klíčem a 96-bitovým IV, oba vygenerované čerstvě pro každý soubor. AES-GCM zajišťuje důvěrnost i integritu: jakékoli narušení rozbije dešifrování.",
+      "aesTitle": "256bitový AES-GCM",
+      "aesBody": "Každý soubor je uzamčen 256bitovým klíčem a 96bitovým IV, oba vygenerované čerstvě pro každý soubor. AES-GCM zajišťuje důvěrnost i integritu: jakékoli narušení způsobí selhání dešifrování.",
       "ecdhTitle": "Hybridní KEM X-Wing (režim příjmu)",
       "ecdhBody": "Nové příjmové odkazy používají X-Wing, který kombinuje ML-KEM-768 (post-kvantový) s X25519. Odesílatel vytvoří nové sdílené tajemství, rozšíří ho pomocí HKDF-SHA-256 a zabalí AES klíč souboru pomocí AES-256-GCM. Nové odkazy standardně používají tento hybrid; starší odkazy P-256 zůstávají čitelné až do jejich vypršení.",
       "webCryptoTitle": "Web Crypto + připnutá knihovna X-Wing",
       "webCryptoBody": "AES-GCM, HKDF a starší P-256 běží ve vestavěném krypto enginu prohlížeče (Web Crypto). Protože prohlížeče zatím jednotně nevystavují ML-KEM, X-Wing používá připnutou JS implementaci přibalenou v aplikaci (žádné CDN); stejný formát je křížově testován proti Apple CryptoKit na iOS 26+."
     },
     "sizePrivacy": {
-      "eyebrow": "Soukromí velikosti",
-      "heading": "Ovládejte, co prozradí velikost vašeho nahrávání.",
+      "eyebrow": "Soukromí velikosti souboru",
+      "heading": "Ovládejte, co prozradí velikost vašeho nahraného souboru.",
       "standardTitle": "Standardní",
-      "standardBody": "Poslední blok souboru je doplněn na hranici 4 KB. Velikost nahrávání odpovídá skutečné velikosti souboru.",
+      "standardBody": "Poslední blok souboru je doplněn na hranici 4 KB. Velikost nahraných dat odpovídá skutečné velikosti souboru.",
       "enhancedTitle": "Rozšířené",
-      "enhancedBody": "Celé nahrávání je doplněno na nejbližší hranici 1 MB. Pozorovatel nedokáže rozlišit soubory v rámci stejného megabytu.",
+      "enhancedBody": "Celý nahrávaný soubor je doplněn na nejbližší hranici 1 MB. Pozorovatel nedokáže rozlišit soubory v rámci stejného megabytu.",
       "maximumTitle": "Maximální",
-      "maximumBody": "Nahrávání je doplněno na nejbližší skupinu: 10 MB, 50 MB, 100 MB, 500 MB nebo 1 GB. Mezera je vyplněna náhodnými daty, takže všechny soubory ve skupině vypadají na síti identicky.",
-      "note": "Veškeré doplnění používá kryptograficky náhodné výplně. Skutečná velikost souboru je uložena pouze v zašifrovaných metadatech, která server nemůže přečíst."
+      "maximumBody": "Nahrávaný soubor je doplněn na nejbližší skupinu: 10 MB, 50 MB, 100 MB, 500 MB nebo 1 GB. Mezera je vyplněna náhodnými daty, takže všechny soubory ve skupině vypadají na síti identicky.",
+      "note": "Veškeré doplnění používá kryptograficky náhodnou výplň. Skutečná velikost souboru je uložena pouze v zašifrovaných metadatech, která server nemůže přečíst."
     },
     "buildIdentity": {
       "eyebrow": "Identita sestavení",
       "heading": "Ověřte, co spouštíte.",
       "intro": "Klient, který zajišťuje šifrování, je identifikován svým commit hashem.",
-      "thisBuildLabel": "Toto sestavení.",
+      "thisBuildLabel": "Toto sestavení",
       "commit": "Commit",
       "builtAt": "sestaveno",
-      "checksumsLabel": "Kontrolní součty.",
+      "checksumsLabel": "Kontrolní součty",
       "checksumsBefore": "SHA-256 hashe nasazených klientských balíků jsou po každém sestavení zveřejněny na ",
       "checksumsMiddle": ". Stáhněte ho a spusťte ",
       "checksumsAfter": " proti místní kopii balíku, abyste potvrdili shodu souborů.",
-      "manifestLabel": "Podepsaný manifest sestavení.",
+      "manifestLabel": "Podepsaný manifest sestavení",
       "manifestBefore": "Každé sestavení také publikuje podepsaný manifest na ",
-      "manifestMiddle": " obsahující commit, čas sestavení a SHA-256 hashe jednotlivých souborů, podepsaný klíčem ECDSA, jehož veřejná část je zveřejněna na ",
-      "manifestAfter": ". Ověření podpisu potvrzuje, že manifest vznikl skutečnou build pipeline a nebyl při přenosu změněn.",
-      "verifyLabel": "Jak ověřit.",
+      "manifestMiddle": " obsahující commit, čas sestavení a SHA-256 hashe jednotlivých souborů, podepsaný klasickým klíčem ECDSA i post-kvantovým klíčem ML-DSA-65. Veřejné klíče jsou zveřejněny na ",
+      "manifestAfter": ". Ověření obou podpisů potvrzuje, že manifest vznikl skutečnou build pipeline, nebyl při přenosu změněn a zůstává odolný proti budoucímu kvantovému padělání.",
+      "verifyLabel": "Jak ověřit",
       "verifyBody": "Otevřete /checksums.txt, ověřte, že commit odpovídá sestavení zobrazenému zde, stáhněte uvedené JavaScriptové a CSS soubory a porovnejte jejich SHA-256 hashe. Neshoda znamená, že nasazený klient není sestavení popsané touto stránkou.",
-      "sourceLabel": "Zdrojový kód.",
+      "sourceLabel": "Zdrojový kód",
       "sourceBefore": "Kód klienta a šifrování v prohlížeči jsou zveřejněny na ",
       "sourceAfter": ". Tento repozitář je aktualizován pravidelně, nikoli automaticky zrcadlen, takže commit uvedený v podepsaném manifestu sestavení nemusí odpovídat commitu v tomto repozitáři – pro ověření produkčního sestavení porovnejte samotný kód, nikoli hashe commitů.",
-      "safeBrowsingLabel": "Externí kontrola.",
+      "safeBrowsingLabel": "Externí kontrola",
       "safeBrowsingBefore": "Reputaci sealdrop.io můžete také zkontrolovat ve službě ",
       "safeBrowsingAfter": ", nezávislé transparentní zprávě o známých nebezpečných webech.",
-      "safeUseLabel": "Pokyny pro bezpečné používání.",
-      "safeUseBody": "Pro vysoce citlivé soubory používejte důvěryhodné zařízení a profil prohlížeče s vypnutými rozšířeními. SealDrop nemůže chránit před malwarem, napadeným operačním systémem ani škodlivým rozšířením prohlížeče."
+      "safeUseLabel": "Pokyny pro bezpečné používání",
+      "safeUseBody": "Pro vysoce citlivé soubory používejte důvěryhodné zařízení a profil prohlížeče s vypnutými rozšířeními. SealDrop nemůže chránit před malwarem, napadeným operačním systémem ani škodlivým rozšířením prohlížeče.",
+      "manifestMiddle2": " a "
     },
     "threatModel": {
       "eyebrow": "Model hrozeb",
@@ -607,7 +624,7 @@
       "doesNotProtect": [
         "Osobou, která drží sdílecí odkaz — ta je zamýšleným příjemcem",
         "Napadeným prohlížečem nebo škodlivým rozšířením",
-        "Analýzou provozu: časy nahrávání a velikost přenosu jsou pozorovatelné. Rozšířený a maximální režim soukromí hrubí velikosti na 1 MB nebo pevné skupiny.",
+        "Analýzou provozu: časy nahrávání a velikost přenosu jsou pozorovatelné. Rozšířený a maximální režim soukromí zhrubují velikost na 1 MB nebo pevné skupiny.",
         "Právními žádostmi o smazání; v případě požadavku lze zašifrované soubory smazat",
         "Přístupem k infrastruktuře Cloudflare; Cloudflare provozuje výpočetní a úložnou vrstvu"
       ]
@@ -623,7 +640,7 @@
       "neverLeavesLabel": "Kód nikdy neopustí váš prohlížeč.",
       "neverLeavesBody": "Přístupový kód je použit lokálně k odvození obalovacího klíče přes PBKDF2-SHA256. Uložen je pouze zabalený klíčový materiál. SealDrop kód nikdy neuvidí.",
       "limitsLabel": "Omezení.",
-      "limitsBody": "Pomáhá to, pokud je odkaz vystaven v historii e-mailů, Slacku nebo náhledu odkazu. Nechrání to před napadeným zařízením nebo někým, kdo získal jak odkaz, tak kód."
+      "limitsBody": "Pomáhá to, pokud je odkaz odhalen v historii e-mailů, Slacku nebo náhledu odkazu. Nechrání to před napadeným zařízením nebo někým, kdo získal jak odkaz, tak kód."
     },
     "responsibilities": {
       "eyebrow": "Vaše odpovědnosti",
@@ -632,7 +649,7 @@
       "shareLinksLabel": "Sdílejte odkazy bezpečně.",
       "shareLinksBody": "Sdílecí odkazy posílejte přes Signal, iMessage nebo jiný end-to-end šifrovaný kanál. E-mail, Slack a obyčejné SMS odkaz odhalí — a odkaz je klíč.",
       "guardOwnerLabel": "Chraňte svůj vlastnický odkaz.",
-      "guardOwnerBody": "Vlastnický odkaz v režimu příjmu umožňuje plný přístup ke všem souborům v přijímacím místě. Nikdy ho nesdílejte. Pokud máte podezření na kompromitaci, zavřete přijímací místo a vytvořte nové.",
+      "guardOwnerBody": "Odkaz vlastníka v režimu příjmu umožňuje plný přístup ke všem souborům v místě pro příjem. Nikdy ho nesdílejte. Pokud máte podezření na kompromitaci, zavřete přijímací místo a vytvořte nové.",
       "deviceMattersLabel": "Vaše zařízení je důležité.",
       "deviceMattersBody": "Napadený operační systém nebo škodlivé rozšíření prohlížeče mohou před šifrováním přečíst klíče z paměti. SealDrop nemůže chránit před zařízením, které nekontrolujete."
     },
@@ -642,7 +659,7 @@
       "noAccountsTitle": "Žádné účty",
       "noAccountsBody": "Anonymní přenos souborů nevyžaduje e-mail, jméno ani heslo. Volitelný seznam zájemců o pilot Pro je veden odděleně od přenosů.",
       "noAnalyticsTitle": "Žádná analytika",
-      "noAnalyticsBody": "Žádné sledovací skripty třetích stran, žádné fingerprinting, žádné trvalé cookies. Stránka, kterou načtete, je stránka, kterou dostanete.",
+      "noAnalyticsBody": "Žádné sledovací skripty třetích stran, žádný fingerprinting, žádné trvalé cookies. Stránka, kterou načtete, je stránka, kterou dostanete.",
       "cloudflareTitle": "Infrastruktura Cloudflare",
       "cloudflareBody": "SealDrop běží na Cloudflare Workers, R2 a D1. Cloudflare zpracovává standardní HTTP metadata (IP adresy, časování, hlavičky), ale nikdy nevidí šifrovací klíče ani prostý obsah.",
       "fullPolicyBtn": "Celé zásady ochrany osobních údajů"
@@ -677,20 +694,69 @@
     },
     "cookies": {
       "title": "Cookies a sledování",
-      "body": "Nejsou nastaveny žádné sledovací cookies. Nenačítají se žádné analytické skripty ani reklamní skripty třetích stran. Neprovádí se žádné fingerprinting. Jediné úložiště prohlížeče, které se používá, je dočasný stav klíčů v paměti během aktivní šifrovací nebo dešifrovací relace."
+      "body": "Nejsou nastaveny žádné sledovací cookies. Nenačítají se žádné analytické skripty ani reklamní skripty třetích stran. Neprovádí se žádný fingerprinting. Jediné úložiště prohlížeče, které se používá, je dočasný stav klíčů v paměti během aktivní šifrovací nebo dešifrovací relace."
     },
     "rights": {
       "title": "Vaše práva",
-      "body": "Anonymní přenosy nejsou spojeny s vaší identitou. Pokud jste se přihlásili do pilotu Pro, můžete požádat o přístup, opravu nebo smazání kontaktního záznamu na pro@sealdrop.io."
+      "body": "Anonymní přenosy nejsou spojeny s vaší identitou. Pokud jste se přihlásili do pilotního programu Pro, můžete požádat o přístup, opravu nebo smazání kontaktního záznamu na pro@sealdrop.io."
     },
     "changes": {
       "title": "Změny těchto zásad",
-      "body": "Pokud se tyto zásady podstatně změní, tuto stránku aktualizujeme. Přihlášení do pilotu Pro vás nepřihlašuje k nesouvisejícím marketingovým e-mailům."
+      "body": "Pokud se tyto zásady podstatně změní, tuto stránku aktualizujeme. Přihlášení do pilotního programu Pro vás nepřihlašuje k nesouvisejícím marketingovým e-mailům."
     },
     "contact": {
       "title": "Kontakt",
       "bodyBefore": "Pro otázky o ochraně osobních údajů nebo nahlášení obav napište na ",
       "bodyAfter": "."
     }
+  },
+  "cliPage": {
+    "pageTitle": "CLI — SealDrop",
+    "hero": {
+      "kicker": "PŘÍKAZOVÝ ŘÁDEK",
+      "heading": "Šifrujte a odesílejte z terminálu",
+      "body": "Stejné šifrování jako ve webové aplikaci. Vhodné pro skripty, roury a bez API klíče.",
+      "installCmd": "$ npm install -g @sealdrop/cli",
+      "badgeNode": "Node.js 22+",
+      "badgeNoKey": "Bez API klíče",
+      "badgeOpen": "Otevřený zdrojový kód"
+    },
+    "commands": {
+      "eyebrow": "PŘÍKAZY",
+      "heading": "Vše, co potřebujete",
+      "sendTitle": "Odeslat",
+      "sendNote": "Vypršení: open-once · 1h · today · 3d · 7d. Výplň: standard · enhanced · maximum.",
+      "downloadTitle": "Stáhnout",
+      "downloadNote": "Přenos proudem, lokální dešifrování a ověření SHA-256 před uložením.",
+      "utilTitle": "Nástroje",
+      "utilNote": "Handoff kódy jsou jednorázové a server je nevidí."
+    },
+    "auth": {
+      "eyebrow": "AUTORIZACE",
+      "heading": "Žádný API klíč, nikdy",
+      "point1before": "Pokud je aktivní ochrana botů, CLI otevře ",
+      "point1after": " ve vašem prohlížeči",
+      "point2": "Dokončete jednoklíkové Turnstile ověření a získáte krátkodobý, jednorázový upload grant",
+      "point3": "Grant je vázán na velikost souboru a preset vypršení — platí 5 minut, jednorázové použití",
+      "point4": "Nic se nezapisuje na disk"
+    },
+    "automation": {
+      "eyebrow": "AUTOMATIZACE",
+      "heading": "Skripty a vlastní server",
+      "examplesTitle": "Příklady",
+      "note": "--json udržuje stdout čitelný pro stroje; průběh jde na stderr. Instance bez Turnstile přeskočí krok autorizace v prohlížeči."
+    },
+    "cta": {
+      "eyebrow": "ZAČÍT",
+      "heading": "Nainstalujte a odešlete první soubor",
+      "npmBtn": "Zobrazit na npm",
+      "webBtn": "Použít webovou aplikaci"
+    }
+  },
+  "theme": {
+    "system": "Systém",
+    "light": "Světlý",
+    "dark": "Tmavý",
+    "ariaLabel": "Téma: {{current}}. Kliknutím přepnete na {{next}}."
   }
 }

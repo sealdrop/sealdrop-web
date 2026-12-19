@@ -2,7 +2,8 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "child_process";
-import { createHash, createSign } from "crypto";
+import { createHash } from "crypto";
+import { ML_DSA_65_ALG, decodePqSeed, normalizePem, signEcdsa, signMlDsa } from "./scripts/manifest-crypto.mjs";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { resolve } from "path";
 
@@ -74,27 +75,27 @@ function sriAndChecksums(): Plugin {
       console.log("checksums.txt written");
 
       const buildManifest: Record<string, unknown> = {
-        schema: "https://sealdrop.io/schemas/build-manifest-v1.json",
+        schema: "https://sealdrop.io/schemas/build-manifest-v2.json",
         commit: buildCommit,
         built: buildTime,
         assets: manifestAssets,
       };
       const signingKeyEnv = process.env["SEALDROP_BUILD_MANIFEST_PRIVATE_KEY_PEM"];
-      if (signingKeyEnv) {
-        let signingKey = signingKeyEnv.trim();
-        // Secret managers sometimes wrap the value in matching quotes.
-        if ((signingKey.startsWith('"') && signingKey.endsWith('"')) || (signingKey.startsWith("'") && signingKey.endsWith("'"))) {
-          signingKey = signingKey.slice(1, -1).trim();
-        }
-        // Secret managers often flatten PEM newlines into literal "\n" escapes.
-        if (signingKey.includes("\\n")) signingKey = signingKey.replace(/\\n/g, "\n");
-        // CI runners can mangle multi-line secrets; allow the key to be stored base64-encoded.
-        if (!signingKey.startsWith("-----BEGIN")) signingKey = Buffer.from(signingKey, "base64").toString("utf-8");
+      const pqSigningKeyEnv = process.env["SEALDROP_BUILD_MANIFEST_PQ_PRIVATE_KEY"];
+      if (Boolean(signingKeyEnv) !== Boolean(pqSigningKeyEnv)) {
+        throw new Error(
+          "Set both SEALDROP_BUILD_MANIFEST_PRIVATE_KEY_PEM and SEALDROP_BUILD_MANIFEST_PQ_PRIVATE_KEY, or neither.",
+        );
+      }
+      if (signingKeyEnv && pqSigningKeyEnv) {
         const canonical = JSON.stringify(buildManifest);
-        const signature = createSign("SHA256").update(canonical).end().sign(signingKey, "base64");
         buildManifest["signature"] = {
-          alg: "SHA256withRSA-or-ECDSA",
-          value: signature,
+          alg: "SHA256withECDSA",
+          value: signEcdsa(canonical, normalizePem(signingKeyEnv, "build-manifest ECDSA private key")),
+          pq: {
+            alg: ML_DSA_65_ALG,
+            value: signMlDsa(canonical, decodePqSeed(pqSigningKeyEnv, "build-manifest ML-DSA-65 seed")),
+          },
         };
       }
       writeFileSync(resolve(outDir, "build-manifest.json"), JSON.stringify(buildManifest, null, 2) + "\n", "utf-8");
@@ -116,13 +117,13 @@ export default defineConfig({
       srcDir: "src",
       filename: "sw.ts",
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["icon.png"],
       manifest: {
         name: "SealDrop",
         short_name: "SealDrop",
         description: "Simple end-to-end encrypted file exchange with automatic expiry. No account. Gone after use.",
-        theme_color: "#6366f1",
-        background_color: "#ffffff",
+        theme_color: "#000000",
+        background_color: "#000000",
         display: "standalone",
         start_url: "/",
         share_target: {
@@ -162,15 +163,21 @@ export default defineConfig({
         },
         icons: [
           {
-            src: "/icon.svg",
+            src: "/icon.png",
             sizes: "192x192",
-            type: "image/svg+xml",
+            type: "image/png",
             purpose: "any maskable",
           },
           {
-            src: "/icon.svg",
+            src: "/icon.png",
             sizes: "512x512",
-            type: "image/svg+xml",
+            type: "image/png",
+            purpose: "any maskable",
+          },
+          {
+            src: "/icon.png",
+            sizes: "1024x1024",
+            type: "image/png",
             purpose: "any maskable",
           },
         ],

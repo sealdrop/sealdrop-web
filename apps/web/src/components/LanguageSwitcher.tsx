@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 const LANGS = [
   { code: "en", label: "EN", aria: "English" },
   { code: "cs", label: "CS", aria: "Česky" },
-  { code: "mk", label: "МК", aria: "Македонски" },
 ] as const;
 
 export function LanguageSwitcher() {

@@ -168,6 +168,8 @@ export function SecurityPage() {
                 <a href="/build-manifest.json" style={{ textDecoration: "underline" }}>/build-manifest.json</a>
                 {t("securityPage.buildIdentity.manifestMiddle")}
                 <a href="/build-manifest-public.pem" style={{ textDecoration: "underline" }}>/build-manifest-public.pem</a>
+                {t("securityPage.buildIdentity.manifestMiddle2")}
+                <a href="/build-manifest-pq-public.pem" style={{ textDecoration: "underline" }}>/build-manifest-pq-public.pem</a>
                 {t("securityPage.buildIdentity.manifestAfter")}
               </p>
               <p>

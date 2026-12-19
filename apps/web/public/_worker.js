@@ -24,7 +24,7 @@ SealDrop encrypts files in your browser, gives you a link to share, and deletes 
 - Temporary by design: use open-once links, short expiry windows, and optional delete links.
 - Simple link exchange: send a file directly or create a drop link so someone can send one to you.
 - Privacy-first metadata: the server stores ciphertext and rounded size information, not plaintext content.
-- Developer-friendly: open source, self-hostable, and built on standard browser crypto.
+- Developer-friendly: open-source frontend, auditable browser cryptography, and a documented security design.
 
 ## Security model
 
@@ -125,8 +125,9 @@ SealDrop supports size padding. Standard mode pads the last chunk to a 4 KB boun
 Each deployment publishes verification artifacts:
 
 - [/checksums.txt](https://sealdrop.io/checksums.txt) — SHA-256 hashes of the deployed JavaScript and CSS bundles.
-- [/build-manifest.json](https://sealdrop.io/build-manifest.json) — commit, build time, and per-asset checksums, signed with an ECDSA key.
-- [/build-manifest-public.pem](https://sealdrop.io/build-manifest-public.pem) — the public key used to verify that signature.
+- [/build-manifest.json](https://sealdrop.io/build-manifest.json) — commit, build time, and per-asset checksums, signed with both a classical ECDSA key and a post-quantum ML-DSA-65 key.
+- [/build-manifest-public.pem](https://sealdrop.io/build-manifest-public.pem) — the ECDSA public key used to verify the classical signature.
+- [/build-manifest-pq-public.pem](https://sealdrop.io/build-manifest-pq-public.pem) — the ML-DSA-65 public key used to verify the post-quantum signature.
 - [/.well-known/security.txt](https://sealdrop.io/.well-known/security.txt) — vulnerability disclosure contact, per RFC 9116.
 
 Verifying the manifest signature confirms it was produced by the real build pipeline and not altered in transit.

@@ -109,6 +109,14 @@ export const CreateOpenLinkSchema = z.object({
   kdf_iterations: z.literal(HANDOFF_KDF_ITERATIONS),
 });
 
+export const CliUploadAuthorizationSchema = z.object({
+  request_nonce: base64url.length(43, "must be 32 bytes"),
+  secret_proof: base64url.length(43, "must be a SHA-256 digest"),
+  size_bytes: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
+  expiry_preset: z.enum(SEND_EXPIRY_PRESETS),
+  turnstile_token: z.string().optional(),
+});
+
 export const PRO_WAITLIST_ROLES = ["accountant", "tax-advisor", "bookkeeper", "other"] as const;
 export const PRO_WAITLIST_FREQUENCIES = ["weekly", "monthly", "quarterly", "rarely"] as const;
 
@@ -126,4 +134,5 @@ export type SendInitInput = z.infer<typeof SendInitSchema>;
 export type ReceiveInitInput = z.infer<typeof ReceiveInitSchema>;
 export type ReceiveFileInitInput = z.infer<typeof ReceiveFileInitSchema>;
 export type CreateOpenLinkInput = z.infer<typeof CreateOpenLinkSchema>;
+export type CliUploadAuthorizationInput = z.infer<typeof CliUploadAuthorizationSchema>;
 export type ProWaitlistInput = z.infer<typeof ProWaitlistSchema>;

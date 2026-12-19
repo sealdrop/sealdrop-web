@@ -55,13 +55,3 @@ test("Pro portal follows pointer tilt like the landing preview", async ({ page }
   expect(rightTransform).toContain("perspective(900px)");
   expect(rightTransform).not.toBe(leftTransform);
 });
-
-test("Pro validation page is fully available in Macedonian", async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem("sealdrop_lang", "mk"));
-  await page.goto("/pro");
-
-  await expect(page.getByRole("heading", { name: "Еден безбеден линк за сите документи од клиентите." })).toBeVisible();
-  await expect(page.getByText("4 € месечно", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Службена е-пошта")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Приклучи се на пилотот" })).toBeVisible();
-});

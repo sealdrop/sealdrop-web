@@ -116,3 +116,14 @@ export interface UploadStatusResponse {
   part_count: number;
   uploaded_parts: number[];
 }
+
+export interface CliConfigResponse {
+  upload_authorization_required: boolean;
+  verification_url: string;
+}
+
+export interface CliUploadGrantResponse {
+  status: "approved";
+  grant_id: string;
+  expires_at: string;
+}

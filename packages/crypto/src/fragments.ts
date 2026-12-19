@@ -29,13 +29,13 @@ export async function fragmentToPrivateKey(fragment: string): Promise<CryptoKey>
   ]);
 }
 
-export function buildSendLink(fileId: string, keyFragment: string): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+export function buildSendLink(fileId: string, keyFragment: string, explicitOrigin?: string): string {
+  const origin = explicitOrigin ?? (typeof window !== "undefined" ? window.location.origin : "");
   return `${origin}/s/${fileId}#key=${keyFragment}`;
 }
 
-export function buildOwnerLink(dropId: string, privateKeyFragment: string): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+export function buildOwnerLink(dropId: string, privateKeyFragment: string, explicitOrigin?: string): string {
+  const origin = explicitOrigin ?? (typeof window !== "undefined" ? window.location.origin : "");
   return `${origin}/r/${dropId}/owner#privateKey=${privateKeyFragment}`;
 }
 

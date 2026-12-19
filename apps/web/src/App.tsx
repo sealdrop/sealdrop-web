@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "./components/LanguageSwitcher.js";
+import { ThemeToggle } from "./components/ThemeToggle.js";
 import { ErrorBoundary } from "./components/ErrorBoundary.js";
 import { LandingPage } from "./pages/LandingPage.js";
 
@@ -24,6 +25,8 @@ const OwnerPage = lazyNamed(() => import("./pages/OwnerPage.js"), "OwnerPage");
 const OpenPage = lazyNamed(() => import("./pages/OpenPage.js"), "OpenPage");
 const NotFoundPage = lazyNamed(() => import("./pages/NotFoundPage.js"), "NotFoundPage");
 const ProPage = lazyNamed(() => import("./pages/ProPage.js"), "ProPage");
+const CliAuthorizePage = lazyNamed(() => import("./pages/CliAuthorizePage.js"), "CliAuthorizePage");
+const CliLandingPage = lazyNamed(() => import("./pages/CliLandingPage.js"), "CliLandingPage");
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -62,7 +65,7 @@ function PageTransition({ children }: { children: React.ReactNode }) {
   );
 }
 
-const LANDING_ROUTES = new Set(["/", "/how-it-works", "/security", "/privacy", "/terms", "/abuse", "/pro", "/404"]);
+const LANDING_ROUTES = new Set(["/", "/how-it-works", "/security", "/privacy", "/terms", "/abuse", "/pro", "/cli", "/404"]);
 
 export function App() {
   const { t } = useTranslation();
@@ -75,7 +78,12 @@ export function App() {
       <LoadingBar />
       {/* a11y: 2.4.1 - skip link as first focusable element */}
       <a href="#main-content" className="skip-link">{t("common.skipToContent")}</a>
-      {showGlobalLang && <LanguageSwitcher />}
+      {showGlobalLang && (
+        <div className="app-top-controls">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </div>
+      )}
       <ErrorBoundary>
         <Suspense fallback={<PageFallback />}>
           {/* a11y: 2.4.1 - skip link target */}
@@ -97,6 +105,8 @@ export function App() {
                 <Route path="/r/:dropId" element={<PageTransition><DropPage /></PageTransition>} />
                 <Route path="/r/:dropId/owner" element={<PageTransition><OwnerPage /></PageTransition>} />
                 <Route path="/open" element={<PageTransition><OpenPage /></PageTransition>} />
+                <Route path="/cli" element={<PageTransition><CliLandingPage /></PageTransition>} />
+                <Route path="/cli/authorize" element={<PageTransition><CliAuthorizePage /></PageTransition>} />
                 <Route path="*" element={<PageTransition><NotFoundPage /></PageTransition>} />
               </Routes>
             </AnimatePresence>

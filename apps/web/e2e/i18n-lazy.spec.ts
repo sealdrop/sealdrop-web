@@ -25,6 +25,7 @@ test("non-default language locales are loaded on demand", async ({ page }) => {
 
   // Wait for Czech locale to be fetched
   await expect.poll(() => afterSwitch.some((u) => u.includes("/locales/cs/")), { timeout: 10000 }).toBe(true);
-  // Czech should not pull in Macedonian
+  await expect(page.getByText("Open source, self-hostovatelné a postavené na standardní kryptografii prohlížeče.")).toBeVisible();
+  // Czech should not pull in any other locale
   expect(afterSwitch.some((u) => u.includes("/locales/mk/"))).toBe(false);
 });

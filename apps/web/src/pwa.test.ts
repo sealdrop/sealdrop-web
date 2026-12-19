@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, existsSync } from "fs";
-import { createVerify } from "crypto";
+import { ML_DSA_65_ALG, verifyEcdsa, verifyMlDsa } from "../scripts/manifest-crypto.mjs";
 import { resolve } from "path";
 
 const distDir = resolve(__dirname, "../dist");
@@ -42,7 +42,7 @@ describe("PWA build output", () => {
     expect(existsSync(path)).toBe(true);
 
     const manifest = JSON.parse(readFileSync(path, "utf-8"));
-    expect(manifest.schema).toBe("https://sealdrop.io/schemas/build-manifest-v1.json");
+    expect(manifest.schema).toBe("https://sealdrop.io/schemas/build-manifest-v2.json");
     expect(typeof manifest.commit).toBe("string");
     expect(typeof manifest.built).toBe("string");
     expect(Array.isArray(manifest.assets)).toBe(true);
@@ -53,22 +53,26 @@ describe("PWA build output", () => {
     });
   });
 
-  it("signs the build manifest when a signing key is configured", () => {
+  it("signs the build manifest with hybrid ECDSA + ML-DSA-65 when signing keys are configured", () => {
     if (!process.env["SEALDROP_BUILD_MANIFEST_PRIVATE_KEY_PEM"]) return;
 
     const path = resolve(distDir, "build-manifest.json");
     const manifest = JSON.parse(readFileSync(path, "utf-8"));
     expect(manifest.signature).toMatchObject({
-      alg: expect.any(String),
+      alg: "SHA256withECDSA",
       value: expect.stringMatching(/^[A-Za-z0-9+/]+=*$/),
+      pq: {
+        alg: ML_DSA_65_ALG,
+        value: expect.stringMatching(/^[A-Za-z0-9+/]+=*$/),
+      },
     });
 
     const { signature, ...unsigned } = manifest;
+    const message = JSON.stringify(unsigned);
     const publicKeyPath = resolve(__dirname, "../public/build-manifest-public.pem");
-    const verifier = createVerify("SHA256");
-    verifier.update(JSON.stringify(unsigned));
-    verifier.end();
-    expect(verifier.verify(readFileSync(publicKeyPath, "utf-8"), signature.value, "base64")).toBe(true);
+    const pqPublicKeyPath = resolve(__dirname, "../public/build-manifest-pq-public.pem");
+    expect(verifyEcdsa(message, signature.value, readFileSync(publicKeyPath, "utf-8"))).toBe(true);
+    expect(verifyMlDsa(message, signature.pq.value, readFileSync(pqPublicKeyPath, "utf-8"))).toBe(true);
   });
 
   it("includes the streaming-download service worker route", () => {
