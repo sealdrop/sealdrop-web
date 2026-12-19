@@ -84,6 +84,10 @@ case "$(uname -m)" in
   *) fail "Unsupported architecture: $(uname -m)." ;;
 esac
 
+if [ "$OS_NAME" = "macos" ] && [ "$ARCH" = "x64" ]; then
+  fail "Standalone binaries are not available for Intel macOS. Install Node.js 22+ and run: npm install --global @sealdrop/cli (or use npx @sealdrop/cli)."
+fi
+
 VERSION="${SEALDROP_CLI_VERSION:-}"
 if [ -z "$VERSION" ]; then
   info "Looking up the latest release..."
