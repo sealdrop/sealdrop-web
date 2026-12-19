@@ -1227,15 +1227,29 @@ textarea.input { resize: vertical; min-height: 5rem; }
   right: 1rem;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
+  height: 32px;
+  box-sizing: border-box;
   z-index: 100;
   background: var(--de-bg-surface);
   border: 1px solid var(--de-border);
   border-radius: 0;
-  padding: 0.3rem 0.55rem;
+  padding: 0 0.55rem;
+}
+
+.lang-switcher > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
 }
 
 .lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
   background: none;
   border: none;
   cursor: pointer;
@@ -1243,13 +1257,22 @@ textarea.input { resize: vertical; min-height: 5rem; }
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.06em;
+  line-height: 1;
   text-transform: uppercase;
   color: var(--de-text-tertiary);
-  padding: 0.1rem 0.15rem;
+  padding: 0;
   border-radius: 0;
   transition: color var(--de-duration-base);
 }
 
 .lang-btn--active { color: var(--de-accent-text); }
 .lang-btn:hover:not(.lang-btn--active) { color: var(--de-text); }
-.lang-sep { color: var(--de-border-muted); font-size: 0.7rem; user-select: none; }
+.lang-sep {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  color: var(--de-border-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  user-select: none;
+}

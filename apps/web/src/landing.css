@@ -215,13 +215,14 @@
 .l-nav__lang .lang-switcher {
   position: static;
   z-index: auto;
+  height: 34px;
   background: transparent;
   border: 1px solid var(--de-border);
   border-radius: 0;
-  padding: 0.3rem 0.5rem;
+  padding: 0 0.5rem;
 }
 
-.l-nav__lang .theme-toggle { height: 32px; }
+.l-nav__lang .theme-toggle { height: 34px; }
 
 /* ── FAB Square Menu (mobile only) ─────────────────────────────────────── */
 
