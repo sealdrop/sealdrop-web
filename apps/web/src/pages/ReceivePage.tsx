@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { generateOwnerKeyPair, exportPublicKey, privateKeyToFragment, buildOwnerLink } from "@sealdrop/crypto";
+import { generateOwnerKeyPairV2, buildOwnerLink, KEY_EXCHANGE_XWING_V1 } from "@sealdrop/crypto";
 import { DEFAULT_RECEIVE_EXPIRY } from "@sealdrop/shared";
 import type { ReceiveExpiryPreset } from "@sealdrop/shared";
 import { ExpirySelector } from "../components/ExpirySelector.js";
@@ -30,21 +30,25 @@ export function ReceivePage() {
     try {
       setStep("creating");
 
-      const keyPair = await generateOwnerKeyPair();
-      const publicKey = await exportPublicKey(keyPair.publicKey);
-      const privateKeyFragment = await privateKeyToFragment(keyPair.privateKey);
+      const keyPair = await generateOwnerKeyPairV2();
 
       const { drop_id } = await receiveInit({
-        public_key: publicKey,
+        key_exchange: KEY_EXCHANGE_XWING_V1,
+        public_key: keyPair.publicKey,
         expiry_preset: expiry,
         ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
       });
 
       setDropLink(`${window.location.origin}/r/${drop_id}`);
-      setOwnerLink(buildOwnerLink(drop_id, privateKeyFragment));
+      setOwnerLink(buildOwnerLink(drop_id, keyPair.privateKeyFragment));
       setStep("done");
     } catch (err) {
-      const msg = err instanceof ApiError ? t("receive.errorServer") : t("receive.errorGeneric");
+      const msg =
+        err instanceof ApiError && err.code === "upgrade_required"
+          ? t("receive.errorUpgrade")
+          : err instanceof ApiError
+            ? t("receive.errorServer")
+            : t("receive.errorGeneric");
       setErrorMsg(msg);
       setStep("error");
     }

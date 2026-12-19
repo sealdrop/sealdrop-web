@@ -206,7 +206,8 @@
       "ownerLabel": "Vlastnický odkaz — soukromý",
       "ownerLinkWarning": "Tento odkaz obsahuje váš soukromý klíč. Kdokoli s ním může odemknout soubory poslané do tohoto přijímacího místa.",
       "safety": "Soubory nahrané sem jsou zapečetěny před odesláním.\nJen váš vlastnický odkaz je může odemknout."
-    }
+    },
+    "errorUpgrade": "Tento odkaz používá novější šifrovací protokol. Obnovte stránku a aktualizujte SealDrop."
   },
   "drop": {
     "loading": "Načítání příjmového místa…",
@@ -226,7 +227,8 @@
       "safety": "Váš soubor je zapečetěn ve vašem prohlížeči před nahráním.\nJen příjemce ho může odemknout."
     },
     "errorLoad": "Nepodařilo se načíst příjmové místo. Zkontrolujte prosím odkaz.",
-    "uploadFailed": "Nahrávání selhalo. Zkuste to znovu."
+    "uploadFailed": "Nahrávání selhalo. Zkuste to znovu.",
+    "unsupported": "Toto místo pro příjem používá novější šifrovací protokol. Obnovte stránku a aktualizujte SealDrop."
   },
   "owner": {
     "loading": "Načítání vašeho příjmového místa…",
@@ -244,7 +246,8 @@
     "unlockFailed": "Odemčení selhalo. Odkaz nebo soubor může být poškozený.",
     "saved": "Uloženo",
     "unlock": "Odemknout",
-    "safety": "Soubory jsou dešifrovány pouze ve vašem prohlížeči.\nVáš soukromý klíč nikdy neopustí toto zařízení."
+    "safety": "Soubory jsou dešifrovány pouze ve vašem prohlížeči.\nVáš soukromý klíč nikdy neopustí toto zařízení.",
+    "unsupported": "Tento odkaz používá novější šifrovací protokol. Obnovte stránku a aktualizujte SealDrop."
   },
   "open": {
     "title": "Otevřít odkaz SealDrop",
@@ -383,7 +386,7 @@
     },
     "receive": {
       "s1Title": "Vytvořte odkaz pro příjem",
-      "s1Body": "Váš prohlížeč vygeneruje pár klíčů ECDH P-256. Veřejný klíč je odeslán na server; soukromý klíč zůstává ve vašem prohlížeči a objeví se pouze ve vašem vlastnickém odkazu.",
+      "s1Body": "Váš prohlížeč vygeneruje hybridní pár klíčů X-Wing (ML-KEM-768 + X25519). Veřejný klíč je odeslán na server; soukromý klíč zůstává ve vašem prohlížeči a objeví se pouze ve vašem odkazu vlastníka.",
       "s2Title": "Váš soukromý klíč zůstává u vás",
       "s2Body": "Soukromý klíč se objevuje pouze v URL fragmentu vašeho vlastnického odkazu. Server nemá kopii. Ztráta vlastnického odkazu znamená ztrátu schopnosti dešifrovat přijaté soubory.",
       "s3Title": "Sdílejte odkaz pro příjem",
@@ -391,7 +394,7 @@
       "s4Title": "Nahrávající šifrují na váš veřejný klíč",
       "s4Body": "Prohlížeč každého nahrávajícího načte váš veřejný klíč, vygeneruje náhodný AES klíč pro soubor a soubor jím zašifruje.",
       "s5Title": "Klíč souboru je zabalen do vašeho veřejného klíče",
-      "s5Body": "Klíč AES souboru je zašifrován pro vás pomocí ECDH dohody o klíčích, odvození klíče HKDF a zabalení AES-KW. Pouze váš soukromý klíč ho může rozbalit.",
+      "s5Body": "AES klíč souboru je pro vás zašifrován pomocí hybridní výměny X-Wing, odvození klíče HKDF-SHA-256 a zabalení AES-256-GCM. Rozbalit ho může pouze váš soukromý klíč.",
       "s6Title": "Server ukládá pouze šifrovaný obsah",
       "s6Body": "Server drží zašifrovaný soubor a zabalený klíč. Bez vašeho soukromého klíče není ani jedno čitelné, ani pro server.",
       "s7Title": "Dešifrujete pomocí vlastnického odkazu",
@@ -552,10 +555,10 @@
       "heading": "Co šifruje váš soubor.",
       "aesTitle": "AES-GCM 256-bit",
       "aesBody": "Každý soubor je uzamčen 256-bitovým klíčem a 96-bitovým IV, oba vygenerované čerstvě pro každý soubor. AES-GCM zajišťuje důvěrnost i integritu: jakékoli narušení rozbije dešifrování.",
-      "ecdhTitle": "ECDH P-256 (režim příjmu)",
-      "ecdhBody": "V režimu příjmu se odesílatel a vlastník dohodnou na sdíleném tajemství pomocí eliptické Diffie–Hellmanovy výměny bez sdílení soukromých klíčů. Výsledek je zpracován přes HKDF a použit pro zabalení klíče pomocí AES-KW.",
-      "webCryptoTitle": "Pouze Web Crypto API",
-      "webCryptoBody": "Všechny operace probíhají ve vestavěném kryptografickém stroji prohlížeče, izolovaném na úrovni OS. Žádné knihovny třetích stran, žádný kód načítaný z CDN. Implementace je součástí vašeho prohlížeče a je nezávisle auditována."
+      "ecdhTitle": "Hybridní KEM X-Wing (režim příjmu)",
+      "ecdhBody": "Nové příjmové odkazy používají X-Wing, který kombinuje ML-KEM-768 (post-kvantový) s X25519. Odesílatel vytvoří nové sdílené tajemství, rozšíří ho pomocí HKDF-SHA-256 a zabalí AES klíč souboru pomocí AES-256-GCM. Nové odkazy standardně používají tento hybrid; starší odkazy P-256 zůstávají čitelné až do jejich vypršení.",
+      "webCryptoTitle": "Web Crypto + připnutá knihovna X-Wing",
+      "webCryptoBody": "AES-GCM, HKDF a starší P-256 běží ve vestavěném krypto enginu prohlížeče (Web Crypto). Protože prohlížeče zatím jednotně nevystavují ML-KEM, X-Wing používá připnutou JS implementaci přibalenou v aplikaci (žádné CDN); stejný formát je křížově testován proti Apple CryptoKit na iOS 26+."
     },
     "sizePrivacy": {
       "eyebrow": "Soukromí velikosti",

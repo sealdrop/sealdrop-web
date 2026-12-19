@@ -6,6 +6,7 @@ import type {
   ReceiveFileInitResponse,
   OwnerFilesResponse,
   UploadStatusResponse,
+  KeyExchange,
 } from "@sealdrop/shared";
 
 const BASE = import.meta.env["VITE_API_URL"] ?? "";
@@ -21,6 +22,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     if (status === 404) throw new ApiError("not_found", status);
     if (status === 410) throw new ApiError("gone", status);
     if (status === 413) throw new ApiError("too_large", status);
+    if (status === 426) throw new ApiError("upgrade_required", status);
     throw new ApiError("server_error", status);
   }
   return res.json() as Promise<T>;
@@ -28,7 +30,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 
 export class ApiError extends Error {
   constructor(
-    public readonly code: "not_found" | "gone" | "too_large" | "server_error",
+    public readonly code: "not_found" | "gone" | "too_large" | "upgrade_required" | "server_error",
     public readonly status: number,
   ) {
     super(code);
@@ -130,6 +132,7 @@ export async function openSendFile(fileId: string): Promise<void> {
 // ─── Receive ─────────────────────────────────────────────────────────────────
 
 export interface ReceiveInitBody {
+  key_exchange: KeyExchange;
   public_key: string;
   expiry_preset: string;
   turnstile_token?: string;
@@ -150,11 +153,13 @@ export async function getReceiveSession(dropId: string): Promise<ReceiveSessionR
 export interface ReceiveFileInitBody {
   size_bytes: number;
   chunk_count: number;
+  key_exchange: KeyExchange;
   encrypted_metadata: string;
   metadata_iv: string;
   file_iv: string;
   wrapped_file_key: string;
-  ephemeral_public_key: string;
+  ephemeral_public_key?: string;
+  kem_ciphertext?: string;
   wrapped_key_iv: string;
 }
 

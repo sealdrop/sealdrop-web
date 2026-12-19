@@ -1,0 +1,22 @@
+{
+  "dropId": "legacy-e2e-drop",
+  "receivedFileId": "legacy-e2e-file",
+  "ownerPublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMlXd0QMmgAKbl3cqHtSIS9FRNJASmkSmxXLM0V3AIcLhl7eluPYvBvu9d-GI16l59wS9-sNbpUbBqQqHZ_k_Vg",
+  "privateKeyFragment": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgKzdZCmGUdqHWryWH-hRly5s-W_1-AemFdo_sBSfAkmWhRANCAAQyVd3RAyaAApuXdyoe1IhL0VE0kBKaRKbFcszRXcAhwuGXt6W49i8G-7134YjXqXn3BL36w1ulRsGpCodn-T9W",
+  "content": "SealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\nSealDrop legacy receive compatibility\n",
+  "record": {
+    "received_file_id": "legacy-e2e-file",
+    "key_exchange": "p256-v1",
+    "encrypted_metadata": "4RcIFiNtM4jo_GkUHjfoPLpRO_rRREBeDstYEXnwepVmbcniy8XBxG1aI-WvLrsLkRzEMvO8xivIKp0x3Hg1ipnhmFN_km8BdwgJMWUPQYTHj8sQ80AiLnbouVUL9RfDTeQzYhxfO_bUdRVI3mZfMGNEwK0fFpibyqLmb7j13LlYJQ",
+    "metadata_iv": "Lx0fIIIml_EElyyG",
+    "file_iv": "EOFd17-pxtuNAeXG",
+    "wrapped_file_key": "Aq0V7eCyrcHf7Snk16WM9VOI4g1gqmrGe8ZJ9tN7Fqwg1fFFN7WuO7RqsB-2hAua",
+    "ephemeral_public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3isghcOHJatLFF6P4qLaqrsHsMY6uYLYuPFvCHMx0240mpvlPK1oFaQf60uySai2Z9sYKQHEhnEUELCpWwsUMQ",
+    "kem_ciphertext": null,
+    "wrapped_key_iv": "HF6zbSNKvWnMJn_y",
+    "size_bytes": 760,
+    "chunk_count": 1,
+    "created_at": "2026-12-19T11:54:09.998Z"
+  },
+  "blob_b64": "nqr/V7+FApacsGjkeV3r7fKJpc3uIQngXbjg/2xyC6nxDy6Ydjgum9H07yMxHOXEbLnLb/GjNiA76CDf5txuA3zVQFDLvtED5SJ4C98xPx51GN4c9fu54Sip98xZ/wMyMqLMpi/m1ot5/MSnzgBGKg/IR7Sw8fKp43rUvTfWftyv9fmgp1KJIWSLWSbX2oHcX3rDg9Jzs9mUBB0xyfc2jAQ1sHTfA9ZefPysuAVh+am4vTBR+ehO7sSkZ1MqtiNJmObFpiFchGgAhfzNqccbdAxjyotCKODnpB/l5qyLhJvAcw5oGO1vnulPGTtOEXwShE12NlxRhEwpH6itQ/RQ1MFU0/CHH+PYkkSAYIhuUj5m1XJNDTWb2eKrKFsjMOiO8zpVczAjFDUD+WtlD29oWltB8M3pYV++4VV6CnaoKw4a/t8E9qJ6ThCjiHkElOnFMuIeZObE0l5S70JI27tcWv5uYSQGeeQTrecD74X3qhj+kuM42bg7r8bZ3IqapNrFFbveqwZXT2opKiPdsvUUH8MVr+b2c+Lc7VE75bc/LEJ+QxbNWJsIpnZ2BSwcW+mlNP2/sMiLh+T8v6R1JE7crQSP5Lh4yu/6Yhum6I9rAEQALK6jhcDpfxMGaF4f3srijjcf/+s9JlgmpcOYVUBI1LN5PC3BqRRtjPNc/YowdZX4kbpl2czDaYtgOBmIQ6UnwcmhcwYN6WLsF+P/EcgQ01GxSe4AwEhJi0VQc03T8SmL+E9KHT86fuHrKPvKFeI4uMVEh6W4y2NLnob/q134MN9QJbD4hcq+KFtfcoAzNpA/vVzdCu7KEVZRLgYVyIrRTVM58b7ZnV+RvFWkTR2wqEnDrnZTu863p1GXk47mYDyq87gQhE/IviPF1Xrq3Gjoyhr49i4p4pyQhIeudM/KOYNDxAePHcRTppDpTRyeW2PWN4oUaY/Y5+OWwwhblTlbxrlsWP7rD+Ru6FRAx3UJFi/yzzdkW6qT4Z42JQpKxAH8M2rP2/Fu4tDgks42xo0jZB+P5XIfKfQ="
+}

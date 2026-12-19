@@ -7,7 +7,10 @@ import {
   generateIV,
   encryptMetadata,
   wrapFileKey,
+  wrapFileKeyV2,
   toBase64Url,
+  KEY_EXCHANGE_XWING_V1,
+  KEY_EXCHANGE_P256_V1,
 } from "@sealdrop/crypto";
 import { CHUNK_SIZE_BYTES } from "@sealdrop/shared";
 import { FilePicker } from "../components/FilePicker.js";
@@ -16,7 +19,7 @@ import { EncryptionGrid } from "../components/EncryptionGrid.js";
 import { MultiLineText } from "../components/MultiLineText.js";
 import { getReceiveSession, receiveFileInit, uploadReceivePart, receiveComplete, getReceiveUploadStatus, retryWithBackoff, ApiError } from "../lib/api.js";
 import { formatExpiry } from "../lib/format.js";
-import type { ReceiveSessionResponse } from "@sealdrop/shared";
+import type { KeyExchange, ReceiveSessionResponse } from "@sealdrop/shared";
 import { createEncryptedUploadPartBlob, TRANSPORT_CHUNKS_PER_PART } from "../lib/encrypted-upload-stream.js";
 
 type Step = "loading" | "ready" | "sealing" | "uploading" | "done" | "error" | "closed";
@@ -55,28 +58,54 @@ export function DropPage() {
       setStep("sealing");
       setProgressPct(0);
 
-      const ownerPubKey = await importPublicKey(session.public_key);
       const fileKey = await generateFileKey();
       const fileIv = generateIV();
       const metaIv = generateIV();
       const chunkCount = Math.max(1, Math.ceil(file.size / CHUNK_SIZE_BYTES));
 
-      const [encryptedMeta, wrapping] = await Promise.all([
-        encryptMetadata(
-          {
-            filename: file.name,
-            mimeType: file.type || "application/octet-stream",
-            sizeBytes: file.size,
-            storageFormat: "stream-v1",
-            chunkSizeBytes: CHUNK_SIZE_BYTES,
-            padded: true,
-            chunkCount,
-          },
-          fileKey,
-          metaIv,
-        ),
-        wrapFileKey(fileKey, ownerPubKey),
-      ]);
+      let wrappingFields: {
+        key_exchange: KeyExchange;
+        wrapped_file_key: string;
+        wrapped_key_iv: string;
+        ephemeral_public_key?: string;
+        kem_ciphertext?: string;
+      };
+
+      if (session.key_exchange === KEY_EXCHANGE_XWING_V1) {
+        const wrapping = await wrapFileKeyV2(fileKey, session.public_key, dropId);
+        wrappingFields = {
+          key_exchange: session.key_exchange,
+          wrapped_file_key: wrapping.wrappedKey,
+          kem_ciphertext: wrapping.kemCiphertext,
+          wrapped_key_iv: wrapping.wrappedKeyIv,
+        };
+      } else if (session.key_exchange === KEY_EXCHANGE_P256_V1) {
+        // Legacy drop created before the X-Wing migration.
+        const ownerPubKey = await importPublicKey(session.public_key);
+        const wrapping = await wrapFileKey(fileKey, ownerPubKey);
+        wrappingFields = {
+          key_exchange: session.key_exchange,
+          wrapped_file_key: wrapping.wrappedKey,
+          ephemeral_public_key: wrapping.ephemeralPublicKey,
+          wrapped_key_iv: wrapping.wrappedKeyIv,
+        };
+      } else {
+        throw new Error("UNSUPPORTED_KEY_EXCHANGE");
+      }
+
+      const encryptedMeta = await encryptMetadata(
+        {
+          filename: file.name,
+          mimeType: file.type || "application/octet-stream",
+          sizeBytes: file.size,
+          storageFormat: "stream-v1",
+          chunkSizeBytes: CHUNK_SIZE_BYTES,
+          padded: true,
+          chunkCount,
+        },
+        fileKey,
+        metaIv,
+      );
 
       setStep("uploading");
 
@@ -86,9 +115,7 @@ export function DropPage() {
         encrypted_metadata: toBase64Url(encryptedMeta),
         metadata_iv: toBase64Url(metaIv.buffer as ArrayBuffer),
         file_iv: toBase64Url(fileIv.buffer as ArrayBuffer),
-        wrapped_file_key: wrapping.wrappedKey,
-        ephemeral_public_key: wrapping.ephemeralPublicKey,
-        wrapped_key_iv: wrapping.wrappedKeyIv,
+        ...wrappingFields,
       });
 
       const partCount = Math.ceil(chunkCount / TRANSPORT_CHUNKS_PER_PART);
@@ -131,6 +158,9 @@ export function DropPage() {
     } catch (err) {
       if (err instanceof ApiError && (err.code === "not_found" || err.code === "gone")) {
         setStep("closed");
+      } else if (err instanceof Error && err.message === "UNSUPPORTED_KEY_EXCHANGE") {
+        setErrorMsg(t("drop.unsupported"));
+        setStep("error");
       } else {
         setErrorMsg(t("drop.uploadFailed"));
         setStep("error");
