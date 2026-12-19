@@ -41,9 +41,12 @@ that the deployed site matches this source:
 - [`/checksums.txt`](https://sealdrop.io/checksums.txt) — SHA-256 hashes of
   the deployed JavaScript/CSS bundles.
 - [`/build-manifest.json`](https://sealdrop.io/build-manifest.json) — the
-  commit, build time, and per-asset checksums, signed with an ECDSA key.
+  commit, build time, and per-asset checksums, signed with hybrid ECDSA +
+  ML-DSA-65 keys.
 - [`/build-manifest-public.pem`](https://sealdrop.io/build-manifest-public.pem)
-  — the public key used to verify that signature.
+  — the ECDSA public key used to verify the classical signature.
+- [`/build-manifest-pq-public.pem`](https://sealdrop.io/build-manifest-pq-public.pem)
+  — the ML-DSA-65 public key used to verify the post-quantum signature.
 
 See [sealdrop.io/security](https://sealdrop.io/security) for the full
 security model and verification steps.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createVerify } from "node:crypto";
+import { ML_DSA_65_ALG, verifyEcdsa, verifyMlDsa } from "./manifest-crypto.mjs";
 
 const baseUrl = (process.argv[2] || process.env.SEALDROP_READINESS_URL || "https://sealdrop.io").replace(/\/$/, "");
 
@@ -64,20 +64,37 @@ async function main() {
   expectHeader(manifest, "content-type", /^application\/json/i, "build manifest content type");
 
   const { signature, ...unsignedManifest } = await manifest.json();
+  const manifestMessage = JSON.stringify(unsignedManifest);
+
   if (!signature?.value) {
-    fail("Build manifest signature", "missing signature field");
+    fail("Build manifest ECDSA signature", "missing signature.value field");
   } else {
     const publicKeyRes = await request("/build-manifest-public.pem");
     if (publicKeyRes.status !== 200) {
-      fail("Build manifest signature", `public key fetch returned ${publicKeyRes.status}`);
+      fail("Build manifest ECDSA signature", `public key fetch returned ${publicKeyRes.status}`);
     } else {
       const publicKeyPem = await publicKeyRes.text();
-      const verifier = createVerify("SHA256");
-      verifier.update(JSON.stringify(unsignedManifest));
-      verifier.end();
-      const valid = verifier.verify(publicKeyPem, signature.value, "base64");
-      if (valid) ok("Build manifest signature", "valid");
-      else fail("Build manifest signature", "signature does not verify against build-manifest-public.pem");
+      if (verifyEcdsa(manifestMessage, signature.value, publicKeyPem)) {
+        ok("Build manifest ECDSA signature", "valid");
+      } else {
+        fail("Build manifest ECDSA signature", "signature does not verify against build-manifest-public.pem");
+      }
+    }
+  }
+
+  if (!signature?.pq?.value || signature.pq.alg !== ML_DSA_65_ALG) {
+    fail("Build manifest ML-DSA signature", "missing signature.pq field");
+  } else {
+    const pqKeyRes = await request("/build-manifest-pq-public.pem");
+    if (pqKeyRes.status !== 200) {
+      fail("Build manifest ML-DSA signature", `post-quantum public key fetch returned ${pqKeyRes.status}`);
+    } else {
+      const pqPublicKeyPem = await pqKeyRes.text();
+      if (verifyMlDsa(manifestMessage, signature.pq.value, pqPublicKeyPem)) {
+        ok("Build manifest ML-DSA signature", "valid");
+      } else {
+        fail("Build manifest ML-DSA signature", "signature does not verify against build-manifest-pq-public.pem");
+      }
     }
   }
 

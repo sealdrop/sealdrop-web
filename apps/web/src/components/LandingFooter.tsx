@@ -7,10 +7,13 @@ export function LandingFooter() {
   const { t } = useTranslation();
   return (
     <footer className="l-footer">
-      <BrandLogo height={48} />
-      <p>{t("landing.footer.tagline")}</p>
+      <div className="l-footer__head">
+        <BrandLogo height={30} />
+        <p>{t("landing.footer.tagline")}</p>
+      </div>
       <div className="l-footer__links">
         <Link to="/pro">SealDrop Pro</Link>
+        <Link to="/cli">CLI</Link>
         <Link to="/how-it-works">{t("landing.footer.howItWorks")}</Link>
         <Link to="/security">{t("landing.footer.security")}</Link>
         <Link to="/privacy">{t("landing.footer.privacy")}</Link>
@@ -20,7 +23,10 @@ export function LandingFooter() {
           {t("landing.footer.source")}
         </a>
       </div>
-      <BuildBadge />
+      <div className="l-footer__base">
+        <BuildBadge />
+      </div>
+      <div className="l-footer__wordmark" aria-hidden="true">SEALDROP</div>
     </footer>
   );
 }

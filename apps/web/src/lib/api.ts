@@ -262,6 +262,24 @@ export async function consumeOpenLink(handoffId: string): Promise<void> {
   if (!res.ok && res.status !== 204) throw new ApiError("server_error", res.status);
 }
 
+// ─── CLI upload authorization ────────────────────────────────────────────
+
+export interface ApproveCliUploadBody {
+  request_nonce: string;
+  secret_proof: string;
+  size_bytes: number;
+  expiry_preset: string;
+  turnstile_token?: string;
+}
+
+export async function approveCliUpload(body: ApproveCliUploadBody): Promise<void> {
+  await req("/api/cli/upload-authorizations/approve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
 // ─── Pro validation waitlist ───────────────────────────────────────────────
 
 export interface ProWaitlistBody {

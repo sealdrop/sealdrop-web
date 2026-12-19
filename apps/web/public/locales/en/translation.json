@@ -1,5 +1,6 @@
 {
   "common": {
+    "skipToContent": "Skip to main content",
     "back": "← Back",
     "goToSealDrop": "Go to SealDrop",
     "loading": "Loading…",
@@ -109,6 +110,13 @@
       "hint": "A short code will be generated and shown after upload. Send it separately from the link."
     },
     "deleteLink": "Generate a separate delete link",
+    "resume": {
+      "bannerTitle": "Interrupted upload found.",
+      "bannerBody": "Re-select {{filename}} to continue where you left off.",
+      "resumeBtn": "Resume upload",
+      "dismiss": "Start over",
+      "expiredError": "Previous upload expired — please start over."
+    },
     "sealBtn": "Seal and share",
     "sealing": "Sealing file in your browser…",
     "hashing": "Checking file integrity… {{pct}}%",
@@ -165,8 +173,7 @@
       "generic": "Something went wrong. Please check the link and try again.",
       "expired": "This file is no longer available. It may have expired or already been opened.",
       "expiredOpen": "This file is no longer available. It was already opened or has expired.",
-      "downloadFailed": "Failed to open the file. Please try again.",
-      "downloadTooLarge": "This browser can't save a file this large without running out of memory. Try Chrome, Edge, Firefox, or Safari in a regular window."
+      "downloadFailed": "Failed to open the file. Please try again."
     },
     "ready": {
       "title": "Sealed file",
@@ -174,8 +181,8 @@
       "openBtn": "Open file",
       "downloading": "Downloading and unlocking… {{pct}}%",
       "safety": "This file is sealed before upload and unlocked only in your browser.\nThe server never sees its contents.",
-      "privateBrowsingTitle": "Private/incognito window detected",
-      "privateBrowsingHint": "Large downloads may not work in private browsing. Consider using a regular window for the best experience."
+      "privateBrowsingTitle": "Private browsing detected",
+      "privateBrowsingHint": "Downloads may be blocked or limited in private/incognito mode. If the file doesn't save, try opening this link in a regular browser tab."
     },
     "done": {
       "title": "File opened",
@@ -261,9 +268,12 @@
     "nav": {
       "howItWorks": "How it works",
       "security": "Security",
+      "cli": "CLI",
       "createDropLink": "Create a drop link",
       "sendFile": "Send a file",
-      "menu": "Open menu"
+      "menu": "Open menu",
+      "installApp": "Install app",
+      "installIOSHint": "Tap Share → Add to Home Screen"
     },
     "home": {
       "subtitle": "Send or receive a sealed file.<br />No account. Gone after use.",
@@ -332,7 +342,7 @@
       "f5Title": "Privacy-first metadata",
       "f5Body": "The server stores ciphertext and rounded size information, not plaintext content.",
       "f6Title": "Developer-friendly",
-      "f6Body": "Open source, self-hostable, and built on standard browser crypto."
+      "f6Body": "Open-source frontend, auditable browser cryptography, and a documented security design."
     },
     "security": {
       "eyebrow": "Security model",
@@ -350,6 +360,11 @@
       "linkSecurityTxt": "Vulnerability disclosure (security.txt)",
       "linkPrivacy": "Privacy policy",
       "linkSource": "Frontend source code"
+    },
+    "cliTeaser": {
+      "heading": "SealDrop from your terminal",
+      "body": "Send and receive encrypted files without opening a browser. No API key required.",
+      "learnMore": "Learn more"
     },
     "cta": {
       "eyebrow": "Ready",
@@ -579,8 +594,8 @@
       "checksumsAfter": " against your local copy of the bundle to confirm the files match.",
       "manifestLabel": "Signed build manifest.",
       "manifestBefore": "Each build also publishes a signed manifest at ",
-      "manifestMiddle": " containing the commit, build time, and per-asset SHA-256 hashes, signed with an ECDSA key whose public half is published at ",
-      "manifestAfter": ". Verifying the signature confirms the manifest was produced by the real build pipeline and not altered in transit.",
+      "manifestMiddle": " containing the commit, build time, and per-asset SHA-256 hashes, signed with both a classical ECDSA key and a post-quantum ML-DSA-65 key. The public keys are published at ",
+      "manifestAfter": ". Verifying both signatures confirms the manifest was produced by the real build pipeline, was not altered in transit, and remains resistant to future quantum forgery.",
       "verifyLabel": "How to verify.",
       "verifyBody": "Open /checksums.txt, confirm the commit matches the build shown here, download the listed JavaScript and CSS assets, then compare their SHA-256 hashes. A mismatch means the deployed client is not the build described by this page.",
       "sourceLabel": "Source.",
@@ -590,7 +605,8 @@
       "safeBrowsingBefore": "You can also check sealdrop.io's reputation in ",
       "safeBrowsingAfter": ", an independent transparency report on known unsafe sites.",
       "safeUseLabel": "Safe-use guidance.",
-      "safeUseBody": "For highly sensitive files, use a trusted device and a browser profile with extensions disabled. SealDrop cannot protect against malware, a compromised OS, or a malicious browser extension."
+      "safeUseBody": "For highly sensitive files, use a trusted device and a browser profile with extensions disabled. SealDrop cannot protect against malware, a compromised OS, or a malicious browser extension.",
+      "manifestMiddle2": " and "
     },
     "threatModel": {
       "eyebrow": "Threat model",
@@ -692,5 +708,59 @@
       "bodyBefore": "To ask a privacy question or report a concern, email ",
       "bodyAfter": "."
     }
+  },
+  "cliPage": {
+    "pageTitle": "CLI — SealDrop",
+    "hero": {
+      "kicker": "COMMAND LINE",
+      "heading": "Seal and send from your terminal",
+      "body": "Same encryption as the web app. Scriptable, pipe-friendly, no API key.",
+      "installCmd": "$ npm install -g @sealdrop/cli",
+      "installLabelNpm": "npm",
+      "installCmdShell": "$ curl -fsSL https://sealdrop.io/install-cli.sh | bash",
+      "installLabelShell": "macOS / Linux",
+      "installCmdPowershell": "PS> irm https://sealdrop.io/install-cli.ps1 | iex",
+      "installLabelPowershell": "Windows",
+      "badgeNode": "Node.js 22+",
+      "badgeNoKey": "No API key",
+      "badgeOpen": "Open source"
+    },
+    "commands": {
+      "eyebrow": "COMMANDS",
+      "heading": "Everything you need",
+      "sendTitle": "Send",
+      "sendNote": "Expiry: open-once · 1h · today · 3d · 7d. Padding: standard · enhanced · maximum.",
+      "downloadTitle": "Download",
+      "downloadNote": "Streamed, decrypted, and SHA-256 verified locally before saving.",
+      "utilTitle": "Utilities",
+      "utilNote": "Handoff codes are one-time and server-blind."
+    },
+    "auth": {
+      "eyebrow": "AUTHORIZATION",
+      "heading": "No API key, ever",
+      "point1before": "When bot protection is active, the CLI opens ",
+      "point1after": " in your browser",
+      "point2": "Complete a one-click Turnstile check to receive a short-lived, single-use upload grant",
+      "point3": "The grant is bound to your file size and expiry preset — expires in 5 minutes, one-time use",
+      "point4": "Nothing is written to disk"
+    },
+    "automation": {
+      "eyebrow": "AUTOMATION",
+      "heading": "Scripts and automation",
+      "examplesTitle": "Examples",
+      "note": "--json keeps stdout machine-readable; progress goes to stderr. Browser authorization runs only when the selected server requires it."
+    },
+    "cta": {
+      "eyebrow": "GET STARTED",
+      "heading": "Install and send your first file",
+      "npmBtn": "View on npm",
+      "webBtn": "Use the web app"
+    }
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "ariaLabel": "Theme: {{current}}. Click to switch to {{next}}."
   }
 }

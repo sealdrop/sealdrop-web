@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
@@ -10,6 +10,43 @@ import { usePageTitle } from "../lib/use-page-title.js";
 
 function ButtonLink({ to, children, variant = "primary" }: { to: string; children: React.ReactNode; variant?: "primary" | "secondary" }) {
   return <Link to={to} className={`l-btn l-btn--${variant}`}>{children}</Link>;
+}
+
+function CopyIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="8" height="8" rx="1.5" />
+      <path d="M2 10V2h8" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="2,7 5.5,10.5 12,3.5" />
+    </svg>
+  );
+}
+
+function CopyButton({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  function handleCopy() {
+    void navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  }
+  return (
+    <button
+      onClick={handleCopy}
+      className={`l-code-copy${copied ? " l-code-copy--copied" : ""}`}
+      aria-label={copied ? "Copied" : "Copy"}
+      title={copied ? "Copied!" : "Copy"}
+    >
+      {copied ? <CheckIcon /> : <CopyIcon />}
+    </button>
+  );
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
@@ -235,6 +272,29 @@ function FeatureGrid() {
   );
 }
 
+function CliTeaser() {
+  const { t } = useTranslation();
+  return (
+    <section className="l-section">
+      <FadeIn>
+        <div className="l-cli-teaser">
+          <div className="l-cli-teaser__text">
+            <h2>{t("landing.cliTeaser.heading")}</h2>
+            <p>{t("landing.cliTeaser.body")}</p>
+          </div>
+          <div style={{ display: "flex", gap: "var(--de-space-3)", alignItems: "center", flexWrap: "wrap" }}>
+            <div className="l-cli-teaser__code-wrap">
+              <code className="l-cli-teaser__code">npm install -g @sealdrop/cli</code>
+              <CopyButton code="npm install -g @sealdrop/cli" />
+            </div>
+            <Link to="/cli" className="l-btn l-btn--secondary" style={{ whiteSpace: "nowrap" }}>{t("landing.cliTeaser.learnMore")}</Link>
+          </div>
+        </div>
+      </FadeIn>
+    </section>
+  );
+}
+
 function SecurityNote() {
   const { t } = useTranslation();
   return (
@@ -310,6 +370,7 @@ export function LandingPage() {
         <Hero />
         <HowItWorks />
         <FeatureGrid />
+        <CliTeaser />
         <SecurityNote />
         <VerifySection />
         <FinalCta />

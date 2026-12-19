@@ -10,7 +10,7 @@ void i18n
   .init({
     backend: { loadPath: "/locales/{{lng}}/translation.json" },
     fallbackLng: "en",
-    supportedLngs: ["en", "cs", "mk"],
+    supportedLngs: ["en", "cs"],
     load: "currentOnly",
     interpolation: { escapeValue: false },
     detection: {

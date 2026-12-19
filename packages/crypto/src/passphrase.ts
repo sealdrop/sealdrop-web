@@ -80,8 +80,9 @@ export function buildPassphraseLink(
   wrappedKey: string,
   salt: Uint8Array,
   iv: Uint8Array,
+  explicitOrigin?: string,
 ): string {
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = explicitOrigin ?? (typeof window !== "undefined" ? window.location.origin : "");
   const saltB64 = toBase64Url(salt.buffer as ArrayBuffer);
   const ivB64 = toBase64Url(iv.buffer as ArrayBuffer);
   return `${origin}/s/${fileId}#key=${wrappedKey}:${saltB64}:${ivB64}`;
