@@ -47,7 +47,7 @@ In receive mode, the owner link is private. The drop link is safe to share, but 
 
 - Files and metadata are encrypted client-side using browser Web Crypto APIs.
 - Send mode uses AES-GCM with keys stored only in URL fragments.
-- Receive mode uses an ECDH P-256 key pair. The public key can be shared; the private key remains in the owner link fragment.
+- New receive links use an X-Wing (ML-KEM-768 + X25519) hybrid key pair; the public key can be shared and the private seed remains in the owner link fragment. Existing P-256 drops stay readable until they expire.
 - URL fragments are not sent in HTTP requests, so the server should not receive file keys.
 - The server stores encrypted blobs, encrypted metadata, expiry metadata, random IDs, and IVs required for decryption.
 - The server does not store plaintext content, plaintext filenames, encryption keys, private keys, URL fragments, or exact chunk count.

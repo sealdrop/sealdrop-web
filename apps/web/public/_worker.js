@@ -59,11 +59,11 @@ description: Step-by-step explanation of SealDrop send and receive flows.
 
 ## Receive mode
 
-1. Create a drop link. Your browser generates an ECDH P-256 key pair.
-2. The public key is sent to the server; the private key stays in your browser and appears only in your owner link.
+1. Create a drop link. Your browser generates a hybrid X-Wing (ML-KEM-768 + X25519) key pair.
+2. The public key is sent to the server; the private seed stays in your browser and appears only in your owner link.
 3. Share the drop link. It contains only a random ID, with no private key.
 4. Uploaders encrypt files to your public key in their browsers.
-5. Each file key is wrapped to your public key using ECDH, HKDF, and AES-KW.
+5. Each file key is wrapped to your public key using X-Wing key encapsulation, HKDF-SHA-256, and AES-256-GCM.
 6. The server stores only ciphertext and wrapped key material.
 7. You decrypt files locally with the owner link.
 
@@ -111,10 +111,10 @@ The server should never read your file.
 ## Cryptographic primitives
 
 - AES-GCM 256-bit encrypts file contents and metadata.
-- ECDH P-256 is used in receive mode for owner/uploader key agreement.
-- HKDF derives wrapping keys from ECDH shared secrets.
-- AES-KW wraps per-file keys to the receiver.
-- All crypto operations use the browser Web Crypto API.
+- New receive drops use hybrid X-Wing (ML-KEM-768 + X25519) key encapsulation; legacy P-256 drops remain readable until expiry.
+- HKDF-SHA-256 derives wrapping keys from the KEM shared secret.
+- AES-256-GCM wraps per-file keys to the receiver, bound to the drop ID.
+- Symmetric operations and legacy P-256 use the browser Web Crypto API; X-Wing uses a pinned library bundled with the app (and Apple CryptoKit on iOS 26+).
 
 ## Size privacy
 

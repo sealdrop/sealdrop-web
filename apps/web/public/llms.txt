@@ -6,7 +6,7 @@ SealDrop is a browser-based encrypted file exchange deployed at https://sealdrop
 
 ## Key features
 
-- Client-side encryption (AES-GCM-256, ECDH P-256, HKDF)
+- Client-side encryption (AES-GCM-256, hybrid X-Wing/ML-KEM-768 receive mode, legacy P-256 compatibility, HKDF)
 - Auto-delete on expiry (open-once, 1h, 1d, 7d)
 - Send mode: encrypt and share a file link
 - Receive mode: create a drop link, others encrypt files to your public key

@@ -201,7 +201,8 @@
       "ownerLabel": "Owner link — private",
       "ownerLinkWarning": "This link contains your private key. Anyone with it can unlock files sent to this drop.",
       "safety": "Files dropped here are sealed before upload.\nOnly your owner link can unlock them."
-    }
+    },
+    "errorUpgrade": "This link uses a newer encryption protocol. Refresh the page to update SealDrop."
   },
   "drop": {
     "loading": "Loading drop…",
@@ -221,7 +222,8 @@
       "safety": "Your file is sealed in your browser before upload.\nOnly the recipient can unlock it."
     },
     "errorLoad": "Failed to load drop. Please check the link.",
-    "uploadFailed": "Upload failed. Please try again."
+    "uploadFailed": "Upload failed. Please try again.",
+    "unsupported": "This drop uses a newer encryption protocol. Refresh the page to update SealDrop."
   },
   "owner": {
     "loading": "Loading your drop…",
@@ -239,7 +241,8 @@
     "unlockFailed": "Failed to unlock. The link or file may be corrupted.",
     "saved": "Saved",
     "unlock": "Unlock",
-    "safety": "Files are decrypted only in your browser.\nYour private key never leaves this device."
+    "safety": "Files are decrypted only in your browser.\nYour private key never leaves this device.",
+    "unsupported": "This link uses a newer encryption protocol. Refresh the page to update SealDrop."
   },
   "open": {
     "title": "Open a SealDrop link",
@@ -276,9 +279,9 @@
       "security": "Security",
       "privacy": "Privacy",
       "terms": "Terms",
-    "abuseAndLegal": "Abuse & legal",
-    "source": "Source code",
-    "buildChecksums": "View build checksums"
+      "abuseAndLegal": "Abuse & legal",
+      "source": "Source code",
+      "buildChecksums": "View build checksums"
     },
     "preview": {
       "ariaLabel": "SealDrop upload flow preview",
@@ -378,7 +381,7 @@
     },
     "receive": {
       "s1Title": "Create a drop link",
-      "s1Body": "Your browser generates an ECDH P-256 key pair. The public key is sent to the server; the private key stays in your browser and appears only in your owner link.",
+      "s1Body": "Your browser generates a hybrid X-Wing key pair (ML-KEM-768 + X25519). The public key is sent to the server; the private seed stays in your browser and appears only in your owner link.",
       "s2Title": "Your private key stays with you",
       "s2Body": "The private key appears only in your owner link's URL fragment. The server has no copy. Losing the owner link means losing the ability to decrypt received files.",
       "s3Title": "Share the drop link",
@@ -386,7 +389,7 @@
       "s4Title": "Uploaders encrypt to your public key",
       "s4Body": "Each uploader's browser fetches your public key, generates a random per-file AES key, and encrypts the file with it.",
       "s5Title": "The file key is wrapped to your public key",
-      "s5Body": "The AES file key is encrypted to you using ECDH key agreement, HKDF key derivation, and AES-KW wrapping. Only your private key can unwrap it.",
+      "s5Body": "The AES file key is wrapped to you using X-Wing hybrid key encapsulation, HKDF-SHA-256 key derivation, and AES-256-GCM wrapping. Only your private key can unwrap it.",
       "s6Title": "The server stores only ciphertext",
       "s6Body": "The server holds the encrypted file and the wrapped key. Without your private key, neither is readable, not even by the server.",
       "s7Title": "You decrypt with the owner link",
@@ -547,10 +550,10 @@
       "heading": "What encrypts your file.",
       "aesTitle": "AES-GCM 256-bit",
       "aesBody": "Every file is locked with a 256-bit key and a 96-bit IV, both generated fresh per file. AES-GCM provides confidentiality and integrity: any tampering breaks decryption.",
-      "ecdhTitle": "ECDH P-256 (receive mode)",
-      "ecdhBody": "In receive mode, the uploader and owner agree on a shared secret using elliptic-curve Diffie–Hellman without exchanging private keys. The result is processed via HKDF and used for AES-KW key wrapping.",
-      "webCryptoTitle": "Web Crypto API only",
-      "webCryptoBody": "All operations run in the browser's built-in, OS-sandboxed crypto engine. No third-party libraries, no CDN-loaded code. The implementation ships with your browser and is independently audited."
+      "ecdhTitle": "X-Wing hybrid KEM (receive mode)",
+      "ecdhBody": "New receive drops use X-Wing, combining ML-KEM-768 (post-quantum) with X25519. The uploader encapsulates a fresh shared secret, expands it with HKDF-SHA-256, and wraps the AES file key with AES-256-GCM. New drops default to this hybrid; legacy P-256 drops remain readable until they expire.",
+      "webCryptoTitle": "Web Crypto + pinned X-Wing library",
+      "webCryptoBody": "AES-GCM, HKDF and legacy P-256 run in the browser's built-in Web Crypto engine. Because browsers do not yet expose ML-KEM consistently, X-Wing uses a pinned JS implementation bundled with the app (no CDN); the same wire format is cross-tested against Apple CryptoKit on iOS 26+."
     },
     "sizePrivacy": {
       "eyebrow": "Size privacy",

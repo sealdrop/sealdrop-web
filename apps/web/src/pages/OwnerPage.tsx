@@ -9,6 +9,10 @@ import {
   decryptStream,
   decryptMetadata,
   CHUNK_SIZE_BYTES,
+  unwrapFileKeyV2,
+  parseXWingPrivateKeyFragment,
+  KEY_EXCHANGE_XWING_V1,
+  KEY_EXCHANGE_P256_V1,
 } from "@sealdrop/crypto";
 import type { FileMetadata } from "@sealdrop/crypto";
 import type { ReceivedFileRecord } from "@sealdrop/shared";
@@ -71,19 +75,34 @@ export function OwnerPage() {
     try {
       const preparedWritable = prepareStreamingDownload(entry.meta?.filename ?? t("owner.sealedFile", { n: index + 1 }));
       const writable = preparedWritable ? await preparedWritable : undefined;
-      const ownerPrivKey = await fragmentToPrivateKey(privateKeyFragment);
       const r = entry.record;
+      const fragmentIsXWing = parseXWingPrivateKeyFragment(privateKeyFragment) !== null;
+      const recordIsXWing = r.key_exchange === KEY_EXCHANGE_XWING_V1;
+      if (
+        (recordIsXWing !== fragmentIsXWing) ||
+        (!recordIsXWing && r.key_exchange !== KEY_EXCHANGE_P256_V1)
+      ) {
+        throw new Error("UNSUPPORTED_KEY_EXCHANGE");
+      }
 
       setFiles((prev) =>
         prev.map((f, i) => (i === index ? { ...f, progressPct: 10 } : f)),
       );
 
-      const fileKey = await unwrapFileKey(
-        r.wrapped_file_key,
-        r.ephemeral_public_key,
-        r.wrapped_key_iv,
-        ownerPrivKey,
-      );
+      const fileKey = recordIsXWing
+        ? await unwrapFileKeyV2(
+            r.wrapped_file_key,
+            r.kem_ciphertext ?? "",
+            r.wrapped_key_iv,
+            privateKeyFragment,
+            dropId,
+          )
+        : await unwrapFileKey(
+            r.wrapped_file_key,
+            r.ephemeral_public_key ?? "",
+            r.wrapped_key_iv,
+            await fragmentToPrivateKey(privateKeyFragment),
+          );
 
       const metaIv = new Uint8Array(fromBase64Url(r.metadata_iv)) as Uint8Array<ArrayBuffer>;
       const fileIv = new Uint8Array(fromBase64Url(r.file_iv)) as Uint8Array<ArrayBuffer>;
@@ -121,9 +140,11 @@ export function OwnerPage() {
       );
     } catch (err) {
       const msg =
-        err instanceof ApiError && (err.code === "not_found" || err.code === "gone")
-          ? t("owner.fileUnavailable")
-          : t("owner.unlockFailed");
+        err instanceof Error && err.message === "UNSUPPORTED_KEY_EXCHANGE"
+          ? t("owner.unsupported")
+          : err instanceof ApiError && (err.code === "not_found" || err.code === "gone")
+            ? t("owner.fileUnavailable")
+            : t("owner.unlockFailed");
       setFiles((prev) =>
         prev.map((f, i) => (i === index ? { ...f, unlocking: false, error: msg } : f)),
       );
