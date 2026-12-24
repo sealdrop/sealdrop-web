@@ -13,11 +13,14 @@ export function LandingFooter() {
       </div>
       <div className="l-footer__links">
         <Link to="/pro">SealDrop Pro</Link>
+        <Link to="/apps">{t("landing.footer.apps")}</Link>
         <Link to="/cli">CLI</Link>
         <Link to="/how-it-works">{t("landing.footer.howItWorks")}</Link>
         <Link to="/security">{t("landing.footer.security")}</Link>
+        <Link to="/compare">{t("landing.footer.compare")}</Link>
         <Link to="/privacy">{t("landing.footer.privacy")}</Link>
         <Link to="/terms">{t("landing.footer.terms")}</Link>
+        <Link to="/support">{t("landing.footer.support")}</Link>
         <Link to="/abuse">{t("landing.footer.abuseAndLegal")}</Link>
         <a href="https://github.com/sealdrop/sealdrop-web" target="_blank" rel="noreferrer">
           {t("landing.footer.source")}

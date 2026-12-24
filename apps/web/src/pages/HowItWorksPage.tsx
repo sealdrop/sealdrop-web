@@ -8,7 +8,7 @@ import { LandingFooter } from "../components/LandingFooter";
 import { FadeIn } from "../components/FadeIn";
 import { usePageTitle } from "../lib/use-page-title.js";
 
-type Tab = "send" | "receive";
+type Tab = "send" | "receive" | "inbox";
 
 type Step = { title: string; body: string };
 
@@ -35,6 +35,7 @@ export function HowItWorksPage() {
   const tabId = useId();
   const sendPanelId = `${tabId}-send`;
   const receivePanelId = `${tabId}-receive`;
+  const inboxPanelId = `${tabId}-inbox`;
 
   const SEND_STEPS: Step[] = [
     { title: t("howItWorks.send.s1Title"), body: t("howItWorks.send.s1Body") },
@@ -54,6 +55,15 @@ export function HowItWorksPage() {
     { title: t("howItWorks.receive.s5Title"), body: t("howItWorks.receive.s5Body") },
     { title: t("howItWorks.receive.s6Title"), body: t("howItWorks.receive.s6Body") },
     { title: t("howItWorks.receive.s7Title"), body: t("howItWorks.receive.s7Body") },
+  ];
+
+  const INBOX_STEPS: Step[] = [
+    { title: t("howItWorks.inbox.s1Title"), body: t("howItWorks.inbox.s1Body") },
+    { title: t("howItWorks.inbox.s2Title"), body: t("howItWorks.inbox.s2Body") },
+    { title: t("howItWorks.inbox.s3Title"), body: t("howItWorks.inbox.s3Body") },
+    { title: t("howItWorks.inbox.s4Title"), body: t("howItWorks.inbox.s4Body") },
+    { title: t("howItWorks.inbox.s5Title"), body: t("howItWorks.inbox.s5Body") },
+    { title: t("howItWorks.inbox.s6Title"), body: t("howItWorks.inbox.s6Body") },
   ];
 
   return (
@@ -90,12 +100,25 @@ export function HowItWorksPage() {
             >
               {t("howItWorks.tabReceive")}
             </button>
+            <button
+              role="tab"
+              id={`${tabId}-inbox-tab`}
+              aria-selected={tab === "inbox"}
+              aria-controls={inboxPanelId}
+              className={`l-tab${tab === "inbox" ? " l-tab--active" : ""}`}
+              onClick={() => setTab("inbox")}
+            >
+              {t("howItWorks.tabInbox")}
+            </button>
           </div>
-          <div role="tabpanel" id={sendPanelId} aria-labelledby={`${tabId}-send-tab`}>
+          <div role="tabpanel" id={sendPanelId} aria-labelledby={`${tabId}-send-tab`} hidden={tab !== "send"}>
             {tab === "send" && <StepList steps={SEND_STEPS} />}
           </div>
           <div role="tabpanel" id={receivePanelId} aria-labelledby={`${tabId}-receive-tab`} hidden={tab !== "receive"}>
             {tab === "receive" && <StepList steps={RECEIVE_STEPS} />}
+          </div>
+          <div role="tabpanel" id={inboxPanelId} aria-labelledby={`${tabId}-inbox-tab`} hidden={tab !== "inbox"}>
+            {tab === "inbox" && <StepList steps={INBOX_STEPS} />}
           </div>
         </section>
 
@@ -106,7 +129,7 @@ export function HowItWorksPage() {
               <h2>{t("howItWorks.expiry.heading")}</h2>
             </div>
           </FadeIn>
-          <div className="l-steps">
+          <div className="l-feature-grid">
             <article className="l-card">
               <h3>{t("howItWorks.expiry.sendTitle")}</h3>
               <p>{t("howItWorks.expiry.sendBody")}</p>
@@ -114,6 +137,10 @@ export function HowItWorksPage() {
             <article className="l-card">
               <h3>{t("howItWorks.expiry.receiveTitle")}</h3>
               <p>{t("howItWorks.expiry.receiveBody")}</p>
+            </article>
+            <article className="l-card">
+              <h3>{t("howItWorks.expiry.inboxTitle")}</h3>
+              <p>{t("howItWorks.expiry.inboxBody")}</p>
             </article>
             <article className="l-card">
               <h3>{t("howItWorks.expiry.deletionTitle")}</h3>

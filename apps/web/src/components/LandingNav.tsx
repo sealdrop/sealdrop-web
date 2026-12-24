@@ -9,8 +9,9 @@ import { usePWAInstall } from "../lib/use-pwa-install.js";
 const FAB_ITEMS = [
   { to: "/how-it-works", labelKey: "landing.nav.howItWorks" },
   { to: "/security",     labelKey: "landing.nav.security" },
+  { to: "/apps",         labelKey: "landing.nav.apps" },
   { to: "/cli",          labelKey: "landing.nav.cli" },
-  { to: "/pro",          labelKey: "pro" },
+  { to: "/pricing",      labelKey: "landing.nav.pricing" },
   { to: "/receive",      labelKey: "landing.nav.createDropLink" },
   { to: "/send",         labelKey: "landing.nav.sendFile" },
 ] as const;
@@ -37,11 +38,9 @@ export function LandingNav() {
           <nav className="l-nav__links" aria-label="Landing navigation">
             <Link to="/how-it-works">{t("landing.nav.howItWorks")}</Link>
             <Link to="/security">{t("landing.nav.security")}</Link>
+            <Link to="/apps">{t("landing.nav.apps")}</Link>
             <Link to="/cli">{t("landing.nav.cli")}</Link>
-            <Link to="/pro" className="l-nav__pro">
-              <span>Pro</span>
-              <span className="l-nav__pilot-badge"><i aria-hidden="true" />Pilot</span>
-            </Link>
+            <Link to="/pricing">{t("landing.nav.pricing")}</Link>
           </nav>
           <div className="l-nav__actions">
             <Link to="/receive" className="l-nav__cta">{t("landing.nav.createDropLink")}</Link>
@@ -68,12 +67,12 @@ export function LandingNav() {
             <Link
               key={to}
               to={to}
-              className={`l-fab__item${to === "/pro" ? " l-nav__pro" : ""}`}
+              className="l-fab__item"
               style={{ "--i": i } as React.CSSProperties}
               onClick={() => setOpen(false)}
               tabIndex={open ? 0 : -1}
             >
-              {to === "/pro" ? <><span>Pro</span><span className="l-nav__pilot-badge"><i aria-hidden="true" />Pilot</span></> : t(labelKey)}
+              {t(labelKey)}
             </Link>
           ))}
           {canInstall && (

@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import "../landing.css";
 import { LandingNav } from "../components/LandingNav";
@@ -5,20 +6,13 @@ import { LandingFooter } from "../components/LandingFooter";
 import { usePageTitle } from "../lib/use-page-title.js";
 
 export function PrivacyPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   usePageTitle(t("common.pageTitle.privacy"));
 
+  const storedItems = t("privacy.whatStored.items", { returnObjects: true }) as string[];
   const notStoredItems = t("privacy.whatNotStored.items", { returnObjects: true }) as string[];
-  const proWaitlistPrivacy = i18n.resolvedLanguage === "cs" ? {
-    title: "Pilotní seznam SealDrop Pro",
-    body: "Pokud se dobrovolně přihlásíte do pilotu SealDrop Pro, uložíme váš pracovní e-mail, profesi, frekvenci přijímání dokumentů, jazyk, zdroj kampaně a čas souhlasu. Použijeme je pouze pro výzkum a pilot. Neaktivní záznamy smažeme nejpozději do 90 dnů. Souhlas můžete odvolat na pro@sealdrop.io. Tyto údaje nejsou propojeny s vašimi šifrovanými přenosy.",
-  } : i18n.resolvedLanguage === "mk" ? {
-    title: "Пилот-листа за SealDrop Pro",
-    body: "Ако доброволно се приклучите на пилотот SealDrop Pro, ги чуваме вашата службена е-пошта, професија, зачестеност на примање документи, јазик, извор на кампањата и времето на согласност. Ги користиме само за истражувањето и пилотот. Неактивните записи се бришат во рок од 90 дена. Согласноста може да ја повлечете преку pro@sealdrop.io. Овие податоци не се поврзани со вашите шифрирани преноси.",
-  } : {
-    title: "SealDrop Pro pilot waitlist",
-    body: "If you voluntarily join the SealDrop Pro pilot, we store your work email, profession, document-receipt frequency, language, campaign source, and consent time. We use them only for research and the pilot. Inactive records are deleted within 90 days. You may withdraw consent at pro@sealdrop.io. This data is not linked to your encrypted transfers.",
-  };
+  const iosAppItems = t("privacy.iosApp.items", { returnObjects: true }) as string[];
+  const legalBaseItems = t("privacy.legalBases.items", { returnObjects: true }) as string[];
 
   return (
     <div className="l-page">
@@ -27,10 +21,25 @@ export function PrivacyPage() {
         <article className="l-prose">
           <p className="l-eyebrow">{t("privacy.eyebrow")}</p>
           <h1>{t("privacy.heading")}</h1>
+          <p className="l-eyebrow">{t("privacy.lastUpdated")}</p>
+
+          <div className="l-prose-section">
+            <h2>{t("privacy.operator.title")}</h2>
+            <p>
+              {t("privacy.operator.bodyBefore")}
+              <a href="mailto:support@sealdrop.io">support@sealdrop.io</a>
+              {t("privacy.operator.bodyAfter")}
+            </p>
+          </div>
 
           <div className="l-prose-section">
             <h2>{t("privacy.whatStored.title")}</h2>
-            <p>{t("privacy.whatStored.body")}</p>
+            <p>{t("privacy.whatStored.intro")}</p>
+            <ul>
+              {storedItems.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
           </div>
 
           <div className="l-prose-section">
@@ -48,14 +57,39 @@ export function PrivacyPage() {
           </div>
 
           <div className="l-prose-section">
-            <h2>{proWaitlistPrivacy.title}</h2>
-            <p>{proWaitlistPrivacy.body}</p>
+            <h2>{t("privacy.iosApp.title")}</h2>
+            <p>{t("privacy.iosApp.intro")}</p>
+            <ul>
+              {iosAppItems.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+            <p>{t("privacy.iosApp.selfHosted")}</p>
+          </div>
+
+          <div className="l-prose-section">
+            <h2>{t("privacy.proWaitlist.title")}</h2>
+            <p>
+              {t("privacy.proWaitlist.bodyBefore")}
+              <a href="mailto:pro@sealdrop.io">pro@sealdrop.io</a>
+              {t("privacy.proWaitlist.bodyAfter")}
+            </p>
+          </div>
+
+          <div className="l-prose-section">
+            <h2>{t("privacy.legalBases.title")}</h2>
+            <ul>
+              {legalBaseItems.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+            <p>{t("privacy.legalBases.transfers")}</p>
           </div>
 
           <div className="l-prose-section">
             <h2>{t("privacy.thirdParty.title")}</h2>
             <p>
-              {t("privacy.thirdParty.bodyBefore")}
+              {t("privacy.thirdParty.cfBefore")}
               <a
                 href="https://www.cloudflare.com/privacypolicy/"
                 target="_blank"
@@ -63,7 +97,18 @@ export function PrivacyPage() {
               >
                 {t("privacy.thirdParty.cfLinkText")}
               </a>
-              {t("privacy.thirdParty.bodyAfter")}
+              {t("privacy.thirdParty.cfAfter")}
+            </p>
+            <p>
+              {t("privacy.thirdParty.appleBefore")}
+              <a
+                href="https://www.apple.com/legal/privacy/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("privacy.thirdParty.appleLinkText")}
+              </a>
+              {t("privacy.thirdParty.appleAfter")}
             </p>
           </div>
 
@@ -74,7 +119,21 @@ export function PrivacyPage() {
 
           <div className="l-prose-section">
             <h2>{t("privacy.rights.title")}</h2>
-            <p>{t("privacy.rights.body")}</p>
+            <p>
+              {t("privacy.rights.bodyBefore")}
+              <a href="mailto:support@sealdrop.io">support@sealdrop.io</a>
+              {t("privacy.rights.bodyMiddle")}
+              <a href="mailto:pro@sealdrop.io">pro@sealdrop.io</a>
+              {t("privacy.rights.bodyAuthorityBefore")}
+              <a
+                href="https://uoou.gov.cz"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("privacy.rights.authorityLinkText")}
+              </a>
+              {t("privacy.rights.bodyAfter")}
+            </p>
           </div>
 
           <div className="l-prose-section">
@@ -86,7 +145,9 @@ export function PrivacyPage() {
             <h2>{t("privacy.contact.title")}</h2>
             <p>
               {t("privacy.contact.bodyBefore")}
-              <a href="mailto:abuse@sealdrop.io">abuse@sealdrop.io</a>
+              <a href="mailto:support@sealdrop.io">support@sealdrop.io</a>
+              {t("privacy.contact.bodyMiddle")}
+              <Link to="/abuse">{t("privacy.contact.abuseLink")}</Link>
               {t("privacy.contact.bodyAfter")}
             </p>
           </div>

@@ -7,6 +7,12 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
+export function formatLimitBytes(bytes: number): string {
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1 && Number.isInteger(gb)) return `${gb} GB`;
+  return formatBytes(bytes);
+}
+
 export function computePaddedTotalLength(sizeBytes: number, chunkCount: number, chunkSizeBytes: number): number {
   if (chunkCount === 0) return 0;
   const lastChunkOrigSize = sizeBytes - (chunkCount - 1) * chunkSizeBytes;

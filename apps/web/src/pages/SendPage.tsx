@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
   generateFileKey,
@@ -31,14 +31,21 @@ import { EncryptionGrid } from "../components/EncryptionGrid.js";
 import { InstallHint } from "../components/InstallHint.js";
 import { SendDoneView } from "../components/SendDoneView.js";
 import { MultiLineText } from "../components/MultiLineText.js";
-import { sendInit, uploadSendPart, sendComplete, getSendUploadStatus, retryWithBackoff, createOpenLink, ApiError } from "../lib/api.js";
+import { sendInit, uploadSendPart, sendComplete, getSendUploadStatus, retryWithBackoff, createOpenLink, getCachedPublicLimits, getPlusStatus, ApiError } from "../lib/api.js";
+import { getStoredPlusToken } from "../lib/plus-token.js";
+import { PlusTokenPanel } from "../components/PlusTokenPanel.js";
 import { saveUploadSession, loadUploadSession, clearUploadSession, type UploadSession } from "../lib/uploadSession.js";
-import { formatBytes, formatExpiry } from "../lib/format.js";
+import { formatBytes, formatExpiry, formatLimitBytes } from "../lib/format.js";
+import { FREE_TIER_MAX_FILE_BYTES } from "../lib/app-store.js";
 import { usePageTitle } from "../lib/use-page-title.js";
 import { clearSharedTargetPayload, getSharedTargetPayload } from "../lib/share-target.js";
 import { createEncryptedUploadPartBlob, TRANSPORT_CHUNKS_PER_PART } from "../lib/encrypted-upload-stream.js";
+import { isWebRtcSupported, startP2PSender, type P2PSenderState, type P2PSessionHandle } from "../lib/p2p.js";
+import { LinkBox } from "../components/LinkBox.js";
+import { QRCode } from "../components/QRCode.js";
 
 type Step = "idle" | "sealing" | "uploading" | "done" | "error";
+type TransferMode = "relay" | "p2p";
 
 export function SendPage() {
   const { t } = useTranslation();
@@ -65,6 +72,74 @@ export function SendPage() {
   const [paddingLevel, setPaddingLevel] = useState<"standard" | "enhanced" | "maximum">("standard");
   const [resumeSession, setResumeSession] = useState<UploadSession | null>(null);
   const [isResuming, setIsResuming] = useState(false);
+  const [freeLimitBytes, setFreeLimitBytes] = useState(FREE_TIER_MAX_FILE_BYTES);
+  const [plusLimitBytes, setPlusLimitBytes] = useState<number | null>(null);
+  const [showTokenPanel, setShowTokenPanel] = useState(false);
+  const [mode, setMode] = useState<TransferMode>("relay");
+  const webrtcSupported = isWebRtcSupported();
+  const [p2pState, setP2pState] = useState<P2PSenderState | null>(null);
+  const [p2pLink, setP2pLink] = useState("");
+  const [p2pProgress, setP2pProgress] = useState(0);
+  const [p2pVerified, setP2pVerified] = useState<boolean | null>(null);
+  const [p2pError, setP2pError] = useState("");
+  const p2pSessionRef = useRef<P2PSessionHandle | null>(null);
+
+  useEffect(() => {
+    return () => {
+      p2pSessionRef.current?.cancel();
+      p2pSessionRef.current = null;
+    };
+  }, []);
+
+  const handleStartP2P = useCallback(() => {
+    if (!file || !webrtcSupported) return;
+    p2pSessionRef.current?.cancel();
+    setP2pLink("");
+    setP2pProgress(0);
+    setP2pVerified(null);
+    setP2pError("");
+    setP2pState("creating");
+    p2pSessionRef.current = startP2PSender({
+      file,
+      ...(note ? { note } : {}),
+      turnstileToken,
+      onState: setP2pState,
+      onLinkReady: (link) => setP2pLink(link),
+      onProgress: setP2pProgress,
+      onComplete: (verified) => setP2pVerified(verified),
+      onError: (code) => setP2pError(code),
+    });
+  }, [file, note, turnstileToken, webrtcSupported]);
+
+  const handleCancelP2P = useCallback(() => {
+    p2pSessionRef.current?.cancel();
+    p2pSessionRef.current = null;
+    setP2pState(null);
+    setP2pLink("");
+    setP2pProgress(0);
+    setP2pVerified(null);
+    setP2pError("");
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getCachedPublicLimits().then((limits) => {
+      if (!cancelled && Number.isFinite(limits.free_max_file_size_bytes) && limits.free_max_file_size_bytes > 0) {
+        setFreeLimitBytes(limits.free_max_file_size_bytes);
+      }
+    });
+    if (getStoredPlusToken()) {
+      void getPlusStatus().then((status) => {
+        if (!cancelled && status.active && status.limits.max_file_size_bytes > 0) {
+          setPlusLimitBytes(status.limits.max_file_size_bytes);
+        }
+      }).catch(() => {});
+    }
+    return () => { cancelled = true; };
+  }, []);
+
+  const activeLimitBytes = plusLimitBytes ?? freeLimitBytes;
+  const exceedsFreeLimit = Boolean(file && file.size > activeLimitBytes);
 
   // Open on another device
   type HandoffStep = "idle" | "creating" | "ready" | "error";
@@ -345,7 +420,17 @@ export function SendPage() {
       }
       let msg: string;
       if (err instanceof ApiError) {
-        msg = err.code === "too_large" ? t("filePicker.tooLarge", { size: "200 GB" }) : t("drop.uploadFailed");
+        if (err.code === "too_large") {
+          msg = err.serverError === "file_too_large_free_tier"
+            ? t("send.errors.freeTierTooLarge")
+            : t("filePicker.tooLarge", { size: formatLimitBytes(MAX_FILE_SIZE_BYTES) });
+        } else if (err.code === "rate_limited") {
+          msg = t("send.errors.rateLimited");
+        } else if (err.code === "capacity_reached") {
+          msg = t("send.errors.capacityReached");
+        } else {
+          msg = t("drop.uploadFailed");
+        }
       } else if (err instanceof Error && err.message === "upload_expired") {
         msg = t("send.resume.expiredError");
       } else {
@@ -370,6 +455,78 @@ export function SendPage() {
         handoffExpiry={handoffExpiry}
         onCreateOpenCode={() => void handleCreateOpenCode()}
       />
+    );
+  }
+
+  if (mode === "p2p" && p2pState !== null) {
+    const statusLabel =
+      p2pState === "creating"
+        ? t("p2p.sender.creating")
+        : p2pState === "waiting_peer"
+          ? t("p2p.sender.waitingPeer")
+          : p2pState === "connecting"
+            ? t("p2p.sender.connecting")
+            : p2pState === "waiting_accept"
+              ? t("p2p.sender.waitingAccept")
+              : p2pState === "transferring"
+                ? t("p2p.sender.transferring", { pct: p2pProgress })
+                : p2pState === "reconnecting"
+                  ? t("p2p.sender.reconnecting", { pct: p2pProgress })
+                  : p2pState === "done"
+                    ? t("p2p.sender.done")
+                    : t(p2pError === "p2p_peer_left" ? "p2p.error.peerLeft" : "p2p.error.generic");
+
+    return (
+      <div className="page">
+        <div className="card stack">
+          <div className="nav">
+            <button type="button" className="back" onClick={handleCancelP2P}>{t("common.back")}</button>
+          </div>
+          <div style={{ textAlign: "center" }}>
+            <h1 className="title">{t("p2p.sender.heading")}</h1>
+            <p className="subtitle">{statusLabel}</p>
+          </div>
+          {file && (
+            <div className="chip-row" style={{ justifyContent: "center" }}>
+              <span className="chip">{file.name}</span>
+              <span className="chip">{formatBytes(file.size)}</span>
+            </div>
+          )}
+          {p2pLink && p2pState !== "done" && p2pState !== "error" && (
+            <>
+              <LinkBox label={t("p2p.sender.linkLabel")} url={p2pLink} warning={t("p2p.sender.linkWarning")} />
+              <QRCode url={p2pLink} />
+            </>
+          )}
+          {(p2pState === "transferring" || p2pState === "reconnecting") && (
+            <ProgressBar
+              value={p2pProgress}
+              label={t(p2pState === "reconnecting" ? "p2p.sender.reconnecting" : "p2p.sender.transferring", { pct: p2pProgress })}
+            />
+          )}
+          {p2pState !== "done" && p2pState !== "error" && (
+            <p className="hint" style={{ textAlign: "center" }}>{t("p2p.keepAwakeHint")}</p>
+          )}
+          {p2pState === "done" && p2pVerified === true && (
+            <p className="hint" style={{ textAlign: "center" }}>{t("sendFile.done.integrityOk")}</p>
+          )}
+          {p2pState === "done" && p2pVerified === false && (
+            <p className="hint" role="alert" style={{ textAlign: "center", color: "var(--de-error)" }}>
+              {t("sendFile.done.integrityFailed")}
+            </p>
+          )}
+          {p2pState === "error" && (
+            <div className="error-box motion-reveal" role="alert">{statusLabel}</div>
+          )}
+          <div className="info-box" role="note">
+            <strong>{t("p2p.disclosure.title")}</strong>{" "}
+            <span>{t("p2p.disclosure.body")}</span>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={handleCancelP2P}>
+            {p2pState === "done" || p2pState === "error" ? t("p2p.sender.newBtn") : t("p2p.cancelBtn")}
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -407,12 +564,100 @@ export function SendPage() {
                 </div>
               </div>
             )}
-            <FilePicker file={file} onFile={setFile} />
+            <FilePicker file={file} onFile={setFile} maxFileSizeBytes={activeLimitBytes} unlimited={mode === "p2p"} />
+            {step === "idle" && mode === "relay" && plusLimitBytes !== null && (
+              <PlusTokenPanel
+                compact
+                onStatusChange={(next) => setPlusLimitBytes(next?.active ? next.limits.max_file_size_bytes : null)}
+              />
+            )}
+            {step === "idle" && mode === "relay" && exceedsFreeLimit && (
+              <div className="info-box motion-reveal" role="note">
+                <strong>{t("send.freeLimitNudge.title")}</strong>{" "}
+                <span>
+                  {t("send.freeLimitNudge.body")}{" "}
+                  <Link to="/apps">{t("send.freeLimitNudge.cta")}</Link>{" "}
+                  <button
+                    type="button"
+                    className="back"
+                    onClick={() => setShowTokenPanel((prev) => !prev)}
+                  >
+                    {t("plusToken.toggleBtn")}
+                  </button>
+                  {webrtcSupported && (
+                    <>
+                      {" · "}
+                      <button
+                        type="button"
+                        className="back"
+                        onClick={() => setMode("p2p")}
+                      >
+                        {t("send.mode.switchToP2P")}
+                      </button>
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+            {step === "idle" && mode === "relay" && plusLimitBytes === null && showTokenPanel && (
+              <PlusTokenPanel
+                compact
+                onStatusChange={(next) => {
+                  setPlusLimitBytes(next?.active ? next.limits.max_file_size_bytes : null);
+                  if (next?.active) setShowTokenPanel(false);
+                }}
+              />
+            )}
           </div>
 
           {/* ── Right column: options + action ── */}
           <div className="send-col">
-            {step === "idle" && (
+            {step === "idle" && webrtcSupported && (
+              <div className="stack-sm">
+                <p className="hint" id="send-mode-label">{t("send.mode.label")}</p>
+                <div role="radiogroup" aria-labelledby="send-mode-label" className="seg-control">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === "relay"}
+                    className={`seg-btn${mode === "relay" ? " seg-btn--active" : ""}`}
+                    onClick={() => setMode("relay")}
+                  >
+                    {t("send.mode.relay")}
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === "p2p"}
+                    className={`seg-btn${mode === "p2p" ? " seg-btn--active" : ""}`}
+                    onClick={() => setMode("p2p")}
+                  >
+                    {t("send.mode.p2p")}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {step === "idle" && mode === "p2p" && (
+              <>
+                <div className="info-box motion-reveal" role="note">
+                  <strong>{t("p2p.disclosure.title")}</strong>{" "}
+                  <span>{t("p2p.disclosure.body")}</span>
+                </div>
+                <label className="sr-only" htmlFor="send-note">{t("send.notePlaceholder")}</label>
+                <textarea
+                  id="send-note"
+                  className="input"
+                  placeholder={t("send.notePlaceholder")}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={3}
+                  style={{ resize: "vertical" }}
+                />
+              </>
+            )}
+
+            {step === "idle" && mode === "relay" && (
               <>
                 <ExpirySelector mode="send" value={expiry} onChange={setExpiry} />
 
@@ -553,9 +798,24 @@ export function SendPage() {
                   </>
                 )}
               </div>
+            ) : mode === "p2p" ? (
+              <>
+                <TurnstileWidget
+                  onToken={setTurnstileToken}
+                  onExpire={() => setTurnstileToken(null)}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!file || (turnstileEnabled && !turnstileToken)}
+                  onClick={handleStartP2P}
+                >
+                  {t("send.mode.startP2PBtn")}
+                </button>
+              </>
             ) : (
               <>
-                {!isResuming && (
+                {!isResuming && !exceedsFreeLimit && (
                   <TurnstileWidget
                     onToken={setTurnstileToken}
                     onExpire={() => setTurnstileToken(null)}
@@ -565,6 +825,7 @@ export function SendPage() {
                   className="btn btn-primary"
                   disabled={
                     !file ||
+                    exceedsFreeLimit ||
                     (!isResuming && turnstileEnabled && !turnstileToken) ||
                     (!isResuming && showPassphraseInput && passphrase.length < 8)
                   }

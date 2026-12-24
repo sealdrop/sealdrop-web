@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.sealdrop.app",
+      "sha256_cert_fingerprints": [
+        "DF:A5:29:F5:0C:4D:8C:EC:88:23:72:3D:2C:0C:66:62:F2:DB:52:00:FB:18:DC:92:B9:A3:D0:DE:12:37:75:82"
+      ]
+    }
+  }
+]

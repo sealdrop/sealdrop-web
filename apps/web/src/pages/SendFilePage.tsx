@@ -21,7 +21,9 @@ import type { FileMetadata } from "@sealdrop/crypto";
 import { getSendMetadata, getSendBlob, createOpenLink, ApiError } from "../lib/api.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { MultiLineText } from "../components/MultiLineText.js";
+import { OpenInAppBanner } from "../components/OpenInAppBanner.js";
 import { formatBytes, formatExpiry, computePaddedTotalLength, downloadStream, needsLargeDownloadWarning, prepareStreamingDownload, detectPrivateBrowsing, DownloadTooLargeForMemoryError } from "../lib/format.js";
+import { classifyPreviewKind, collectStreamBytes, isSafePreviewPayload, safePreviewMimeType, saveBlobToDisk, type PreviewKind } from "../lib/preview.js";
 
 type HandoffStep = "idle" | "creating" | "ready" | "error";
 
@@ -73,7 +75,7 @@ function OpenOnDeviceSection({
   );
 }
 
-type Step = "loading" | "passphrase" | "access-code" | "open-once-confirm" | "ready" | "downloading" | "done" | "error";
+type Step = "loading" | "passphrase" | "access-code" | "open-once-confirm" | "ready" | "downloading" | "preview" | "done" | "error";
 
 export function SendFilePage() {
   const { t } = useTranslation();
@@ -97,6 +99,18 @@ export function SendFilePage() {
   const [handoffStep, setHandoffStep] = useState<HandoffStep>("idle");
   const [handoffCode, setHandoffCode] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
+  const [previewKind, setPreviewKind] = useState<PreviewKind | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewText, setPreviewText] = useState<string | null>(null);
+  const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const availablePreview = meta ? classifyPreviewKind(meta.filename, meta.mimeType, meta.sizeBytes) : null;
 
   async function handleCreateOpenCode() {
     setHandoffStep("creating");
@@ -287,6 +301,80 @@ export function SendFilePage() {
     }
   }
 
+  async function handlePreview() {
+    if (!fileId || !meta || !keyFragment || !availablePreview) return;
+    try {
+      setStep("downloading");
+      setProgressPct(0);
+      const serverMeta = await getSendMetadata(fileId);
+      const key = await fragmentToKey(keyFragment);
+      const fileIv = new Uint8Array(fromBase64Url(serverMeta.file_iv)) as Uint8Array<ArrayBuffer>;
+      const count = meta.chunkCount ?? chunkCount;
+      const chunkSizeBytes = meta.chunkSizeBytes ?? CHUNK_SIZE_BYTES;
+      const decryptLength = meta.paddedSizeBytes
+        ?? (meta.padded
+          ? computePaddedTotalLength(meta.sizeBytes, count, chunkSizeBytes)
+          : meta.sizeBytes);
+
+      const stream = await getSendBlob(fileId);
+      const decrypted = decryptStream(stream, key, fileIv, decryptLength, (bytesDecrypted) => {
+        const pct = Math.round((bytesDecrypted / decryptLength) * 100);
+        setProgressPct(Math.min(pct, 99));
+      }, chunkSizeBytes);
+
+      const hasher = createChainedHasher();
+      const bytes = await collectStreamBytes(decrypted, meta.sizeBytes, (chunk) => hasher.update(chunk));
+      if (bytes.byteLength !== meta.sizeBytes) {
+        throw new Error("truncated_preview_stream");
+      }
+      if (meta.sha256) {
+        const digest = hasher.digest();
+        const verified = digest !== null && toBase64Url(digest) === meta.sha256;
+        setIntegrityVerified(verified);
+        if (!verified) {
+          setErrorMsg(t("sendFile.done.integrityFailed"));
+          setStep("error");
+          return;
+        }
+      }
+
+      if (!isSafePreviewPayload(bytes, availablePreview)) {
+        setErrorMsg(t("sendFile.error.downloadFailed"));
+        setStep("error");
+        return;
+      }
+
+      const blob = new Blob([bytes], { type: safePreviewMimeType(meta.mimeType, availablePreview, meta.filename) });
+      setPreviewBlob(blob);
+      setPreviewKind(availablePreview);
+      if (availablePreview === "text") {
+        setPreviewUrl(null);
+        setPreviewText(new TextDecoder("utf-8").decode(bytes));
+      } else {
+        setPreviewText(null);
+        setPreviewUrl(URL.createObjectURL(blob));
+      }
+      setProgressPct(100);
+      setStep("preview");
+    } catch (err) {
+      if (err instanceof ApiError && (err.code === "not_found" || err.code === "gone")) {
+        setErrorMsg(t("sendFile.error.expiredOpen"));
+      } else {
+        setErrorMsg(t("sendFile.error.downloadFailed"));
+      }
+      setStep("error");
+    }
+  }
+
+  function handleClosePreview() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setPreviewText(null);
+    setPreviewBlob(null);
+    setPreviewKind(null);
+    setStep(isOpenOnce ? "done" : "ready");
+  }
+
   if (step === "loading") {
     return (
       <div className="page">
@@ -320,6 +408,7 @@ export function SendFilePage() {
               {t("sendFile.passphrase.unlock")}
             </button>
           </div>
+          <OpenInAppBanner />
         </div>
       </div>
     );
@@ -349,6 +438,7 @@ export function SendFilePage() {
               {t("sendFile.passphrase.unlock")}
             </button>
           </div>
+          <OpenInAppBanner />
           <MultiLineText text={t("sendFile.accessCode.safety")} className="safety-label" />
         </div>
       </div>
@@ -377,6 +467,12 @@ export function SendFilePage() {
           <button className="btn btn-primary" onClick={() => void handleContinueOpenOnce()}>
             {t("sendFile.openOnce.btn")}
           </button>
+          {availablePreview && (
+            <button className="btn btn-secondary" onClick={() => void handlePreview()}>
+              {t("sendFile.preview.openOnceBtn")}
+            </button>
+          )}
+          <OpenInAppBanner />
           <p className="safety-label">{t("sendFile.openOnce.safety")}</p>
           <hr className="divider" />
           <OpenOnDeviceSection
@@ -397,6 +493,53 @@ export function SendFilePage() {
           <h1 className="title" style={{ textAlign: "center" }}>{t("sendFile.error.title")}</h1>
           <div className="error-box motion-reveal" role="alert">{errorMsg}</div>
           <a href="/" className="btn btn-secondary">{t("common.goToSealDrop")}</a>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === "preview" && meta && previewKind) {
+    return (
+      <div className="page">
+        <div className="card stack">
+          <div style={{ textAlign: "center" }}>
+            <h1 className="title">{t("sendFile.preview.title")}</h1>
+            <div className="chip-row" style={{ justifyContent: "center" }}>
+              <span className="chip">{meta.filename}</span>
+              <span className="chip">{formatBytes(meta.sizeBytes)}</span>
+            </div>
+          </div>
+          {integrityVerified === true && (
+            <p className="hint" style={{ textAlign: "center" }}>{t("sendFile.done.integrityOk")}</p>
+          )}
+          {integrityVerified === false && (
+            <p className="hint" role="alert" style={{ textAlign: "center", color: "var(--de-error)" }}>
+              {t("sendFile.done.integrityFailed")}
+            </p>
+          )}
+          {previewKind === "image" && previewUrl && (
+            <img className="preview-media" src={previewUrl} alt={meta.filename} />
+          )}
+          {previewKind === "video" && previewUrl && (
+            <video className="preview-media" src={previewUrl} controls playsInline />
+          )}
+          {previewKind === "audio" && previewUrl && (
+            <audio className="preview-audio" src={previewUrl} controls />
+          )}
+          {previewKind === "text" && previewText !== null && (
+            <pre className="preview-text">{previewText}</pre>
+          )}
+          <div className="stack-sm">
+            {previewBlob && (
+              <button className="btn btn-primary" onClick={() => saveBlobToDisk(previewBlob, meta.filename)}>
+                {t("sendFile.preview.saveBtn")}
+              </button>
+            )}
+            <button className="btn btn-secondary" onClick={handleClosePreview}>
+              {t("sendFile.preview.closeBtn")}
+            </button>
+          </div>
+          <p className="safety-label">{t("sendFile.preview.safety")}</p>
         </div>
       </div>
     );
@@ -463,11 +606,19 @@ export function SendFilePage() {
             <p className="hint" style={{ textAlign: "center" }}>{t("sendFile.ready.downloading", { pct: progressPct })}</p>
           </div>
         ) : (
-          <button className="btn btn-primary" onClick={() => void handleOpen()}>
-            {t("sendFile.ready.openBtn")}
-          </button>
+          <div className="stack-sm">
+            <button className="btn btn-primary" onClick={() => void handleOpen()}>
+              {t("sendFile.ready.openBtn")}
+            </button>
+            {availablePreview && (
+              <button className="btn btn-secondary" onClick={() => void handlePreview()}>
+                {t("sendFile.preview.btn")}
+              </button>
+            )}
+          </div>
         )}
         <MultiLineText text={t("sendFile.ready.safety")} className="safety-label" />
+        <OpenInAppBanner />
         <hr className="divider" />
         <OpenOnDeviceSection
           handoffStep={handoffStep}

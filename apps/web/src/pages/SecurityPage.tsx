@@ -15,6 +15,7 @@ export function SecurityPage() {
 
   const stored = t("securityPage.storage.stored", { returnObjects: true }) as string[];
   const notStored = t("securityPage.storage.notStored", { returnObjects: true }) as string[];
+  const wireSpecRows = t("securityPage.wireSpec.rows", { returnObjects: true }) as Array<{ component: string; spec: string }>;
   const protects = t("securityPage.threatModel.protects", { returnObjects: true }) as string[];
   const doesNotProtect = t("securityPage.threatModel.doesNotProtect", { returnObjects: true }) as string[];
 
@@ -105,6 +106,31 @@ export function SecurityPage() {
 
         <section className="l-section">
           <div className="l-section__heading">
+            <p className="l-eyebrow">{t("securityPage.wireSpec.eyebrow")}</p>
+            <h2>{t("securityPage.wireSpec.heading")}</h2>
+          </div>
+          <div className="l-table-wrap">
+            <table className="l-table">
+              <thead>
+                <tr>
+                  <th>{t("securityPage.wireSpec.colComponent")}</th>
+                  <th>{t("securityPage.wireSpec.colSpec")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {wireSpecRows.map((row) => (
+                  <tr key={row.component}>
+                    <td><strong>{row.component}</strong></td>
+                    <td>{row.spec}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="l-section">
+          <div className="l-section__heading">
             <p className="l-eyebrow">{t("securityPage.sizePrivacy.eyebrow")}</p>
             <h2>{t("securityPage.sizePrivacy.heading")}</h2>
           </div>
@@ -176,6 +202,10 @@ export function SecurityPage() {
                 <strong>{t("securityPage.buildIdentity.verifyLabel")}</strong>{" "}
                 {t("securityPage.buildIdentity.verifyBody")}
               </p>
+              <p>
+                <strong>{t("securityPage.buildIdentity.verifyCmdLabel")}</strong>
+              </p>
+              <pre className="l-code-block"><code>{`git clone https://github.com/sealdrop/sealdrop-web && cd sealdrop-web\nnode scripts/verify-build-manifest.mjs https://sealdrop.io`}</code></pre>
               <p>
                 <strong>{t("securityPage.buildIdentity.sourceLabel")}</strong>{" "}
                 {t("securityPage.buildIdentity.sourceBefore")}
@@ -312,8 +342,9 @@ export function SecurityPage() {
               <p>{t("securityPage.privacy.cloudflareBody")}</p>
             </article>
           </div>
-          <div className="l-section__action">
+          <div className="l-section__action" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
             <Link to="/privacy" className="l-btn l-btn--secondary">{t("securityPage.privacy.fullPolicyBtn")}</Link>
+            <Link to="/compare" className="l-btn l-btn--secondary">{t("securityPage.privacy.compareBtn")}</Link>
           </div>
         </section>
       </main>

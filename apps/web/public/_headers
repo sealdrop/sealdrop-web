@@ -8,6 +8,10 @@
   Content-Type: application/json
   Cache-Control: public, max-age=3600, no-transform
 
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600, no-transform
+
 /.well-known/api-catalog
   Content-Type: application/linkset+json
   Cache-Control: public, max-age=86400, no-transform
@@ -46,9 +50,8 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests;
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; script-src-attr 'none'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' wss://sealdrop.io https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests;
   Cache-Control: no-store
-  Access-Control-Allow-Origin: !
 
 # Long cache for content-hashed assets — detach inherited Cache-Control from /*
 /assets/*
@@ -64,7 +67,13 @@
 /s/*
   X-Robots-Tag: noindex, nofollow, noarchive
 
+/p/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
 /r/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+/to/*
   X-Robots-Tag: noindex, nofollow, noarchive
 
 /open

@@ -4,9 +4,9 @@
     {
       "name": "sealdrop-secure-file-exchange",
       "type": "skill-md",
-      "description": "Guide users through using SealDrop safely, including send vs receive mode, expiry choices, access codes, passphrases, size padding, and security limitations.",
+      "description": "Guide users through using SealDrop safely, including send vs receive mode, Personal Sealed Inboxes, expiry choices, access codes, passphrases, size padding, and security limitations.",
       "url": "/.well-known/agent-skills/sealdrop-secure-file-exchange/SKILL.md",
-      "digest": "sha256:f400c0b7062d5b96229fbb1f708b9443127bbde3f4d7d159933e7bbcf7a183cc"
+      "digest": "sha256:e29a521dda942895ff50c973ba0146ea7eae86c963cc40e0e8840acdbfffe3f7"
     }
   ]
 }

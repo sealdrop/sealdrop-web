@@ -1276,3 +1276,71 @@ textarea.input { resize: vertical; min-height: 5rem; }
   line-height: 1;
   user-select: none;
 }
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--de-bg-elevated);
+  border: 1px solid var(--de-border);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  font-family: var(--de-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--de-border);
+  color: var(--de-text-secondary);
+}
+
+.status-badge--active {
+  color: var(--de-accent-text);
+  border-color: var(--de-accent-line);
+}
+
+.status-badge--burned {
+  color: var(--de-success, #22c55e);
+  border-color: color-mix(in srgb, var(--de-success, #22c55e) 45%, transparent);
+}
+
+.status-badge--muted {
+  color: var(--de-text-tertiary);
+}
+
+.preview-media {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  background: var(--de-bg-elevated);
+  border: 1px solid var(--de-border);
+}
+
+.preview-audio {
+  display: block;
+  width: 100%;
+}
+
+.preview-text {
+  margin: 0;
+  max-height: 55vh;
+  overflow: auto;
+  padding: 0.85rem 1rem;
+  background: var(--de-bg-elevated);
+  border: 1px solid var(--de-border);
+  font-family: var(--de-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--de-text);
+}

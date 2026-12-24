@@ -1,21 +1,24 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatBytes } from "../lib/format.js";
+import { formatBytes, formatLimitBytes } from "../lib/format.js";
+import { FREE_TIER_MAX_FILE_BYTES } from "../lib/app-store.js";
 import { MAX_FILE_SIZE_BYTES } from "@sealdrop/shared";
 
 interface Props {
   file: File | null;
   onFile: (f: File) => void;
+  maxFileSizeBytes?: number;
+  unlimited?: boolean;
 }
 
-export function FilePicker({ file, onFile }: Props) {
+export function FilePicker({ file, onFile, maxFileSizeBytes = FREE_TIER_MAX_FILE_BYTES, unlimited = false }: Props) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [sizeError, setSizeError] = useState(false);
 
   function pick(f: File) {
-    if (f.size > MAX_FILE_SIZE_BYTES) {
+    if (!unlimited && f.size > MAX_FILE_SIZE_BYTES) {
       setSizeError(true);
       return;
     }
@@ -61,11 +64,13 @@ export function FilePicker({ file, onFile }: Props) {
           <>
             <span className="file-picker__icon" aria-hidden="true">+</span>
             <span className="file-picker__text">{t("filePicker.tapToChoose")}</span>
-            <span className="file-picker__hint">{t("filePicker.hint")}</span>
+            <span className="file-picker__hint">
+              {unlimited ? t("filePicker.hintUnlimited") : t("filePicker.hint", { size: formatLimitBytes(maxFileSizeBytes) })}
+            </span>
           </>
         )}
       </div>
-      {sizeError && (
+      {sizeError && !unlimited && (
         <p className="hint" role="alert" style={{ color: "var(--de-error)" }}>
           {t("filePicker.tooLarge", { size: formatBytes(MAX_FILE_SIZE_BYTES) })}
         </p>

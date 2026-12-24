@@ -4,6 +4,8 @@
     "back": "← Zpět",
     "goToSealDrop": "Přejít na SealDrop",
     "loading": "Načítání…",
+    "openInApp": "Otevřít v aplikaci SealDrop",
+    "openInAppHint": "Máte nainstalovanou aplikaci pro iOS?",
     "errorTitle": "Něco se pokazilo",
     "errorMessage": "Stránku se nepodařilo načíst. Zkuste to znovu.",
     "pageTitle": {
@@ -15,7 +17,12 @@
       "security": "Bezpečnostní model — SealDrop",
       "privacy": "Zásady ochrany osobních údajů — SealDrop",
       "terms": "Podmínky služby — SealDrop",
-      "abuse": "Zneužití a právní info — SealDrop"
+      "abuse": "Zneužití a právní info — SealDrop",
+      "support": "Podpora — SealDrop",
+      "apps": "Apple aplikace — SealDrop",
+      "compare": "Srovnání SealDrop",
+      "p2p": "Přímý P2P přenos — SealDrop",
+      "pro": "Ceník a SealDrop Pro — SealDrop"
     },
     "openOnDevice": {
       "title": "Otevřít na jiném zařízení",
@@ -34,7 +41,8 @@
       "instructionsText": "Poslal(a) jsem vám soubor přes SealDrop.\n\nPro otevření na počítači:\n1. Přejděte na https://sealdrop.io/open\n2. Zadejte tento kód: {{code}}\n\nPlatnost kódu vyprší za 10 minut.",
       "securityNote": "Tento kód otevírá stejný odkaz na soubor. Sdílejte ho pouze se zamýšleným příjemcem."
     },
-    "largeDownloadWarning": "Velký soubor: tento prohlížeč neumí uložit soubor této velikosti bez vyčerpání paměti. Zkuste Chrome, Edge, Firefox nebo Safari a vyhněte se anonymnímu/privátnímu oknu."
+    "largeDownloadWarning": "Velký soubor: tento prohlížeč neumí uložit soubor této velikosti bez vyčerpání paměti. Zkuste Chrome, Edge, Firefox nebo Safari a vyhněte se anonymnímu/privátnímu oknu.",
+    "getApps": "Nemáte aplikaci? Získejte SealDrop pro iOS a Mac"
   },
   "copyBtn": {
     "copy": "Kopírovat",
@@ -55,7 +63,8 @@
   },
   "filePicker": {
     "tapToChoose": "Klepněte pro výběr souboru",
-    "hint": "nebo přetáhněte · až 200 GB",
+    "hint": "nebo přetáhněte · až {{size}}",
+    "hintUnlimited": "nebo přetáhněte · bez limitu velikosti na serveru (přímé P2P)",
     "tapToChange": "klepněte pro změnu",
     "tooLarge": "Soubor je příliš velký. Maximální velikost je {{size}}.",
     "ariaChoose": "Vyberte soubor k nahrání",
@@ -89,6 +98,13 @@
   "send": {
     "title": "Poslat soubor",
     "subtitle": "Zapečetěno ve vašem prohlížeči před odesláním.",
+    "mode": {
+      "label": "Režim přenosu",
+      "relay": "Šifrovaný server",
+      "p2p": "Přímé P2P (beta)",
+      "switchToP2P": "Přepnout na přímé P2P (bez limitu)",
+      "startP2PBtn": "Vytvořit přímý P2P odkaz"
+    },
     "notePlaceholder": "Přidat poznámku (volitelné) — šifrováno end-to-end",
     "sizePrivacy": "Soukromí velikosti souboru",
     "padding": {
@@ -141,7 +157,28 @@
       "safetyBase": "Uzamčeno ve vašem prohlížeči · Smazáno po vypršení",
       "safetyCode": "K otevření souboru jsou potřeba odkaz i přístupový kód",
       "safetyPassphrase": "K otevření souboru je vyžadováno heslo",
-      "safetyDefault": "Kdokoli s celým odkazem může soubor otevřít"
+      "safetyDefault": "Kdokoli s celým odkazem může soubor otevřít",
+      "status": {
+        "hint": "Stav doručení můžete kdykoli ověřit pomocí soukromého mazacího tokenu.",
+        "checkBtn": "Ověřit stav",
+        "checking": "Ověřuji…",
+        "active": "Aktivní · čeká na stažení",
+        "downloadedPurged": "Staženo a smazáno ✓",
+        "downloadedPending": "Staženo · probíhá čištění úložiště…",
+        "revoked": "Zrušeno a smazáno",
+        "expired": "Vypršelo a smazáno",
+        "error": "Stav se nepodařilo ověřit"
+      }
+    },
+    "freeLimitNudge": {
+      "title": "Nad limitem 2 GB zdarma.",
+      "body": "Veřejný server SealDrop omezuje nahrávání zdarma na 2 GB na soubor (10 GB/den). Potřebujete až 25 GB na soubor?",
+      "cta": "Zobrazit SealDrop Plus"
+    },
+    "errors": {
+      "freeTierTooLarge": "Soubory nad 2 GB vyžadují SealDrop Plus.",
+      "rateLimited": "Dosažen limit nahrávání. Počkejte chvíli a zkuste to znovu.",
+      "capacityReached": "Úložiště SealDrop je dočasně plné. Zkuste to prosím později."
     }
   },
   "sendFile": {
@@ -191,6 +228,14 @@
       "integrityOk": "Integrita ověřena — soubor odpovídá odeslanému.",
       "integrityFailed": "Upozornění: tento soubor může být neúplný nebo poškozený. Zkuste jej stáhnout znovu.",
       "safety": "Tento soubor byl zapečetěn před nahráním a dešifrován pouze ve vašem prohlížeči."
+    },
+    "preview": {
+      "title": "Dešifrovaný náhled",
+      "btn": "Dešifrovat a zobrazit náhled",
+      "openOnceBtn": "Dešifrovat a zobrazit náhled (použije jednorázové otevření)",
+      "saveBtn": "Uložit soubor",
+      "closeBtn": "Zavřít a vymazat z paměti",
+      "safety": "Dešifrováno pouze v paměti. Aktivní formáty (SVG, HTML, PDF) se nikdy nespouštějí přímo."
     }
   },
   "receive": {
@@ -269,12 +314,14 @@
     "nav": {
       "howItWorks": "Jak to funguje",
       "security": "Zabezpečení",
+      "pricing": "Ceník",
       "cli": "CLI",
       "createDropLink": "Vytvořit odkaz pro příjem",
       "sendFile": "Poslat soubor",
       "menu": "Otevřít menu",
       "installApp": "Nainstalovat aplikaci",
-      "installIOSHint": "Klepněte na Sdílet → Přidat na plochu"
+      "installIOSHint": "Klepněte na Sdílet → Přidat na plochu",
+      "apps": "Aplikace"
     },
     "home": {
       "subtitle": "Pošlete nebo přijměte zapečetěný soubor.<br />Bez účtu. Po použití zmizí.",
@@ -288,11 +335,15 @@
       "tagline": "Dočasná šifrovaná výměna souborů. Bez účtu. Zmizí po použití.",
       "howItWorks": "Jak to funguje",
       "security": "Zabezpečení",
+      "pricing": "Ceník",
       "privacy": "Soukromí",
       "terms": "Podmínky",
       "abuseAndLegal": "Zneužití a právní info",
       "source": "Zdrojový kód",
-      "buildChecksums": "Zobrazit kontrolní součty buildu"
+      "buildChecksums": "Zobrazit kontrolní součty buildu",
+      "support": "Podpora",
+      "apps": "Aplikace",
+      "compare": "Srovnání"
     },
     "preview": {
       "ariaLabel": "Náhled procesu nahrávání v SealDrop",
@@ -339,7 +390,7 @@
       "f3Title": "Dočasné z principu",
       "f3Body": "Použijte otevření jednou, krátké doby platnosti a volitelné odkazy pro smazání.",
       "f4Title": "Jednoduchá výměna odkazů",
-      "f4Body": "Pošlete soubor přímo nebo vytvořte odkaz pro příjem, aby vám někdo mohl soubor poslat.",
+      "f4Body": "Pošlete soubor přímo, vytvořte dočasnou schránku nebo sdílejte opakovaně použitelnou Osobní zapečetěnou schránku (/to/) bez nutnosti účtu.",
       "f5Title": "Metadata zaměřená na soukromí",
       "f5Body": "Server ukládá šifrovaný obsah a zaokrouhlenou velikost, nikoli prostý text.",
       "f6Title": "Přátelské pro vývojáře",
@@ -364,7 +415,7 @@
     },
     "cliTeaser": {
       "heading": "SealDrop z vašeho terminálu",
-      "body": "Odesílejte a přijímejte šifrované soubory bez otevření prohlížeče. Bez API klíče.",
+      "body": "Odesílejte soubory, streamujte přímé P2P a spravujte Osobní zapečetěné schránky z terminálu bez API klíče.",
       "learnMore": "Zjistit více"
     },
     "cta": {
@@ -372,6 +423,15 @@
       "heading": "Zapečeťte jeden soubor. Sdílejte jeden odkaz. Hotovo.",
       "sendBtn": "Poslat soubor",
       "dropBtn": "Vytvořit odkaz pro příjem"
+    },
+    "appsTeaser": {
+      "heading": "SealDrop pro iPhone, iPad, Mac a Android",
+      "body": "Sdílejte přes systémovou nabídku, sledujte nahrávání v Dynamic Islandu, zobrazujte QR kódy schránky na Apple Watch, přetahujte soubory do Dynamic Notch na macOS, spárujte Osobní zapečetěnou schránku jedním klepnutím nebo použijte 100% FOSS aplikaci pro Android.",
+      "badgeIOS": "iOS 26+",
+      "badgeMac": "macOS 26+",
+      "badgeUniversal": "Universal Purchase",
+      "downloadBtn": "App Store",
+      "learnMore": "Prozkoumat aplikace"
     }
   },
   "howItWorks": {
@@ -419,47 +479,101 @@
       "receiveTitle": "Limity příjmového místa",
       "receiveBody": "Přijmout 1 soubor (výchozí) nebo až 3 soubory. Místa pro příjem vyprší dnes nebo za 7 dní, podle toho, co nastane dříve.",
       "deletionTitle": "Co znamená smazání",
-      "deletionBody": "Šifrovaný blob je odstraněn z úložiště a databázový záznam je trvale vymazán. Žádná záloha, žádné obnovení, žádné stopy."
+      "deletionBody": "Šifrovaný blob je odstraněn z úložiště a databázový záznam je trvale vymazán. Žádná záloha, žádné obnovení, žádné stopy.",
+      "inboxTitle": "Retence Osobní zapečetěné schránky",
+      "inboxBody": "Zdarma: 14 dní na soubor (až 50 souborů / 5 GiB), automatické pozastavení po 90 dnech neaktivity vlastníka. SealDrop Plus: 30 dní (250 souborů / 50 GiB), pozastavení po 180 dnech. Okamžité spálení kdykoli."
     },
-    "securityLink": "Přečíst bezpečnostní model"
+    "securityLink": "Přečíst bezpečnostní model",
+    "tabInbox": "Osobní schránka",
+    "inbox": {
+      "s1Title": "Vytvořte opakovaně použitelnou Osobní zapečetěnou schránku",
+      "s1Body": "Zařízení vygeneruje pár klíčů X-Wing (ML-KEM-768 + X25519) a samostatný 256bitový správcovský token vlastníka. Na server se uloží jen veřejný klíč a SHA-256 hash tokenu.",
+      "s2Title": "Sdílejte odkaz /to/ nebo QR kód",
+      "s2Body": "Veřejný odkaz obsahuje #fp=<otisk> připínající 32bajtový SHA-256 hash vašeho veřejného klíče (nebo zveřejněte DNS TXT _sealdrop.<doména> a sdílejte /to/@<doména>). Klienti před šifrováním ověří, že klíč ze serveru odpovídá.",
+      "s3Title": "Kdokoli vám může poslat šifrované soubory",
+      "s3Body": "Odesílatelé nahrávají z prohlížeče, mobilních aplikací, macOS nebo CLI s volitelným šifrovaným jménem, poznámkou a PINem pro nahrávání (4–32 znaků, PBKDF2 hash s limitem 5 pokusů / 15 min).",
+      "s4Title": "Odemkněte, pozastavte, změňte PIN nebo schránku spalte",
+      "s4Body": "Otevřete soukromý odkaz vlastníka (/to/:id/owner#sk=...&ot=...) nebo použijte trezor v Klíčence zařízení pro dešifrování souborů, pozastavení, změnu PINu, přejmenování či trvalé spálení schránky.",
+      "s5Title": "Velkorysé limity bez účtu",
+      "s5Body": "Zdarma získáte 1 schránku, 50 čekajících souborů, 5 GiB úložiště, 2 GiB na soubor, 14denní retenci a automatické pozastavení po 90 dnech neaktivity. SealDrop Plus rozšiřuje limity na 5 schránek, 250 souborů, 50 GiB, 25 GiB na soubor, 30denní retenci a 180 dní neaktivity.",
+      "s6Title": "Párování zařízení jedním klepnutím",
+      "s6Body": "Uložte svůj veřejný odkaz /to/ jako spárovaný cíl na Macu, iPhonu nebo Androidu pro okamžité odesílání mezi zařízeními — odesílací zařízení drží jen veřejný klíč, nikdy klíč vlastníka."
+    }
   },
   "terms": {
-    "eyebrow": "Podmínky služby",
+    "eyebrow": "Podmínky použití",
     "title": "Jednoduché podmínky pro jednoduchou službu.",
+    "lastUpdated": "Poslední aktualizace: 24. prosince 2026",
     "usingService": {
-      "heading": "Používání této služby",
-      "body": "SealDrop je poskytován bezplatně a bez záruky. Používáním služby souhlasíte s těmito podmínkami. Pokud nesouhlasíte, službu nepoužívejte."
+      "heading": "Používání služby",
+      "body": "SealDrop provozuje Voislav Vasiljevski, IČO: 29561655, Česká republika (zapsáno v živnostenském rejstříku). SealDrop nabízí bezplatný tarif s férovými limity (až 2 GB na soubor a 10 GB denně, 1 Osobní zapečetěná schránka s 50 čekajícími soubory, 5 GiB úložištěm a 14denní retencí, hodinové a celkové kapacitní limity) a volitelné placené rozšíření SealDrop Plus na platformách Apple. Používáním služby s těmito podmínkami souhlasíte."
+    },
+    "paidPlans": {
+      "heading": "Předplatné SealDrop Plus, doživotní licence a spropitné",
+      "body1": "Volitelný SealDrop Plus (měsíční či roční automaticky obnovované předplatné nebo jednorázová doživotní licence) je univerzální nákup pro iPhone, iPad a Mac s rodinným sdílením, který zvyšuje limity na 25 GB na soubor, 100 GB denně a 5 Osobních zapečetěných schránek (250 čekajících souborů na schránku, 50 GiB úložiště, 30denní retence, dle celkové kapacity služby). Dobrovolné příspěvky (Tip Jar) jsou jednorázové spotřební položky podporující vývoj bez odemykání funkcí. Předplatné se automaticky obnovuje, pokud jej nezrušíte alespoň 24 hodin před koncem aktuálního období, a spravovat jej můžete kdykoli v nastavení účtu Apple.",
+      "body2Before": "Všechny nákupy v Apple App Store účtuje společnost Apple podle podmínek Apple Media Services. Žádosti o vrácení peněz i uplatnění 14denního zákonného práva na odstoupení v EU u nákupů v App Store vyřizuje přímo Apple na adrese ",
+      "body2After": ". Případné budoucí úpravy cen nebo limitů nesníží již běžící zaplacené období předplatného bez předchozího upozornění."
     },
     "acceptableUse": {
-      "heading": "Přijatelné použití",
-      "intro": "SealDrop nesmíte používat k nahrávání, sdílení nebo distribuci:",
-      "item1": "Obsahu, který je nezákonný ve vaší jurisdikci nebo v jurisdikci, kde tato služba působí",
-      "item2": "Obsahu, který porušuje práva duševního vlastnictví jiných osob",
-      "item3": "Malwaru, exploitů nebo nástrojů určených k poškozování systémů nebo lidí",
-      "item4": "Obsahu, který představuje zneužití, obtěžování nebo vyhrůžky vůči jakékoli osobě"
+      "heading": "Přijatelné používání",
+      "intro": "Službu SealDrop nesmíte používat k nahrávání, sdílení ani šíření:",
+      "items": [
+        "Obsahu, který je nezákonný ve vaší jurisdikci nebo v České republice",
+        "Materiálů zobrazujících sexuální zneužívání dětí (CSAM) nebo jakéhokoli vykořisťování nezletilých",
+        "Obsahu porušujícího práva duševního vlastnictví třetích osob",
+        "Malwaru, exploitů nebo nástrojů určených k poškození systémů či lidí",
+        "Obsahu představujícího obtěžování, zneužívání nebo vyhrožování jakékoli osobě",
+        "Automatizovaného zneužívání nebo pokusů o obcházení limitů nahrávání, Cloudflare Turnstile či Apple App Attest"
+      ],
+      "enforcement": "Pro zachování dostupnosti služby můžeme omezit rychlost, dočasně pozastavit nahrávání při naplnění kapacity úložiště nebo zablokovat zneužívající provoz."
     },
     "contentEncryption": {
       "heading": "Obsah a šifrování",
-      "body": "Soubory nahrané do SealDrop jsou šifrovány end-to-end. Nemůžeme kontrolovat jejich obsah. To je základní součástí záruk ochrany soukromí služby a znamená to, že nesete výhradní odpovědnost za soubory, které nahráváte a sdílíte."
+      "body": "Soubory nahrané do SealDrop jsou koncově šifrovány. Jejich obsah nemůžeme kontrolovat. To je základním principem soukromí této služby a znamená to, že za nahrávané a sdílené soubory nesete odpovědnost výhradně vy."
+    },
+    "iosAndApps": {
+      "heading": "Aplikace pro iOS, iPadOS, macOS, CLI a vlastní servery",
+      "body1": "Tyto podmínky platí při používání webu SealDrop, příkazové řádky (CLI) a nativních aplikací pro iOS, iPadOS a macOS připojených k sealdrop.io. Protože šifrování probíhá ve vašem zařízení, SealDrop nemůže obnovit ztracené odkazy, zapomenutá hesla, vypršelé soubory ani klíče smazané z Klíčenky zařízení či iCloud Klíčenky.",
+      "body2": "Pokud připojíte jakoukoli aplikaci SealDrop nebo CLI k vlastnímu serveru SealDrop, provozuje jej nezávisle jeho správce a řídí se jeho vlastními podmínkami."
     },
     "noWarranty": {
-      "heading": "Bez záruky",
-      "body": "Služba je poskytována „tak, jak je“, bez jakékoli záruky. Nezaručujeme dostupnost, trvanlivost ani doručení. Soubory mohou být smazány dříve, než vyprší jejich uvedená platnost, pokud služba zaznamená technické problémy. Nepoužívejte SealDrop jako jedinou kopii důležitých dat."
+      "heading": "Bez záruky dostupnosti",
+      "body": "V rozsahu povoleném platným právem je služba poskytována „tak jak je“, bez záruky nepřetržité dostupnosti, trvanlivosti nebo doručení. Soubory mohou být smazány před uvedenou expirací z technických důvodů nebo na základě oprávněné žádosti o odstranění. Nepoužívejte SealDrop jako jedinou kopii důležitých dat. Tím nejsou dotčena zákonná práva spotřebitelů, kterých se nelze vzdát."
     },
     "takedowns": {
-      "heading": "Odstraňování obsahu a zneužití",
-      "body1": "Vyhrazujeme si právo smazat soubory podle ID v reakci na věrohodná hlášení zneužití nebo zákonné požadavky, aniž bychom potvrzovali nebo prozrazovali obsah jakéhokoli souboru. Protože jsou soubory šifrovány end-to-end, nemůžeme kontrolovat jejich obsah, ale můžeme je smazat podle ID.",
-      "body2Before": "Chcete-li nahlásit zneužití nebo zaslat právní požadavek, navštivte stránku ",
-      "body2Link": "zneužití a právní záležitosti",
-      "body2After": ", kde zjistíte, co můžeme udělat a jak nás kontaktovat."
+      "heading": "Odstraňování souborů a zneužití",
+      "body1": "Vyhrazujeme si právo smazat soubory podle ID na základě důvěryhodného hlášení zneužití nebo právního požadavku, aniž bychom potvrzovali či zpřístupňovali obsah souboru. Obsah šifrovaných souborů nevidíme, ale můžeme je odstranit podle ID.",
+      "body2Before": "Chcete-li nahlásit zneužití nebo zaslat právní žádost, navštivte ",
+      "body2Link": "stránku pro zneužití a právní žádosti",
+      "body2After": "."
     },
     "liability": {
       "heading": "Omezení odpovědnosti",
-      "body": "V maximálním rozsahu povoleném příslušnými právními předpisy neneseme odpovědnost za ztrátu dat, nedoručení souborů ani za jakékoli jiné škody vzniklé v důsledku vašeho používání této služby."
+      "body": "V maximálním rozsahu povoleném platným právem neodpovídáme za ztrátu dat, nedoručení souborů ani nepřímé škody vzniklé používáním služby SealDrop. Žádné ustanovení těchto podmínek nevylučuje ani neomezuje odpovědnost, kterou nelze podle platného práva omezit, včetně úmyslu, hrubé nedbalosti, újmy na životě nebo zdraví a kogentních předpisů EU a ČR na ochranu spotřebitele."
+    },
+    "appleAppStore": {
+      "heading": "Podmínky Apple App Store",
+      "body": "Pokud si stáhnete SealDrop pro iOS, iPadOS nebo macOS z Apple App Store, jsou tyto podmínky uzavřeny mezi vámi a Voislavem Vasiljevskim (SealDrop), nikoli společností Apple Inc. Získáváte nepřenosnou licenci k používání aplikací na zařízeních Apple, která vlastníte nebo ovládáte, v souladu s pravidly používání Apple Media Services. Apple nemá povinnost zajišťovat údržbu, podporu, záruku ani řešit nároky týkající se aplikací; v rozsahu, v jakém není záruka vyloučena, můžete Apple požádat o vrácení případné kupní ceny. Prohlašujete, že nepodléháte sankcím ani embargům zakazujícím používání aplikace. Apple a jeho dceřiné společnosti jsou oprávněnými třetími stranami těchto podmínek."
+    },
+    "governingLaw": {
+      "heading": "Rozhodné právo a řešení spotřebitelských sporů",
+      "bodyBefore": "Tyto podmínky se řídí právním řádem České republiky, aniž by spotřebitelé v EU byli zbaveni ochrany poskytované kogentními předpisy země svého bydliště. Spotřebitelé v České republice mohou využít mimosoudní řešení sporů u České obchodní inspekce (",
+      "adrLinkText": "ČOI",
+      "bodyAfter": ")."
     },
     "changes": {
       "heading": "Změny těchto podmínek",
-      "body": "Tyto podmínky mohou být kdykoli aktualizovány. Pokračující používání služby po změnách představuje souhlas s revidovanými podmínkami."
+      "body": "Tyto podmínky mohou být průběžně aktualizovány. Podstatné změny týkající se placeného předplatného nabývají účinnosti od dalšího obnovovacího období nebo po přiměřeném předchozím oznámení. Další používání služby po účinnosti změn vyjadřuje souhlas."
+    },
+    "contact": {
+      "heading": "Kontakt",
+      "bodyBefore": "Máte dotaz k těmto podmínkám? Navštivte ",
+      "supportLink": "podporu",
+      "bodyMiddle": " (support@sealdrop.io), přečtěte si ",
+      "privacyLink": "zásady ochrany soukromí",
+      "bodyAbuse": " nebo nahlaste zneužití přes ",
+      "abuseLink": "stránku pro zneužití a právní žádosti",
+      "bodyAfter": " (abuse@sealdrop.io)."
     }
   },
   "abuse": {
@@ -523,6 +637,15 @@
       "subtitle": "Tím se soubor trvale odstraní ze serveru.\nKdokoli s odkazem ke sdílení ho nebude moci otevřít.",
       "deleting": "Mazání…",
       "deleteBtn": "Smazat soubor"
+    },
+    "status": {
+      "downloadedTitle": "Již staženo",
+      "downloadedPurgedSubtitle": "Tento soubor byl stažen a jeho šifrovaná data byla trvale odstraněna.",
+      "downloadedPendingSubtitle": "Tento soubor byl stažen a čeká na trvalé vyčištění úložiště.",
+      "revokedTitle": "Již zrušeno",
+      "revokedSubtitle": "Tento soubor byl ručně smazán před expirací a již není dostupný.",
+      "expiredTitle": "Vypršelo",
+      "expiredSubtitle": "Tento soubor překročil dobu platnosti a již není dostupný."
     }
   },
   "securityPage": {
@@ -549,7 +672,8 @@
         "Přibližná velikost souboru (zaokrouhlena do skupiny pro soukromí)",
         "Časové razítko vypršení",
         "Náhodná ID souborů a přijímacích míst",
-        "IV potřebná pro dešifrování"
+        "IV potřebná pro dešifrování",
+        "Zobrazovaný název Osobní zapečetěné schránky, veřejný klíč X-Wing, SHA-256 hash tokenu vlastníka a volitelný solený PBKDF2 hash PINu"
       ],
       "notStored": [
         "Obsah souboru v nešifrované podobě",
@@ -558,7 +682,8 @@
         "Soukromé klíče",
         "Fragmenty URL",
         "Přesná velikost souboru nebo počet bloků",
-        "Jakýkoli identifikátor spojující vás se souborem"
+        "Jakýkoli identifikátor spojující vás se souborem",
+        "PIN pro nahrávání v čitelné podobě, fragmenty #sk= / #ot= / #fp= schránky ani jména odesílatelů"
       ]
     },
     "primitives": {
@@ -567,7 +692,7 @@
       "aesTitle": "256bitový AES-GCM",
       "aesBody": "Každý soubor je uzamčen 256bitovým klíčem a 96bitovým IV, oba vygenerované čerstvě pro každý soubor. AES-GCM zajišťuje důvěrnost i integritu: jakékoli narušení způsobí selhání dešifrování.",
       "ecdhTitle": "Hybridní KEM X-Wing (režim příjmu)",
-      "ecdhBody": "Nové příjmové odkazy používají X-Wing, který kombinuje ML-KEM-768 (post-kvantový) s X25519. Odesílatel vytvoří nové sdílené tajemství, rozšíří ho pomocí HKDF-SHA-256 a zabalí AES klíč souboru pomocí AES-256-GCM. Nové odkazy standardně používají tento hybrid; starší odkazy P-256 zůstávají čitelné až do jejich vypršení.",
+      "ecdhBody": "Nové schránky pro příjem používají X-Wing kombinující ML-KEM-768 (postkvantový) a X25519. Odesílatel zapouzdří sdílené tajemství, odvodí klíč pomocí HKDF-SHA-256 a obalí klíč souboru pomocí AES-256-GCM vázaného na ID schránky. Produkce vyžaduje X-Wing pro všechny nové schránky (REQUIRE_XWING_RECEIVE=true).",
       "webCryptoTitle": "Web Crypto + připnutá knihovna X-Wing",
       "webCryptoBody": "AES-GCM, HKDF a starší P-256 běží ve vestavěném krypto enginu prohlížeče (Web Crypto). Protože prohlížeče zatím jednotně nevystavují ML-KEM, X-Wing používá připnutou JS implementaci přibalenou v aplikaci (žádné CDN); stejný formát je křížově testován proti Apple CryptoKit na iOS 26+."
     },
@@ -607,7 +732,8 @@
       "safeBrowsingAfter": ", nezávislé transparentní zprávě o známých nebezpečných webech.",
       "safeUseLabel": "Pokyny pro bezpečné používání",
       "safeUseBody": "Pro vysoce citlivé soubory používejte důvěryhodné zařízení a profil prohlížeče s vypnutými rozšířeními. SealDrop nemůže chránit před malwarem, napadeným operačním systémem ani škodlivým rozšířením prohlížeče.",
-      "manifestMiddle2": " a "
+      "manifestMiddle2": " a ",
+      "verifyCmdLabel": "Ověření z příkazové řádky:"
     },
     "threatModel": {
       "eyebrow": "Model hrozeb",
@@ -649,7 +775,7 @@
       "shareLinksLabel": "Sdílejte odkazy bezpečně.",
       "shareLinksBody": "Sdílecí odkazy posílejte přes Signal, iMessage nebo jiný end-to-end šifrovaný kanál. E-mail, Slack a obyčejné SMS odkaz odhalí — a odkaz je klíč.",
       "guardOwnerLabel": "Chraňte svůj vlastnický odkaz.",
-      "guardOwnerBody": "Odkaz vlastníka v režimu příjmu umožňuje plný přístup ke všem souborům v místě pro příjem. Nikdy ho nesdílejte. Pokud máte podezření na kompromitaci, zavřete přijímací místo a vytvořte nové.",
+      "guardOwnerBody": "Odkazy vlastníka pro dočasné schránky i Osobní zapečetěné schránky (#sk= + #ot=) dávají plný přístup ke všem přijatým souborům a nastavení. Nikdy je nesdílejte. Při podezření na únik schránku okamžitě uzavřete, pozastavte nebo spalte.",
       "deviceMattersLabel": "Vaše zařízení je důležité.",
       "deviceMattersBody": "Napadený operační systém nebo škodlivé rozšíření prohlížeče mohou před šifrováním přečíst klíče z paměti. SealDrop nemůže chránit před zařízením, které nekontrolujete."
     },
@@ -662,51 +788,149 @@
       "noAnalyticsBody": "Žádné sledovací skripty třetích stran, žádný fingerprinting, žádné trvalé cookies. Stránka, kterou načtete, je stránka, kterou dostanete.",
       "cloudflareTitle": "Infrastruktura Cloudflare",
       "cloudflareBody": "SealDrop běží na Cloudflare Workers, R2 a D1. Cloudflare zpracovává standardní HTTP metadata (IP adresy, časování, hlavičky), ale nikdy nevidí šifrovací klíče ani prostý obsah.",
-      "fullPolicyBtn": "Celé zásady ochrany osobních údajů"
+      "fullPolicyBtn": "Celé zásady ochrany osobních údajů",
+      "compareBtn": "Porovnat s alternativami"
+    },
+    "wireSpec": {
+      "eyebrow": "Specifikace protokolu",
+      "heading": "Přesné parametry použité v produkci.",
+      "colComponent": "Komponenta",
+      "colSpec": "Specifikace",
+      "rows": [
+        {
+          "component": "Proudové šifrování souborů",
+          "spec": "AES-256-GCM po 10 MiB (10 485 760 B) blocích se značkou 16 B; 12 B náhodný základní IV XORovaný s 64bitovým big-endian indexem bloku (deriveChunkIv)."
+        },
+        {
+          "component": "KEM pro schránky (v2)",
+          "spec": "Hybridní X-Wing (ML-KEM-768 + X25519): 1216 B veřejný klíč, 1120 B ciphertext, 32 B seed (xwing-v1.<base64url>), HKDF-SHA-256 (info=\"sealdrop-file-key-xwing-v1\", 32 B nulová sůl) a obalení klíče přes AES-256-GCM (12 B IV, dropId jako AAD). Nové P-256 schránky jsou vypnuté (REQUIRE_XWING_RECEIVE=true)."
+        },
+        {
+          "component": "Osobní zapečetěná schránka",
+          "spec": "Opakovaně použitelný odkaz /to/:id#fp=<32B-SHA256> (43 znaků base64url) nebo DNS TXT _sealdrop.<doména> (/to/@<doména>) připínající veřejný klíč X-Wing (AAD sealdrop-file-wrap-xwing-v1:<inboxId>); samostatný 256bitový token vlastníka uložený jen jako SHA-256 hash (porovnání v konstantním čase); pasivní kontrola /owner/summary (neprodlužuje časovač neaktivity); volitelný PIN zahashovaný pomocí PBKDF2-HMAC-SHA256 (100 000 iterací, 16 B sůl) s limitem 5/15 min; šifrovaný senderName a poznámka v metadatech AES-256-GCM."
+        },
+        {
+          "component": "Hesla a přístupové kódy",
+          "spec": "PBKDF2-SHA-256 s 600 000 iteracemi a 16 B náhodnou solí → AES-256-GCM obalení klíče (12 B IV). Přístupové kódy mají 8 jednoznačných znaků (XXXX-XXXX, bez 0/O/1/I/L)."
+        },
+        {
+          "component": "Kontrola integrity při streamování",
+          "spec": "Řetězený SHA-256 nad nedoplněnými bloky (H₀ = SHA256(c₀), Hᵢ = SHA256(Hᵢ₋₁ ∥ cᵢ)), uložený v šifrovaných metadatech a ověřený při stažení."
+        },
+        {
+          "component": "Předávací kódy mezi zařízeními",
+          "spec": "6znakové ID + 9místný kód s PBKDF2-SHA-256 (100 000 iterací, 16 B sůl) a AES-256-GCM; jednorázové použití, platnost 10 minut."
+        },
+        {
+          "component": "Skrytí velikosti (padding)",
+          "spec": "Standard doplňuje poslední blok na 4 KiB; Enhanced na 1 MiB; Maximum na pevné bloky (10 MB, 50 MB, 100 MB, 500 MB, 1 GiB) pomocí crypto.getRandomValues."
+        },
+        {
+          "component": "Ochrana bez účtů a ověření Plus",
+          "spec": "Nativní aplikace Apple používají Apple App Attest (anonymní veřejný klíč se maže po 90 dnech neaktivity) a lokální ověření StoreKit 2 JWS vůči Apple Root CA - G3. Limity používají SHA-256 otisky s expirací 48 hodin."
+        },
+        {
+          "component": "Přímé P2P (WebRTC)",
+          "spec": "Dvojitě šifrované 48 KiB bloky AES-256-GCM (HKDF-SHA-256 K_signal / K_data z 256bitového fragmentu #key=). Signalizace SDP/ICE je šifrována přes dočasnou 15min místnost Durable Object (nula uložených bajtů souboru; 128bitová PQ důvěrnost i nad klasickým WebRTC DTLS)."
+        },
+        {
+          "component": "Původ sestavení",
+          "spec": "SHA-384 SRI vložené do index.html, /checksums.txt a /build-manifest.json podepsaný dvojicí ECDSA + postkvantový ML-DSA-65."
+        }
+      ]
     }
   },
   "privacy": {
-    "eyebrow": "Zásady ochrany osobních údajů",
-    "heading": "Co sbíráme a proč.",
+    "eyebrow": "Zásady ochrany soukromí",
+    "heading": "Co ukládáme a proč.",
+    "lastUpdated": "Poslední aktualizace: 24. prosince 2026",
+    "operator": {
+      "title": "Provozovatel a správce údajů",
+      "bodyBefore": "Službu SealDrop provozuje Voislav Vasiljevski, IČO: 29561655, Česká republika (zapsán v živnostenském rejstříku). S dotazy ohledně ochrany osobních údajů se obracejte na ",
+      "bodyAfter": "."
+    },
     "whatStored": {
       "title": "Co tato služba ukládá",
-      "body": "Pro přenosy souborů SealDrop ukládá zašifrované soubory a metadata, přibližné velikosti, dobu platnosti a náhodná ID. Tyto záznamy nejsou spojeny s vaší identitou. Volitelný seznam zájemců o pilot SealDrop Pro je popsán samostatně níže."
+      "intro": "Ukládáme pouze nezbytné minimum údajů potřebných k předání šifrovaných souborů a ochraně před zneužitím:",
+      "items": [
+        "Šifrované přenosy: Šifrované bloky souborů, šifrované názvy, poznámky a MIME typy, přibližné či doplněné (padding) velikosti, časy expirace, počítadla stažení, náhodná ID souborů a schránek, krátkodobé předávací kódy (10 minut) a dočasná oprávnění pro CLI.",
+        "Osobní zapečetěné schránky: Náhodné ID schránky, zobrazovaný název, veřejný klíč X-Wing, SHA-256 hash správcovského tokenu vlastníka, volitelný solený PBKDF2-HMAC-SHA256 hash PINu pro nahrávání, časová razítka pozastavení/neaktivity a čekající šifrované soubory. Čitelná jména odesílatelů, poznámky, PINy ani soukromé klíče se nikdy neukládají.",
+        "Dočasná počítadla limitů nahrávání: Hodinové a denní počty nahrání a objemy dat vedené pod SHA-256 otiskem (vázaným na konkrétní časové okno) z IP adresy klienta, ID klíče App Attest nebo původního ID transakce StoreKit. Otisky nelze mezi hodinovými ani denními okny propojovat a po 48 hodinách se mažou.",
+        "Veřejné klíče Apple App Attest: U nativních aplikací pro iOS, iPadOS a macOS anonymní veřejný klíč z hardwarového zabezpečení zařízení (ID klíče, veřejný klíč, bundle ID, prostředí, počítadlo podpisů a časová razítka) pro ověření pravosti aplikace bez CAPTCHA. Klíče neaktivní déle než 90 dní se automaticky mažou.",
+        "Volitelný pilotní seznam SealDrop Pro: Kontaktní údaje dobrovolně odeslané přes formulář (popsáno níže).",
+        "Dočasné signalizační místnosti pro přímé P2P (pouze pokud zvolíte přímé P2P): Náhodné ID místnosti, SHA-256 otisky krátkodobých tokenů a čas expirace uložené v izolovaném Cloudflare Durable Object po dobu 15–30 minut do uzavření či vypršení. Místností procházejí pouze obálky SDP/ICE šifrované AES-256-GCM; na servery SealDrop ani R2 se neukládají žádné bajty souborů. Přímé P2P využívá WebRTC s Cloudflare STUN (stun:stun.cloudflare.com:3478) a při přísném NATu případně dočasné 30min přihlašovací údaje Cloudflare Realtime TURN (přenáší pouze dvojitě šifrovaný obsah bez čitelných dat či #key=). Přímé spojení odhaluje IP adresy mezi odesílatelem a příjemcem — pokud potřebujete skrýt IP, použijte šifrovaný server."
+      ]
     },
     "whatNotStored": {
       "title": "Co tato služba neukládá",
       "items": [
-        "Identitu účtu pro anonymní přenosy souborů",
-        "Obsah souboru nebo názvy souborů v nešifrované podobě",
-        "Šifrovací klíče ani soukromé klíče",
-        "Fragmenty URL (prohlížeče je nikdy nepřenášejí na servery)",
-        "IP adresy nad rámec toho, co Cloudflare uchovává ve standardních přístupových protokolech"
+        "Identitu uživatelského účtu u anonymních přenosů souborů",
+        "Obsah souborů, názvy ani poznámky v čitelné podobě",
+        "Šifrovací či soukromé klíče ani fragmenty URL (#key=, protože je prohlížeče serveru nikdy neposílají)",
+        "Surové IP adresy v databázi SealDrop (běžná směrovací metadata zpracovává Cloudflare)",
+        "Apple ID, údaje o platebních kartách, fakturační adresy ani surová ID transakcí StoreKit"
       ]
     },
     "retention": {
-      "title": "Uchovávání dat",
-      "body": "Soubory jsou automaticky smazány po splnění podmínky vypršení: první stažení, časový limit nebo uzavření přijímacího místa. Neplatí žádná manuální doba uchovávání. Zálohy obsahu souborů se neprovádějí."
+      "title": "Doba uchovávání dat",
+      "body": "Šifrované soubory a schránky mažou automatizované plánované úlohy po vypršení, stažení (u jednorázových odkazů) nebo uzavření — obvykle do několika minut. Čekající soubory v Osobní zapečetěné schránce vyprší po 14 dnech (Free) nebo 30 dnech (Plus), neaktivní schránky se automaticky pozastaví po 90 dnech (Free) nebo 180 dnech (Plus) bez aktivity vlastníka a spálení schránky naplánuje okamžité smazání. Předávací kódy vyprší za 10 minut, povolení pro CLI krátce po vydání, zahashované záznamy kvót se mažou po 48 hodinách, neaktivní klíče App Attest po 90 dnech a neaktivní záznamy z čekací listiny Pro do 90 dnů. Zálohy obsahu souborů se neudržují."
+    },
+    "iosApp": {
+      "title": "Aplikace SealDrop pro iOS, iPadOS a macOS",
+      "intro": "Nativní aplikace SealDrop pro iPhone, iPad a Mac šifrují soubory lokálně před nahráním a řídí se stejným modelem nulové znalosti jako web:",
+      "items": [
+        "Lokální Klíčenka a volitelná synchronizace iCloud Klíčenky: Klíče vlastníků dočasných i Osobních zapečetěných schránek, spárované veřejné cíle a tokeny pro odvolání odeslaných souborů jsou uloženy v Klíčence zařízení do vypršení nebo odstranění (ukládání odkazů s #key= je ve výchozím nastavení vypnuté). Volitelná synchronizace přes iCloud Klíčenku (beta) je ve výchozím nastavení vypnutá; pokud ji zapnete, položky šifruje Apple end-to-end podle zásad ochrany soukromí společnosti Apple a nikdy se neposílají na servery SealDrop. Předvolby a vlastní adresa serveru zůstávají lokálně v UserDefaults a lze je kdykoli vymazat v Nastavení.",
+        "Oprávnění a funkce platformy: Na iOS a iPadOS slouží fotoaparát výhradně k lokálnímu skenování QR kódů (snímky se nenahrávají ani neukládají) a přístup k Fotkám jen při ručním výběru médií. Volitelný zámek přes Face ID, Touch ID nebo kód využívá Apple LocalAuthentication v zařízení — biometrická data zůstávají v Secure Enclave. Na macOS nabízí aplikace v horní liště rozšíření Sdílet pro Finder, globální zkratky a volitelné spuštění po přihlášení.",
+        "Dočasné soubory a aktualizace na pozadí: Šifrovaná nahrávání a obnovitelná stahování (nikdy u jednorázových souborů) používají dočasné soubory v sandboxu, které se automaticky čistí. Kopírované odkazy využívají lokální schránku s automatickým vymazáním po 2 minutách. Volitelné obnovení schránek na pozadí kontroluje pouze anonymní ID schránek kvůli počtu zašifrovaných souborů.",
+        "App Attest a ověření StoreKit 2: Na sealdrop.io ověřuje Apple App Attest pravost aplikace bez CAPTCHA. U SealDrop Plus se podepsaná transakce StoreKit 2 (JWS) posílá v hlavičce požadavku a lokálně ověřuje ve Workeru vůči certifikátu Apple Root CA - G3 kvůli vyšším limitům; surová ID transakcí ani Apple ID se neukládají.",
+        "Žádné sledování ani telemetrie: Aplikace pro iOS, iPadOS a macOS neobsahují reklamy, analytiku ani SDK třetích stran pro hlášení pádů, v souladu s deklarací Apple PrivacyInfo.xcprivacy (Data Not Collected). Cloudflare Turnstile slouží jako záloha na sealdrop.io a u vlastních serverů se nepoužívá."
+      ],
+      "selfHosted": "Vlastní servery: Pokud aplikaci pro iOS, iPadOS, macOS nebo CLI připojíte k vlastnímu či cizímu serveru SealDrop, vztahují se na požadavky zasílané na tento server zásady jeho provozovatele."
+    },
+    "proWaitlist": {
+      "title": "Pilotní seznam SealDrop Pro",
+      "bodyBefore": "Pokud se dobrovolně přihlásíte do pilotu SealDrop Pro, uložíme váš pracovní e-mail, profesi, frekvenci přijímání dokumentů, jazyk, zdroj kampaně a čas souhlasu. Použijeme je pouze pro výzkum a pilot. Neaktivní záznamy smažeme nejpozději do 90 dnů. Souhlas můžete odvolat na ",
+      "bodyAfter": ". Tyto údaje nejsou propojeny s vašimi šifrovanými přenosy."
+    },
+    "legalBases": {
+      "title": "Právní základy a předávání dat (GDPR)",
+      "items": [
+        "Plnění smlouvy (čl. 6 odst. 1 písm. b) GDPR): Předávání vámi zahájených šifrovaných přenosů, správa předávacích kódů a ověřování oprávnění SealDrop Plus.",
+        "Oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR): Prevence zneužití, vynucování limitů pomocí hashovaných počítadel s platností 48 hodin, ověřování App Attest a ochrana Cloudflare Turnstile.",
+        "Souhlas (čl. 6 odst. 1 písm. a) GDPR): Uchování volitelné registrace do pilotního seznamu SealDrop Pro do odvolání souhlasu nebo uplynutí 90 dnů neaktivity."
+      ],
+      "transfers": "Protože Cloudflare směruje provoz přes svou globální síť, mohou být omezená HTTP metadata zpracovávána mimo EHP na základě příslušných záruk (rámec ochrany soukromí EU-USA a standardní smluvní doložky EU). Obsah souborů, názvy, poznámky i klíče zůstávají koncově šifrovány na vašem zařízení."
     },
     "thirdParty": {
       "title": "Služby třetích stran",
-      "bodyBefore": "SealDrop běží na infrastruktuře Cloudflare: Workers, objektové úložiště R2, databáze D1 a Pages. Cloudflare zpracovává standardní HTTP metadata požadavků (IP adresy, časy požadavků, hlavičky) při směrování a obsluze požadavků. Cloudflare nemá přístup k šifrovacím klíčům ani prostému obsahu. Podrobnosti o tom, co uchovávají, naleznete v ",
-      "bodyAfter": ".",
-      "cfLinkText": "Zásadách ochrany osobních údajů Cloudflare"
+      "cfBefore": "SealDrop běží na infrastruktuře Cloudflare: Workers, Durable Objects, úložišti R2, databázi D1, Pages, Turnstile a Realtime TURN. Cloudflare zpracovává běžná HTTP a síťová metadata (IP adresy, časy, hlavičky) za účelem směrování, případného přenosu šifrované P2P signalizace či TURN provozu a ochrany před automatizovaným zneužitím. K šifrovacím klíčům ani čitelnému obsahu nemá Cloudflare přístup. Podrobnosti najdete v ",
+      "cfLinkText": "Zásadách ochrany soukromí Cloudflare",
+      "cfAfter": ".",
+      "appleBefore": "U nativních aplikací Apple zpracovává společnost Apple nákupy, předplatná, vrácení peněz v App Store, ověření zařízení App Attest a — pouze pokud ji zapnete — synchronizaci iCloud Klíčenky. SealDrop nikdy nezískává vaše Apple ID ani platební údaje. Podrobnosti uvádějí ",
+      "appleLinkText": "Zásady ochrany soukromí Apple",
+      "appleAfter": "."
     },
     "cookies": {
-      "title": "Cookies a sledování",
-      "body": "Nejsou nastaveny žádné sledovací cookies. Nenačítají se žádné analytické skripty ani reklamní skripty třetích stran. Neprovádí se žádný fingerprinting. Jediné úložiště prohlížeče, které se používá, je dočasný stav klíčů v paměti během aktivní šifrovací nebo dešifrovací relace."
+      "title": "Cookies a lokální úložiště prohlížeče",
+      "body": "Služba nepoužívá žádné sledovací cookies, analytiku třetích stran, reklamy ani fingerprinting. Webová aplikace využívá pouze nezbytné funkční úložiště ve vašem zařízení: localStorage pro motiv, jazyk a volitelný token SealDrop Plus, sessionStorage pro obnovení nahrávání, dočasné IndexedDB pro sdílení do PWA, dočasné klíče v operační paměti během aktivní relace a cache service workeru pro statické soubory aplikace."
     },
     "rights": {
       "title": "Vaše práva",
-      "body": "Anonymní přenosy nejsou spojeny s vaší identitou. Pokud jste se přihlásili do pilotního programu Pro, můžete požádat o přístup, opravu nebo smazání kontaktního záznamu na pro@sealdrop.io."
+      "bodyBefore": "Podle GDPR máte právo na přístup, opravu, výmaz, omezení zpracování, námitku a odvolání souhlasu. Anonymní záznamy přenosů nejsou propojeny s vaší identitou, proto nemůžeme soubory přiřazovat konkrétní osobě. S obecnými dotazy k soukromí napište na ",
+      "bodyMiddle": "; ohledně pilotního seznamu Pro na ",
+      "bodyAuthorityBefore": ". Máte také právo podat stížnost u dozorového úřadu, včetně Úřadu pro ochranu osobních údajů (",
+      "authorityLinkText": "ÚOOÚ",
+      "bodyAfter": ")."
     },
     "changes": {
       "title": "Změny těchto zásad",
-      "body": "Pokud se tyto zásady podstatně změní, tuto stránku aktualizujeme. Přihlášení do pilotního programu Pro vás nepřihlašuje k nesouvisejícím marketingovým e-mailům."
+      "body": "V případě podstatné změny těchto zásad aktualizujeme tuto stránku i datum účinnosti. Přihlášení do pilotu Pro vás nepřihlašuje k nesouvisejícím oznámením ani marketingovým e-mailům."
     },
     "contact": {
       "title": "Kontakt",
-      "bodyBefore": "Pro otázky o ochraně osobních údajů nebo nahlášení obav napište na ",
+      "bodyBefore": "Pro dotazy k soukromí nebo žádosti podle GDPR napište na ",
+      "bodyMiddle": ". Pro nahlášení zneužití nebo právní výzvy navštivte ",
+      "abuseLink": "stránku pro zneužití a právní žádosti",
       "bodyAfter": "."
     }
   },
@@ -719,7 +943,12 @@
       "installCmd": "$ npm install -g @sealdrop/cli",
       "badgeNode": "Node.js 22+",
       "badgeNoKey": "Bez API klíče",
-      "badgeOpen": "Otevřený zdrojový kód"
+      "badgeOpen": "Otevřený zdrojový kód",
+      "installLabelNpm": "npm",
+      "installCmdShell": "$ curl -fsSL https://sealdrop.io/install-cli.sh | bash",
+      "installLabelShell": "macOS / Linux",
+      "installCmdPowershell": "PS> irm https://sealdrop.io/install-cli.ps1 | iex",
+      "installLabelPowershell": "Windows"
     },
     "commands": {
       "eyebrow": "PŘÍKAZY",
@@ -729,7 +958,9 @@
       "downloadTitle": "Stáhnout",
       "downloadNote": "Přenos proudem, lokální dešifrování a ověření SHA-256 před uložením.",
       "utilTitle": "Nástroje",
-      "utilNote": "Handoff kódy jsou jednorázové a server je nevidí."
+      "utilNote": "Handoff kódy jsou jednorázové a server je nevidí.",
+      "inboxTitle": "Osobní schránka",
+      "inboxNote": "Před šifrováním ověří #fp=. Podporuje --pin/--pin-file i pozastavení, obnovení a spálení vlastníkem."
     },
     "auth": {
       "eyebrow": "AUTORIZACE",
@@ -758,5 +989,693 @@
     "light": "Světlý",
     "dark": "Tmavý",
     "ariaLabel": "Téma: {{current}}. Kliknutím přepnete na {{next}}."
+  },
+  "support": {
+    "eyebrow": "Podpora",
+    "title": "Nápověda pro SealDrop.",
+    "intro": "Řešení potíží pro web SealDrop, aplikaci pro iPhone/iPad, aplikaci v horní liště macOS a CLI. Protože jsou přenosy koncově šifrovány, pomůžeme s aplikacemi a službou — nikdy ne s obnovou klíčů nebo čtením obsahu souborů.",
+    "faqTitle": "Časté otázky",
+    "faqs": [
+      {
+        "q": "Můžete obnovit ztracený odkaz, heslo nebo smazaný soubor?",
+        "a": "Ne. Šifrovací klíče zůstávají ve fragmentu URL (#key=) nebo na vašem zařízení a nikdy se neposílají na naše servery. Vypršelé soubory, jednorázová stažení ani smazané položky z Klíčenky nelze obnovit."
+      },
+      {
+        "q": "Jak se odkazy otevírají v aplikacích SealDrop pro Apple?",
+        "a": "Klepněte na jakýkoli odkaz SealDrop na iPhonu, iPadu nebo Macu a otevře se přímo v aplikaci (nebo použijte banner Otevřít v aplikaci SealDrop). Odkaz můžete také vložit, zadat předávací kód nebo naskenovat QR kód."
+      },
+      {
+        "q": "Jak spravovat klíče, synchronizaci iCloud Klíčenky nebo vymazat trezor?",
+        "a": "Otevřete Nastavení (ikona ozubeného kola) v aplikaci SealDrop na iPhonu, iPadu nebo Macu, kde lze zapnout zámek Face ID / Touch ID, automatické čištění schránky, volitelnou synchronizaci přes iCloud Klíčenku (beta, ve výchozím stavu vypnuto), vlastní server nebo trezor okamžitě vymazat."
+      },
+      {
+        "q": "Jak spravovat předplatné SealDrop Plus nebo požádat o vrácení peněz?",
+        "a": "Předplatné účtuje Apple. Spravovat nebo zrušit jej můžete kdykoli v nastavení předplatných účtu Apple (alespoň 24 hodin před obnovením). Vrácení peněz a 14denní odstoupení v EU vyřizuje přímo Apple na reportaproblem.apple.com."
+      },
+      {
+        "q": "Co se stane, když se velké nahrávání nebo stahování přeruší?",
+        "a": "Na iPhonu, iPadu i Macu uchovává SealDrop rozpracované nahrávání, abyste mohli pokračovat bez začátku od nuly. Stahování podporuje obnovení u vícenásobných odkazů (jednorázová stažení se nikdy neukládají do mezipaměti)."
+      },
+      {
+        "q": "Jak fungují Osobní zapečetěné schránky a párování zařízení jedním klepnutím?",
+        "a": "Na kartě Přijmout vytvořte Osobní zapečetěnou schránku a získejte opakovaně použitelný veřejný odkaz (/to/<id>#fp=...) i soukromý odkaz vlastníka (/to/<id>/owner#sk=...&ot=...). Kdokoli vám může přes veřejný odkaz poslat soubory šifrované přes X-Wing (volitelně s PINem), zatímco pouze odkaz vlastníka umí soubory dešifrovat, schránku pozastavit, změnit PIN nebo ji spálit. Uložením veřejného odkazu /to/ na jiném telefonu, Macu nebo v CLI získáte odesílání jedním klepnutím bez ukládání dešifrovacích klíčů na odesílajícím zařízení."
+      }
+    ],
+    "contactTitle": "Kontakt a hlášení",
+    "contactEmailBefore": "Pro pomoc, hlášení chyb, žádosti o soukromí nebo dotazy k aplikacím Apple napište na ",
+    "contactEmailAfter": ". Neposílejte prosím fragmenty URL (#key=), hesla ani vlastnické klíče.",
+    "githubBefore": "Dáváte přednost veřejnému trackeru? Otevřete issue na ",
+    "githubLink": "GitHubu",
+    "githubAfter": ".",
+    "abuseBefore": "Pro nahlášení zneužití, malwaru nebo zaslání právní žádosti navštivte ",
+    "abuseLink": "stránku pro zneužití a právní žádosti",
+    "abuseAfter": ".",
+    "resourcesTitle": "Dokumentace a právní informace",
+    "resources": {
+      "howItWorks": "Jak to funguje",
+      "security": "Bezpečnostní model",
+      "privacy": "Zásady ochrany soukromí",
+      "terms": "Podmínky použití"
+    }
+  },
+  "apps": {
+    "hero": {
+      "kicker": "Nativní Apple aplikace",
+      "heading": "Šifrované přenosy jako součást systému.",
+      "body": "Jeden nativní nákup Universal Purchase pro iPhone, iPad a Mac. Stejné koncové šifrování AES-GCM-256 a X-Wing jako na webu — bez CAPTCHA a limitů prohlížeče.",
+      "downloadBtn": "Stáhnout z App Storu",
+      "browserBtn": "Použít v prohlížeči",
+      "comingSoonBadge": "Probíhá kontrola v App Storu",
+      "badgeNoAccount": "Bez účtu",
+      "badgeAppAttest": "App Attest",
+      "badgeUniversal": "Universal Purchase",
+      "androidBtn": "Android APK (FOSS)"
+    },
+    "preview": {
+      "ariaLabel": "Náhled nativní iOS Live Activity a macOS aplikace v menu baru",
+      "iosEyebrow": "iPhone · Live Activity",
+      "iosHeading": "Šifrování a nahrávání",
+      "iosBadge": "Dynamic Island",
+      "iosFile": "archive.zip",
+      "iosDetail": "412 MB · AES-GCM-256 stream-v1",
+      "iosStatus": "Ověřeno přes App Attest",
+      "iosAuth": "Bez CAPTCHA",
+      "macEyebrow": "macOS · Menu bar",
+      "macHeading": "Přetáhněte k odeslání",
+      "macBadge": "Sdílení ve Finderu",
+      "macAction": "Globální zkratky",
+      "macSync": "Trezor napříč zařízeními",
+      "macVault": "iCloud Keychain"
+    },
+    "platforms": {
+      "eyebrow": "Nativní zpracování",
+      "heading": "Všechno, co prohlížeč neumí.",
+      "ios": {
+        "title": "iPhone a iPad (iOS 26+)",
+        "f1": "Nativní rozšíření Sdílet pro soubory, fotky, videa i odkazy",
+        "f2": "Dynamic Island a Live Activities s plynulým průběhem přenosu",
+        "f3": "Osobní zapečetěná schránka, doprovodná QR aplikace pro Apple Watch a párování zařízení jedním klepnutím",
+        "f4": "Nativní čtečka QR kódů a Universal Links pro odkazy /s/, /r/ a /to/",
+        "f5": "Volitelné zamknutí trezoru přes Face ID / Touch ID a automatické mazání schránky",
+        "f6": "Ověření Apple App Attest — žádná okna CAPTCHA při nahrávání"
+      },
+      "mac": {
+        "title": "macOS horní lišta a Dynamic Notch (macOS 26+)",
+        "f1": "Dynamic Notch a horní lišta s přetažením souborů, živým průběhem a přímým ovládáním",
+        "f2": "Rozšíření Sdílet ve Finderu odesílá skutečná data souboru, ne jen cestu",
+        "f3": "Globální zkratky (⌥⌘S přepnout, ⌥⌘⇧S schránka, ⌥⇧⌘D odkládací plocha) odkudkoli",
+        "f4": "Zamknutí trezoru pomocí Touch ID a automatické mazání schránky po 2 minutách",
+        "f5": "Volitelná synchronizace přes iCloud Keychain (beta) pro aktivní schránky a odeslání",
+        "f6": "Osobní zapečetěná schránka, odesílání mezi zařízeními jedním klepnutím a Universal Links pro /s/, /r/ a /to/"
+      },
+      "android": {
+        "title": "Android (Android 8+, 100% FOSS)",
+        "f1": "Nativní Sdílet pro jeden i více souborů (automaticky zabalených do ZIP)",
+        "f2": "Streamované AES-256-GCM nahrávání na pozadí s průběhem a zrušením",
+        "f3": "Postkvantové schránky X-Wing, Osobní zapečetěná schránka a párování zařízení v Android Keystore",
+        "f4": "Lokální čtečka QR kódů (CameraX + ZXing) a ověřené App Links pro /s/, /r/ a /to/",
+        "f5": "Blokování snímků obrazovky (FLAG_SECURE), nedávná odeslání a CS/EN/MK",
+        "f6": "Bez Google Play Services, ML Kit, Firebase i telemetrie — podpora Obtainium",
+        "downloadBtn": "Stáhnout podepsané APK (GitHub / Obtainium)",
+        "obtainiumLink": "Obtainium",
+        "fdroidLink": "F-Droid repo",
+        "sourceLink": "Zdrojový kód"
+      }
+    },
+    "androidInstall": {
+      "eyebrow": "Distribuce pro Android",
+      "heading": "Automatické aktualizace bez Google Play.",
+      "body": "Nainstalujte podepsané univerzální APK přímo z GitHub Releases, přidejte aplikaci jedním klepnutím do Obtainium nebo si přidejte oficiální vlastní repozitář SealDrop pro F-Droid (funguje ve F-Droidu, Droid-ify i Neo Store během 6měsíční čekací lhůty pro hlavní repozitář F-Droid).",
+      "apkBtn": "Stáhnout APK (GitHub)",
+      "obtainiumBtn": "Přidat do Obtainium",
+      "fdroidBtn": "Přidat do F-Droidu",
+      "repoUrlLabel": "URL F-Droid repozitáře",
+      "repoFpLabel": "SHA-256 otisk F-Droid repozitáře",
+      "apkFpLabel": "SHA-256 podpisového klíče APK",
+      "qrHint": "Naskenujte ve F-Droidu, Droid-ify nebo Neo Store pro automatické přidání repozitáře a ověření otisku."
+    },
+    "plans": {
+      "eyebrow": "Jednoduché ceny",
+      "heading": "Štědrý tarif zdarma. Plus pro větší soubory.",
+      "colFeature": "Vlastnost",
+      "colFree": "Zdarma",
+      "colPlus": "SealDrop Plus",
+      "rows": {
+        "fileSize": "Max. velikost souboru",
+        "fileSizeFree": "2 GB",
+        "fileSizePlus": "25 GB",
+        "dailyVolume": "Denní objem nahrávání",
+        "dailyVolumeFree": "10 GB / den",
+        "dailyVolumePlus": "100 GB / den",
+        "hourlyUploads": "Hodinové nahrávání",
+        "hourlyUploadsFree": "25 / hodinu",
+        "hourlyUploadsPlus": "100 / hodinu",
+        "encryption": "Koncové šifrování",
+        "encryptionValue": "AES-GCM-256 + X-Wing",
+        "account": "Vyžadován účet",
+        "accountFree": "Žádný",
+        "accountPlus": "Žádný (StoreKit 2 JWS)",
+        "platforms": "Platformy a sdílení",
+        "platformsFree": "Web, CLI, iOS, macOS, Android",
+        "platformsPlus": "Universal Purchase (iPhone, iPad, Mac) + rodinné sdílení",
+        "personalInbox": "Osobní zapečetěná schránka",
+        "personalInboxFree": "1 schránka · 50 souborů · 5 GiB · 14 dní",
+        "personalInboxPlus": "5 schránek · 250 souborů · 50 GiB · 30 dní"
+      },
+      "note": "Měsíční, roční, doživotní varianta a volitelné spropitné jsou dostupné přímo v Apple aplikacích přes App Store. Hledáte stálý klientský portál pro příjem dokumentů?",
+      "proLink": "Prozkoumat SealDrop Pro →"
+    },
+    "verify": {
+      "eyebrow": "Ověření bez účtu",
+      "heading": "Ověřeno kryptografií, ne přihlášením.",
+      "body1": "SealDrop nikdy nevyžaduje e-mail, uživatelské jméno ani heslo. Na zařízeních Apple prokazuje App Attest pravost aplikace bez otravné CAPTCHA.",
+      "body2": "Předplatné SealDrop Plus se ověřuje přímo na Workeru pomocí podepsaných transakcí StoreKit 2 JWS proti kořenovému certifikátu Apple Root CA - G3. Váš nákup zůstává soukromý — limity hlídá jen jednosměrný hash v rámci časového okna.",
+      "securityLink": "Celý bezpečnostní model",
+      "privacyLink": "Zásady soukromí"
+    },
+    "cta": {
+      "eyebrow": "Začněte",
+      "heading": "Jeden Universal Purchase pro všechna vaše Apple zařízení."
+    },
+    "gallery": {
+      "eyebrow": "Ukázka aplikací",
+      "heading": "Navrženo nativně pro každou obrazovku Apple.",
+      "macCaption": "macOS · Horní lišta s přetažením a vyskakovacím oknem",
+      "macAlt": "SealDrop pro macOS v horní liště s přetažením souborů, aktivními schránkami a nedávnými odesláními",
+      "sendCaption": "iPhone · Šifrované odesílání a lokální trezor",
+      "sendAlt": "SealDrop na iPhonu při šifrovaném odesílání souborů bez účtu",
+      "receiveCaption": "iPhone · Postkvantové schránky pro příjem",
+      "receiveAlt": "SealDrop na iPhonu se soukromými postkvantovými schránkami",
+      "openCaption": "iPhone · Okamžité otevření přes QR a kód",
+      "openAlt": "SealDrop na iPhonu při skenování QR kódu a otevírání šifrovaného odkazu"
+    }
+  },
+  "compare": {
+    "hero": {
+      "eyebrow": "Upřímné srovnání",
+      "heading": "Jak si SealDrop stojí oproti alternativám.",
+      "body": "Žádný nástroj není ideální pro všechno. Níže je přehledné srovnání SealDrop s populárními službami pro posílání souborů podle veřejně dostupných parametrů k prosinci 2026."
+    },
+    "matrix": {
+      "eyebrow": "Srovnávací tabulka",
+      "heading": "Přehled vlastností vedle sebe.",
+      "columns": [
+        "Vlastnost",
+        "SealDrop",
+        "Wormhole",
+        "SwissTransfer",
+        "WeTransfer",
+        "Tresorit Send",
+        "Bitwarden Send",
+        "Proton Drive"
+      ],
+      "rows": [
+        {
+          "feature": "Skutečné E2EE (nulová znalost)",
+          "values": [
+            "Ano (AES-256-GCM)",
+            "Ano (AES-128-GCM)",
+            "Ne (server-side)",
+            "Ne (server-side)",
+            "Ano (AES/RSA)",
+            "Ano (AES-256)",
+            "Ano"
+          ]
+        },
+        {
+          "feature": "Postkvantové šifrování dat",
+          "values": [
+            "Ano (X-Wing / ML-KEM-768)",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Postupně"
+          ]
+        },
+        {
+          "feature": "Anonymní schránky pro příjem",
+          "values": [
+            "Ano (bez účtu)",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Jen placený účet",
+            "Ne",
+            "Ne"
+          ]
+        },
+        {
+          "feature": "Osobní zapečetěná schránka (bez účtu)",
+          "values": [
+            "Ano (/to/ + #fp= pin, bez účtu)",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Jen placený účet",
+            "Ne",
+            "Ne"
+          ]
+        },
+        {
+          "feature": "Bez nutnosti účtu",
+          "values": [
+            "Ano (i u Plus)",
+            "Ano (zdarma)",
+            "Ano (zdarma)",
+            "Jen zdarma",
+            "Ověření e-mailu",
+            "Ne (placený účet)",
+            "Ne (účet)"
+          ]
+        },
+        {
+          "feature": "Skrytí velikosti (padding)",
+          "values": [
+            "Ano (4 KB / 1 MB / bloky)",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Ne"
+          ]
+        },
+        {
+          "feature": "Nativní Apple aplikace",
+          "values": [
+            "iOS, watchOS, macOS Notch + Android FOSS",
+            "Jen web",
+            "Jen web",
+            "Web a aplikace",
+            "Jen web (Send)",
+            "Aplikace trezoru",
+            "Cloudový disk"
+          ]
+        },
+        {
+          "feature": "CLI a self-hosting",
+          "values": [
+            "Open-source CLI + self-host",
+            "Ne",
+            "Ne",
+            "Ne",
+            "Ne",
+            "CLI (ne self-host)",
+            "Ne"
+          ]
+        },
+        {
+          "feature": "Limit velikosti souboru",
+          "values": [
+            "2 GB zdarma / 25 GB Plus / Neomezené P2P",
+            "5 GB server / 10 GB P2P",
+            "50 GB zdarma",
+            "3 GB zdarma",
+            "5 GB",
+            "500 MB (placené)",
+            "Podle tarifu"
+          ]
+        },
+        {
+          "feature": "Trackery a CAPTCHA na Apple",
+          "values": [
+            "Nula trackerů · App Attest",
+            "Minimum / Web",
+            "Běžný web",
+            "Reklamy a trackery",
+            "Ověření e-mailu",
+            "Přihlášení k účtu",
+            "Přihlášení k účtu"
+          ]
+        }
+      ],
+      "note": "Parametry vycházejí z veřejné dokumentace jednotlivých služeb k prosinci 2026 a mohou se v čase měnit."
+    },
+    "tradeoffs": {
+      "eyebrow": "Upřímné kompromisy",
+      "heading": "Kdy zvolit SealDrop — a kdy jinou službu.",
+      "sealDropTitle": "Zvolte SealDrop, když…",
+      "chooseSealDrop": [
+        "Chcete koncové šifrování s nulovou znalostí úplně bez účtu — i u placeného tarifu Plus.",
+        "Potřebujete postkvantové odkazy schránek, kam vám klienti či kolegové pošlou soubory soukromě.",
+        "Chcete rychlou nativní aplikaci v horní liště macOS a na iPhonu/iPadu bez CAPTCHA oken (App Attest).",
+        "Záleží vám na skrytí velikosti souborů, open-source CLI nebo vlastním self-hosted serveru.",
+        "Chcete opakovaně použitelnou Osobní zapečetěnou schránku (/to/ s připnutím #fp= a párováním jedním klepnutím), macOS Dynamic Notch a FOSS aplikaci pro Android."
+      ],
+      "otherTitle": "Zvolte jiný nástroj, když…",
+      "chooseOther": [
+        "Potřebujete zdarma poslat 50 GB video a nevyžadujete E2EE → SwissTransfer.",
+        "Potřebujete zdarma poslat soubor nad 2 GB přímo z prohlížeče → Wormhole (5 GB server / 10 GB P2P).",
+        "Hledáte trvalé synchronizované cloudové úložiště → Proton Drive.",
+        "Potřebujete podnikové auditní logy, SSO a compliance portály → Tresorit Business."
+      ]
+    },
+    "pillars": {
+      "eyebrow": "Jiný přístup",
+      "heading": "Tři věci, které jinde pohromadě nenajdete.",
+      "items": [
+        {
+          "title": "Plus bez účtu přes StoreKit 2 JWS",
+          "body": "Navyšte limity na 25 GB/soubor a 100 GB/den na zařízeních Apple bez registrace e-mailu. Podepsaná potvrzení se ověřují lokálně vůči Apple Root CA - G3."
+        },
+        {
+          "title": "Hybridní postkvantové schránky",
+          "body": "Schránky pro příjem zapouzdřují klíč každého souboru pomocí X-Wing (ML-KEM-768 + X25519) dříve, než data opustí zařízení odesílatele."
+        },
+        {
+          "title": "Dvojitě podepsaný web",
+          "body": "Každé produkční sestavení obsahuje SHA-384 SRI a manifest podepsaný klíči ECDSA i postkvantovým ML-DSA-65."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Vyzkoušejte hned",
+      "heading": "Žádné účty. Šifrováno před odesláním.",
+      "sendBtn": "Poslat soubor",
+      "appsBtn": "Prozkoumat Apple aplikace",
+      "securityBtn": "Zobrazit specifikaci zabezpečení"
+    }
+  },
+  "plusToken": {
+    "title": "Máte token SealDrop Plus?",
+    "subtitle": "Aktivujte offline token bez účtu (sdp_v1…) přímo v tomto prohlížeči a zvyšte limit na 25 GB na soubor. Ukládá se jen do localStorage.",
+    "inputLabel": "Token SealDrop Plus",
+    "placeholder": "sdp_v1.…",
+    "activateBtn": "Aktivovat",
+    "activating": "Ověřuji…",
+    "removeBtn": "Odebrat token",
+    "toggleBtn": "Máte token?",
+    "activeBadge": "SealDrop Plus aktivní · Až {{limit}} / soubor",
+    "activeExpiry": "Aktivní do {{date}}. Uloženo lokálně v tomto prohlížeči.",
+    "activeLifetime": "Doživotní oprávnění aktivní. Uloženo lokálně v tomto prohlížeči.",
+    "invalidFormat": "Zadejte platný token začínající na sdp_v1.",
+    "inactiveError": "Tento token vypršel, byl zrušen nebo jej tento server nepřijímá.",
+    "verifyError": "Token se nepodařilo ověřit. Zkuste to prosím znovu."
+  },
+  "p2p": {
+    "disclosure": {
+      "title": "Upozornění k soukromí u přímého P2P:",
+      "body": "Soubory proudí přímo mezi prohlížeči přes dvojitě šifrované WebRTC (žádné cloudové úložiště, bez limitu velikosti) a obě karty musí zůstat otevřené. Přímé spojení odhaluje IP adresy protistran — pokud potřebujete skrýt IP, použijte šifrovaný server."
+    },
+    "keepAwakeHint": "Nechte tuto kartu během přenosu otevřenou — obrazovka zůstane automaticky zapnutá.",
+    "cancelBtn": "Zrušit přenos",
+    "sender": {
+      "heading": "Přímý P2P přenos",
+      "creating": "Vytvářím šifrovanou signalizační místnost…",
+      "waitingPeer": "Čekám, až příjemce otevře odkaz…",
+      "connecting": "Navazuji zabezpečené přímé spojení…",
+      "waitingAccept": "Připojeno. Čekám na potvrzení příjemce…",
+      "transferring": "Odesílám šifrovaný soubor… {{pct}}%",
+      "reconnecting": "Změna sítě — obnovuji spojení… {{pct}}%",
+      "done": "Přenos dokončen",
+      "linkLabel": "Přímý P2P odkaz (nechte tuto kartu otevřenou)",
+      "linkWarning": "Kdokoli s tímto odkazem se může připojit, dokud je tato karta otevřená. Fragment #key= se na server nikdy neposílá.",
+      "newBtn": "Zahájit další přenos"
+    },
+    "receive": {
+      "consentTitle": "Přímý P2P přenos souboru",
+      "consentSubtitle": "Někdo vám chce poslat soubor přímo ze svého prohlížeče do vašeho.",
+      "connectBtn": "Připojit se k odesílateli",
+      "consentSafety": "Dokud nekliknete na Připojit, nenavazuje se žádné síťové spojení.",
+      "connectingTitle": "Připojuji se k odesílateli…",
+      "connectingSubtitle": "Vyjednávám šifrovaný přímý kanál.",
+      "readyTitle": "Příchozí P2P soubor",
+      "readySubtitle": "Dvojitě šifrováno přímo z prohlížeče odesílatele.",
+      "acceptBtn": "Přijmout a uložit soubor",
+      "receivingTitle": "Přijímám soubor…",
+      "receivingPct": "Přijímám a dešifruji… {{pct}}%",
+      "reconnectingTitle": "Obnovuji spojení…",
+      "reconnectingSubtitle": "Změnila se síť. Šifrovaný přenos se automaticky obnoví…",
+      "reconnectingPct": "Pokračuji od {{pct}} %…",
+      "doneTitle": "Přenos dokončen",
+      "doneSubtitle": "Soubor byl uložen přímo ze zařízení odesílatele.",
+      "doneSafety": "Na serverech SealDrop nebyly uloženy žádné bajty souboru.",
+      "errorTitle": "P2P přenos není dostupný"
+    },
+    "error": {
+      "unsupported": "Tento prohlížeč nepodporuje přímý P2P přenos přes WebRTC. Použijte šifrovaný server.",
+      "missingKey": "Tento přímý P2P odkaz je neúplný. Fragment #key= chybí nebo je neplatný.",
+      "peerLeft": "Protistrana se odpojila před dokončením přenosu.",
+      "generic": "Přímé P2P spojení selhalo. Zkontrolujte, že jsou oba prohlížeče otevřené, nebo použijte šifrovaný server."
+    }
+  },
+  "proPage": {
+    "plans": {
+      "eyebrow": "Ceník a tarify",
+      "heading": "Šifrování bez účtu. Vyberte si limit, který potřebujete.",
+      "subtitle": "Zdarma a SealDrop Plus fungují už dnes bez účtu. SealDrop Pro přidává stálé značkové klientské portály pro firmy a týmy.",
+      "items": [
+        {
+          "id": "free",
+          "name": "Zdarma",
+          "price": "0 $",
+          "cadence": "navždy",
+          "note": "Bez účtu, bez sledování, bez zkušební lhůty.",
+          "items": [
+            "2 GB šifrovaný přenos (10 GB/den)",
+            "Osobní zapečetěná schránka (50 souborů, 5 GiB, 14 dní)",
+            "Neomezené přímé P2P (bez serverového limitu)",
+            "Postkvantové dočasné schránky X-Wing",
+            "Potvrzení smazání a bezpečné náhledy v prohlížeči",
+            "Open-source CLI a self-hosting"
+          ],
+          "ctaLabel": "Poslat soubor",
+          "ctaTo": "/send"
+        },
+        {
+          "id": "plus",
+          "name": "SealDrop Plus",
+          "badge": "Dostupné dnes",
+          "price": "$2.99",
+          "cadence": "/ měs. · $19.99/rok nebo $49.99 navždy",
+          "note": "Univerzální nákup na Apple zařízeních s rodinným sdílením.",
+          "items": [
+            "25 GB šifrovaný přenos (100 GB/den, 100/hod)",
+            "5 Osobních zapečetěných schránek (250 souborů, 50 GiB, 30 dní)",
+            "Nativní aplikace pro iPhone, iPad, Apple Watch a macOS Dynamic Notch",
+            "StoreKit 2 bez účtu + tokeny sdp_v1 pro Web a CLI",
+            "Neomezené přímé P2P v ceně",
+            "Bez ukládání účtu či platebních údajů"
+          ],
+          "ctaLabel": "Získat SealDrop Plus",
+          "ctaTo": "/apps"
+        },
+        {
+          "id": "pro",
+          "name": "SealDrop Pro",
+          "badge": "Předběžný přístup",
+          "price": "12 €",
+          "cadence": "/ měs. · 99 €/rok (navrhováno)",
+          "note": "Pro firmy přijímající citlivé klientské dokumenty.",
+          "items": [
+            "Stálý značkový portál nebo vlastní doména",
+            "Vlastní logo firmy a pokyny pro klienty",
+            "Postkvantové X-Wing E2EE bez účtu pro klienta",
+            "Oznámení o nahrání a potvrzení s nulovou znalostí",
+            "Delší uchování 30–90 dní a týmové schránky"
+          ],
+          "ctaLabel": "Požádat o přístup",
+          "ctaTo": "#pilot"
+        }
+      ]
+    },
+    "portal": {
+      "kicker": "SealDrop Pro · Předběžný přístup",
+      "heading": "Jeden stálý šifrovaný portál pro všechny klientské dokumenty.",
+      "intro": "Sdílejte jednu adresu pro účetní, daňové poradce, advokátní kanceláře, kliniky, agentury či týmy pod GDPR. Soubory se zamknou v prohlížeči klienta pomocí postkvantového X-Wing — otevřít je může jen váš tým.",
+      "price": "12 € / měsíc",
+      "annual": "nebo 99 € / rok",
+      "proposed": "Zakladatelská cena · předběžný přístup ve vývoji",
+      "cta": "Požádat o přístup",
+      "noCard": "Dnes nic neplatíte. První firmy získají zakladatelskou cenu.",
+      "mockBusiness": "Novák Advisory",
+      "mockTitle": "Klientský portál",
+      "mockText": "Sem vložte důvěrné dokumenty. Vše se zašifruje ještě před opuštěním prohlížeče.",
+      "mockDrop": "Přetáhněte soubory nebo klikněte pro výběr",
+      "mockMeta": [
+        "X-Wing postkvantové E2EE",
+        "Bez účtu pro klienta",
+        "Šifrované potvrzení"
+      ]
+    },
+    "features": [
+      {
+        "title": "Stálý značkový odkaz a doména",
+        "body": "Používejte sealdrop.io/drop/vase-firma nebo vlastní doménu s logem a pokyny místo jednorázových odkazů."
+      },
+      {
+        "title": "Žádný účet ani instalace pro klienta",
+        "body": "Klient otevře odkaz, nahraje soubory a odejde — bez hesel a bez možnosti vidět dokumenty jiných klientů."
+      },
+      {
+        "title": "Postkvantové šifrování X-Wing",
+        "body": "Názvy, poznámky i obsah souborů se šifrují v prohlížeči na váš hybridní klíč ML-KEM-768 + X25519 před nahráním."
+      },
+      {
+        "title": "Oznámení a potvrzení bez znalosti obsahu",
+        "body": "Zjistěte, kdy klient nahrál dokument, a vydejte potvrzení o doručení bez posílání názvů či obsahu přes e-mailové servery."
+      },
+      {
+        "title": "Delší uchování 30–90 dní",
+        "body": "Ponechte šifrované podklady dostupné po dobu měsíční uzávěrky nebo právního přezkumu a poté je automaticky smažte."
+      },
+      {
+        "title": "Navrženo pro GDPR procesy",
+        "body": "Vhodné pro účetní, daňové poradce, právní kanceláře, zdravotnická zařízení, agentury i bezpečnostní týmy."
+      }
+    ],
+    "form": {
+      "eyebrow": "Předběžný přístup",
+      "title": "Požádejte o předběžný přístup k SealDrop Pro.",
+      "text": "Napište nám, jak váš tým přijímá soubory od klientů. První firmy pomohou doladit vlastní domény, retenci a týmové schránky — a získají zakladatelskou cenu.",
+      "email": "Pracovní e-mail",
+      "role": "Váš obor / role",
+      "selectPlaceholder": "Vyberte",
+      "roles": {
+        "accountant": "Účetní",
+        "taxAdvisor": "Daňový poradce",
+        "bookkeeper": "Vedení účetnictví",
+        "legal": "Právo / Notář",
+        "healthcare": "Zdravotnictví / Klinika",
+        "agency": "Agentura / Konzultant",
+        "securityIt": "Bezpečnost / IT",
+        "other": "Jiné"
+      },
+      "frequency": "Jak často vám klienti posílají soubory?",
+      "frequencies": {
+        "weekly": "Každý týden",
+        "monthly": "Každý měsíc",
+        "quarterly": "Každé čtvrtletí",
+        "rarely": "Méně často"
+      },
+      "consent": "Souhlasím, aby mě SealDrop kontaktoval kvůli předběžnému přístupu a pilotu SealDrop Pro. Souhlas mohu kdykoli odvolat.",
+      "submit": "Požádat o přístup",
+      "sending": "Odesílám…",
+      "success": "Děkujeme. Jste na seznamu předběžného přístupu — ozveme se e-mailem, jakmile spustíme první značkové portály.",
+      "error": "Žádost se nepodařilo odeslat. Zkuste to prosím znovu.",
+      "privacy": "E-mail použijeme pouze pro předběžný přístup k SealDrop Pro. Neaktivní záznamy smažeme nejpozději do 90 dnů.",
+      "privacyLink": "Zásady ochrany soukromí"
+    }
+  },
+  "inbox": {
+    "create": {
+      "modeAria": "Režim příjmu",
+      "tabTemporary": "Dočasný drop",
+      "tabPersonal": "Osobní šifrovaná schránka",
+      "title": "Vytvořte si Osobní šifrovanou schránku",
+      "subtitle": "Trvalý odkaz bez účtu, přes který vám může kdokoliv kdykoli poslat post-kvantově šifrované soubory.",
+      "nameLabel": "Název schránky",
+      "namePlaceholder": "např. Alexova zabezpečená schránka",
+      "pinLabel": "Volitelný PIN pro nahrávání (4–32 znaků)",
+      "pinPlaceholder": "Nechte prázdné pro volný příjem",
+      "limitsNote": "Zdarma: 1 schránka, 50 čekajících souborů, 5 GiB úložiště, 2 GiB/soubor, 14 dní uložení, automatické pozastavení po 90 dnech neaktivity. Plus rozšiřuje limity na 5 schránek, 250 souborů, 50 GiB, 25 GiB/soubor a 30 dní.",
+      "createBtn": "Vytvořit osobní schránku",
+      "errorNameRequired": "Zadejte prosím název schránky.",
+      "errorServer": "Schránku se teď nepodařilo vytvořit. Zkuste to prosím znovu.",
+      "errorGeneric": "Při generování klíčů schránky došlo k chybě.",
+      "doneTitle": "Vaše Osobní šifrovaná schránka je připravena",
+      "doneSubtitle": "Veřejný odkaz nebo QR kód můžete sdílet s kýmkoli. Soubory dešifruje pouze váš soukromý vlastnický odkaz.",
+      "publicLabel": "Veřejný odkaz schránky (bezpečný ke sdílení)",
+      "ownerWarning": "Uložte si vlastnický odkaz hned — SealDrop jej neumí obnovit!",
+      "ownerLabel": "Soukromý vlastnický odkaz (uchovejte v tajnosti)",
+      "ownerLinkWarning": "Obsahuje váš post-kvantový dešifrovací klíč a správcovský token. Uložte jej do správce hesel.",
+      "openOwnerBtn": "Otevřít správu schránky",
+      "safety": "Bez účtu. Soubory se před nahráním šifrují v prohlížeči odesílatele pomocí X-Wing (ML-KEM-768 + X25519)."
+    },
+    "upload": {
+      "pageTitle": "Poslat do Osobní šifrované schránky — SealDrop",
+      "loading": "Načítám šifrovanou schránku…",
+      "title": "Poslat příjemci: {{name}}",
+      "subtitle": "Soubor, jméno odesílatele i poznámka se šifrují přímo ve vašem prohlížeči.",
+      "fpVerified": "Otisk klíče ověřen ({{fp}})",
+      "fpUnpinned": "Otisk klíče: {{fp}} (neovázaný odkaz)",
+      "fpMismatchTitle": "Bezpečnostní varování: neshoda klíče",
+      "fpMismatch": "Veřejný klíč serveru neodpovídá otisku v tomto odkazu (#fp=). Nahrávání bylo pro vaši bezpečnost zablokováno.",
+      "unavailableTitle": "Schránka je nedostupná",
+      "paused": "Majitel tuto schránku dočasně pozastavil.",
+      "inactive": "Tato schránka byla automaticky pozastavena kvůli neaktivitě majitele.",
+      "full": "Tato schránka je momentálně plná. Požádejte majitele o uvolnění místa.",
+      "notFound": "Tato Osobní šifrovaná schránka neexistuje nebo byla smazána.",
+      "senderNameLabel": "Vaše jméno (volitelné, šifrované)",
+      "senderNamePlaceholder": "Uvidí pouze majitel schránky",
+      "noteLabel": "Poznámka (volitelná, šifrovaná)",
+      "notePlaceholder": "Přidejte krátkou šifrovanou zprávu",
+      "pinLabel": "PIN pro nahrání",
+      "pinPlaceholder": "Zadejte PIN od majitele schránky",
+      "sealing": "Šifruji soubor lokálně pomocí X-Wing…",
+      "uploading": "Nahrávám šifrovaný soubor… {{pct}}%",
+      "sealBtn": "Zašifrovat a poslat do schránky",
+      "errorLoad": "Schránku se nepodařilo načíst. Zkuste to znovu.",
+      "errorUnsupported": "Tato schránka používá nepodporovaný formát klíče.",
+      "errorPinRequired": "Tato schránka vyžaduje PIN pro nahrání.",
+      "errorPinInvalid": "Nesprávný PIN.",
+      "errorPinRateLimited": "Příliš mnoho chybných pokusů o PIN. Počkejte prosím 15 minut.",
+      "errorTooLarge": "Soubor překračuje maximální velikost pro tuto schránku.",
+      "errorUpload": "Nahrávání selhalo. Zkuste to prosím znovu.",
+      "doneTitle": "Zašifrováno a doručeno",
+      "doneSubtitle": "Váš zašifrovaný soubor čeká ve schránce {{name}}. Přečíst jej může pouze majitel.",
+      "sendAnother": "Poslat další soubor",
+      "reportAbuse": "Nahlásit zneužití",
+      "safety": "Zero-knowledge nahrání. Obsah, název souboru, jméno i poznámka se šifrují ve vašem prohlížeči.",
+      "dnsVerified": "Ověřeno přes DNS TXT _sealdrop.{{domain}} ({{fp}})"
+    },
+    "owner": {
+      "pageTitle": "Správa schránky — SealDrop",
+      "loading": "Odemknutí vaší Osobní šifrované schránky…",
+      "errorTitle": "Schránku nelze otevřít",
+      "errorMissingKey": "Tento vlastnický odkaz není kompletní. Jsou vyžadovány fragmenty #sk= i #ot=.",
+      "errorForbidden": "Neplatný vlastnický token. Zkontrolujte, že otevíráte celý odkaz.",
+      "errorNotFound": "Tato Osobní šifrovaná schránka neexistuje nebo byla smazána.",
+      "errorLoad": "Schránku se teď nepodařilo načíst.",
+      "errorDecrypt": "Tento soubor se nepodařilo dešifrovat.",
+      "errorDelete": "Tento soubor se nepodařilo smazat.",
+      "errorUpdate": "Změny se nepodařilo uložit.",
+      "errorPinLength": "PIN musí mít {{min}} až {{max}} znaků.",
+      "errorBurn": "Schránku se nepodařilo smazat. Zkuste to znovu.",
+      "statusActive": "Přijímá soubory",
+      "statusPaused": "Pozastavena",
+      "tierFree": "Tarif Zdarma",
+      "tierPlus": "SealDrop Plus",
+      "inactivityPolicy": "Auto-pozastavení po {{days}} dnech neaktivity",
+      "usage": "{{files}} / {{maxFiles}} souborů · {{used}} / {{maxBytes}}",
+      "usageBarLabel": "Využití úložiště schránky",
+      "publicLinkLabel": "Veřejný odkaz schránky",
+      "fingerprintLabel": "Otisk klíče: {{fp}}",
+      "filesHeading": "Přijaté soubory",
+      "empty": "Zatím žádné čekající soubory.\nSdílejte svůj veřejný odkaz pro příjem šifrovaných souborů.",
+      "sealedFile": "Šifrovaný soubor #{{n}}",
+      "fromSender": "Od: {{sender}}",
+      "notePreview": "Poznámka: {{note}}",
+      "downloading": "Dešifruji a stahuji…",
+      "download": "Stáhnout",
+      "saved": "Uloženo",
+      "deleteFile": "Smazat",
+      "settingsHeading": "Nastavení schránky",
+      "pauseBtn": "Pozastavit schránku",
+      "resumeBtn": "Obnovit příjem",
+      "displayNameLabel": "Název schránky",
+      "saveBtn": "Uložit",
+      "savedNotice": "Nastavení uloženo.",
+      "pinEnabledLabel": "PIN pro nahrání (zapnutý)",
+      "pinDisabledLabel": "PIN pro nahrání (volitelný)",
+      "pinPlaceholder": "Zadejte nový PIN (4–32 znaků)",
+      "setPinBtn": "Nastavit PIN",
+      "clearPinBtn": "Odebrat PIN",
+      "pinUpdated": "PIN byl aktualizován.",
+      "pinRemoved": "PIN byl odebrán.",
+      "burnBtn": "Trvale spálit schránku",
+      "burnConfirmTitle": "Trvale spálit tuto schránku?",
+      "burnConfirmBody": "Všechny čekající šifrované soubory budou smazány a veřejný odkaz okamžitě přestane fungovat.",
+      "burnConfirmBtn": "Ano, spálit schránku",
+      "cancelBtn": "Zrušit",
+      "safety": "Tento odkaz uchovávejte v tajnosti. Kdokoli s fragmenty #sk= a #ot= může schránku číst i spravovat.",
+      "dnsHeading": "Vlastní doména (DNS TXT)",
+      "dnsHint": "Nasměrujte svou doménu nebo subdoménu na tuto schránku pomocí DNS TXT záznamu.",
+      "dnsHostLabel": "Název záznamu:",
+      "dnsValueLabel": "Hodnota záznamu:",
+      "dnsShareHint": "Po propsání může kdokoli posílat soubory přes {{url}} (otisk klíče se ověří automaticky)."
+    }
   }
 }
