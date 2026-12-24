@@ -13,6 +13,24 @@ const buildCommit = (() => {
 })();
 const buildTime = new Date().toISOString();
 
+const SMART_BANNER_PLACEHOLDER = "<!-- Apple Smart App Banner injected at build time when VITE_IOS_APP_STORE_ID is set -->";
+
+function appleSmartAppBanner(): Plugin {
+  return {
+    name: "sealdrop-apple-smart-app-banner",
+    transformIndexHtml(html) {
+      const rawId = process.env["VITE_IOS_APP_STORE_ID"]?.trim() ?? "";
+      if (!/^\d{6,16}$/.test(rawId)) {
+        return html;
+      }
+      const meta = `<meta name="apple-itunes-app" content="app-id=${rawId}" />`;
+      return html.includes(SMART_BANNER_PLACEHOLDER)
+        ? html.replace(SMART_BANNER_PLACEHOLDER, meta)
+        : html.replace(/(<meta name="theme-color"[^>]*>)/, `$1\n    ${meta}`);
+    },
+  };
+}
+
 function sriAndChecksums(): Plugin {
   let outDir: string;
   return {
@@ -104,6 +122,8 @@ function sriAndChecksums(): Plugin {
   };
 }
 
+const apiProxyTarget = process.env["VITE_API_URL"] || "http://localhost:3000";
+
 export default defineConfig({
   define: {
     __BUILD_COMMIT__: JSON.stringify(buildCommit),
@@ -111,6 +131,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    appleSmartAppBanner(),
     sriAndChecksums(),
     VitePWA({
       strategies: "injectManifest",
@@ -192,7 +213,15 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: process.env["VITE_API_URL"] ?? "http://localhost:3000",
+        target: apiProxyTarget,
+        changeOrigin: true,
+      },
+    },
+  },
+  preview: {
+    proxy: {
+      "/api": {
+        target: apiProxyTarget,
         changeOrigin: true,
       },
     },

@@ -11,7 +11,7 @@ const EN = {
   filePicker: {
     tapToChoose: "Choose a file",
     tapToChange: "Tap to change",
-    hint: "Up to 200 GB",
+    hint: "Up to {{size}}",
     tooLarge: "File too large (max {{size}})",
     ariaChoose: "Choose a file to upload",
     ariaSelected: "Selected file {{name}}. Press Enter to choose a different file.",
@@ -21,7 +21,7 @@ const CS = {
   filePicker: {
     tapToChoose: "Vyberte soubor",
     tapToChange: "Klepnutím změníte",
-    hint: "Až 200 GB",
+    hint: "Až {{size}}",
     tooLarge: "Soubor je příliš velký (max {{size}})",
     ariaChoose: "Vyberte soubor k nahrání",
     ariaSelected: "Vybraný soubor {{name}}. Stiskněte Enter pro výběr jiného souboru.",
@@ -60,6 +60,23 @@ describe("FilePicker i18n", () => {
       </I18nextProvider>,
     );
     expect(screen.getByRole("button")).toHaveAttribute("aria-label", "Vyberte soubor k nahrání");
+  });
+
+  it("renders dynamic upload limit hint for default 2 GB and custom 200 GB servers", () => {
+    void i18n.changeLanguage("en");
+    const { rerender } = render(
+      <I18nextProvider i18n={i18n}>
+        <FilePicker file={null} onFile={() => {}} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByText("Up to 2 GB")).toBeInTheDocument();
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <FilePicker file={null} onFile={() => {}} maxFileSizeBytes={200 * 1024 * 1024 * 1024} />
+      </I18nextProvider>,
+    );
+    expect(screen.getByText("Up to 200 GB")).toBeInTheDocument();
   });
 });
 

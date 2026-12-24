@@ -146,3 +146,30 @@ describe("retryWithBackoff", () => {
     }
   });
 });
+
+describe("ApiError serverError and quota mappings", () => {
+  beforeEach(() => mockFetch.mockReset());
+
+  it("captures serverError on 413 and maps 429 and 503 error codes", async () => {
+    mockFetch.mockResolvedValueOnce(makeJsonResponse({ error: "file_too_large_free_tier" }, 413));
+    await expect(getSendUploadStatus("big")).rejects.toMatchObject({
+      code: "too_large",
+      status: 413,
+      serverError: "file_too_large_free_tier",
+    });
+
+    mockFetch.mockResolvedValueOnce(makeJsonResponse({ error: "rate_limit_exceeded" }, 429));
+    await expect(getSendUploadStatus("rl")).rejects.toMatchObject({
+      code: "rate_limited",
+      status: 429,
+      serverError: "rate_limit_exceeded",
+    });
+
+    mockFetch.mockResolvedValueOnce(makeJsonResponse({ error: "storage_capacity_reached" }, 503));
+    await expect(getSendUploadStatus("full")).rejects.toMatchObject({
+      code: "capacity_reached",
+      status: 503,
+      serverError: "storage_capacity_reached",
+    });
+  });
+});

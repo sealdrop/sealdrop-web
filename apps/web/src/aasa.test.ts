@@ -3,7 +3,7 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 
 const AASA_PATH = resolve(__dirname, "../public/.well-known/apple-app-site-association");
-const APP_ID = "2J783TW2NB.io.sealdrop.app";
+const APP_ID = "YFHC723QN9.io.sealdrop.app";
 
 describe("apple-app-site-association", () => {
   let aasa: Record<string, unknown>;
@@ -36,6 +36,12 @@ describe("apple-app-site-association", () => {
     const applinks = aasa.applinks as { details: Array<{ components: Array<{ "/": string }> }> };
     const allPaths = applinks.details.flatMap((d) => (d.components ?? []).map((c) => c["/"]));
     expect(allPaths).toContain("/r/*");
+  });
+
+  it("includes /to/* component for personal sealed inbox links", () => {
+    const applinks = aasa.applinks as { details: Array<{ components: Array<{ "/": string }> }> };
+    const allPaths = applinks.details.flatMap((d) => (d.components ?? []).map((c) => c["/"]));
+    expect(allPaths).toContain("/to/*");
   });
 
   it("does not claim landing or CLI paths", () => {

@@ -1,14 +1,27 @@
 {
   "version": 1,
-  "include": ["/api/*", "/"],
-  "exclude": [
+  "include": [
+    "/api/*",
+    "/",
+    "/how-it-works",
+    "/security",
+    "/compare",
+    "/privacy",
+    "/terms",
+    "/support",
+    "/abuse",
+    "/apps",
+    "/pro",
+    "/pricing",
+    "/.well-known/*",
     "/assets/*",
     "/fonts/*",
+    "/locales/*"
+  ],
+  "exclude": [
     "/favicon.ico",
     "/icon.svg",
     "/robots.txt",
-    "/sitemap.xml",
-    "/.well-known/*",
-    "/locales/*"
+    "/sitemap.xml"
   ]
 }

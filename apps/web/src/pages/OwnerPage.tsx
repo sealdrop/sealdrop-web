@@ -20,6 +20,7 @@ import { getOwnerFiles, getOwnerFileBlob, ApiError } from "../lib/api.js";
 import { formatBytes, computePaddedTotalLength, downloadStream, needsLargeDownloadWarning, prepareStreamingDownload } from "../lib/format.js";
 import { ProgressBar } from "../components/ProgressBar.js";
 import { MultiLineText } from "../components/MultiLineText.js";
+import { OpenInAppBanner } from "../components/OpenInAppBanner.js";
 
 interface FileState {
   record: ReceivedFileRecord;
@@ -181,6 +182,8 @@ export function OwnerPage() {
           <h1 className="title">{t("owner.title")}</h1>
           <p className="subtitle">{t("owner.subtitle")}</p>
         </div>
+
+        <OpenInAppBanner />
 
         {files.length === 0 ? (
           <div style={{ textAlign: "center", padding: "2rem 0" }}>

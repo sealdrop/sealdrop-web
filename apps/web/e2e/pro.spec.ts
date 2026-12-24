@@ -15,23 +15,24 @@ test("Pro validation page explains the offer and accepts pilot interest", async 
   });
 
   await page.goto("/pro");
-  await expect(page.getByRole("heading", { name: "One secure link for every client document." })).toBeVisible();
-  await expect(page.getByText("€4 per month", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Zero-account encryption. Pick the limit you need." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "One permanent encrypted portal for every client document." })).toBeVisible();
+  await expect(page.getByText("€12 / month", { exact: true })).toBeVisible();
 
   await page.getByLabel("Work email").fill("ucetni@example.cz");
-  await page.getByLabel("Your profession").selectOption("accountant");
-  await page.getByLabel("How often do clients send you documents?").selectOption("monthly");
+  await page.getByLabel("Your industry / role").selectOption("accountant");
+  await page.getByLabel("How often do clients send you files?").selectOption("monthly");
   await page.getByLabel(/SealDrop may contact me/).check();
-  await page.getByRole("button", { name: "Join the pilot" }).click();
+  await page.getByRole("button", { name: "Request early access" }).click();
 
-  await expect(page.getByText(/We will email you when we select/)).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(/early-access list/i);
 });
 
 test("primary Pro action stays above the fold on a laptop viewport", async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 960 });
-  await page.goto("/pro");
+  await page.goto("/pricing");
 
-  const action = page.getByRole("link", { name: "Join the pilot" });
+  const action = page.locator(".l-pro-tiers").getByRole("link", { name: "Request early access" });
   await expect(action).toBeVisible();
   const box = await action.boundingBox();
   expect(box).not.toBeNull();
@@ -42,12 +43,15 @@ test("Pro portal follows pointer tilt like the landing preview", async ({ page }
   await page.setViewportSize({ width: 1536, height: 960 });
   await page.goto("/pro");
   const portal = page.locator(".l-pro-portal");
+  await portal.scrollIntoViewIfNeeded();
   await expect(portal).toBeVisible();
+  const box = await portal.boundingBox();
+  expect(box).not.toBeNull();
 
-  await page.mouse.move(100, 200);
+  await page.mouse.move(box!.x + 12, box!.y + 12);
   await page.waitForTimeout(150);
   const leftTransform = await portal.evaluate((element) => (element as HTMLElement).style.transform);
-  await page.mouse.move(1450, 700);
+  await page.mouse.move(box!.x + box!.width - 12, box!.y + box!.height - 12);
   await page.waitForTimeout(150);
   const rightTransform = await portal.evaluate((element) => (element as HTMLElement).style.transform);
 

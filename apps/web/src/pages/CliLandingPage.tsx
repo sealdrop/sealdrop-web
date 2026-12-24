@@ -223,7 +223,19 @@ function TerminalPreview() {
 const SEND_CODE = `sealdrop send ./file.pdf
 sealdrop send ./file.pdf --expires 7d
 sealdrop send ./file.pdf --passphrase
-sealdrop send ./file.pdf --access-code --qr`;
+sealdrop send ./file.pdf --access-code --qr
+sealdrop send ./archive.tar --p2p`;
+
+const INBOX_CODE = `# Create a reusable Personal Sealed Inbox
+sealdrop inbox create --name "Alex"
+
+# Send to someone's inbox (verifies #fp= pin)
+sealdrop to 'https://sealdrop.io/to/<id>#fp=…' ./file.pdf \\
+  --from "Sam" --note "Q4 report"
+
+# List & download as owner
+sealdrop inbox list 'OWNER_URL'
+sealdrop inbox download 'OWNER_URL' <fileId>`;
 
 const DOWNLOAD_CODE = `# Always quote — shell must keep #key=
 sealdrop download 'URL#key=…'
@@ -308,7 +320,8 @@ function Commands() {
       <div className="l-feature-grid">
         <FadeIn delay={0.05}><CodeCard title={t("cliPage.commands.sendTitle")} code={SEND_CODE} note={t("cliPage.commands.sendNote")} /></FadeIn>
         <FadeIn delay={0.1}><CodeCard title={t("cliPage.commands.downloadTitle")} code={DOWNLOAD_CODE} note={t("cliPage.commands.downloadNote")} /></FadeIn>
-        <FadeIn delay={0.15}><CodeCard title={t("cliPage.commands.utilTitle")} code={UTIL_CODE} note={t("cliPage.commands.utilNote")} /></FadeIn>
+        <FadeIn delay={0.15}><CodeCard title={t("cliPage.commands.inboxTitle")} code={INBOX_CODE} note={t("cliPage.commands.inboxNote")} /></FadeIn>
+        <FadeIn delay={0.2}><CodeCard title={t("cliPage.commands.utilTitle")} code={UTIL_CODE} note={t("cliPage.commands.utilNote")} /></FadeIn>
       </div>
     </section>
   );

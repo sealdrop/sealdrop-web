@@ -4,6 +4,8 @@
     "back": "← Back",
     "goToSealDrop": "Go to SealDrop",
     "loading": "Loading…",
+    "openInApp": "Open in SealDrop app",
+    "openInAppHint": "Have the iOS app installed?",
     "errorTitle": "Something went wrong",
     "errorMessage": "The page failed to load. Please try again.",
     "pageTitle": {
@@ -15,7 +17,12 @@
       "security": "Security model — SealDrop",
       "privacy": "Privacy policy — SealDrop",
       "terms": "Terms of service — SealDrop",
-      "abuse": "Abuse & legal — SealDrop"
+      "abuse": "Abuse & legal — SealDrop",
+      "support": "Support — SealDrop",
+      "apps": "Apple apps — SealDrop",
+      "compare": "Compare SealDrop",
+      "p2p": "Direct P2P transfer — SealDrop",
+      "pro": "Pricing & SealDrop Pro — SealDrop"
     },
     "openOnDevice": {
       "title": "Open on another device",
@@ -34,7 +41,8 @@
       "instructionsText": "I sent you a file with SealDrop.\n\nTo open it on your computer:\n1. Go to https://sealdrop.io/open\n2. Enter this code: {{code}}\n\nThis code expires in {{expiry}}.",
       "securityNote": "This code opens the same file link. Share it only with the intended recipient."
     },
-    "largeDownloadWarning": "Large file: this browser can't save a file this large without running out of memory. Try Chrome, Edge, Firefox, or Safari, and avoid private/incognito windows."
+    "largeDownloadWarning": "Large file: this browser can't save a file this large without running out of memory. Try Chrome, Edge, Firefox, or Safari, and avoid private/incognito windows.",
+    "getApps": "Don't have it yet? Get SealDrop for iOS & Mac"
   },
   "copyBtn": {
     "copy": "Copy",
@@ -55,7 +63,8 @@
   },
   "filePicker": {
     "tapToChoose": "Tap to choose a file",
-    "hint": "or drag and drop · up to 200 GB",
+    "hint": "or drag and drop · up to {{size}}",
+    "hintUnlimited": "or drag and drop · no server size limit (Direct P2P)",
     "tapToChange": "tap to change",
     "tooLarge": "File is too large. Maximum size is {{size}}.",
     "ariaChoose": "Choose a file to upload",
@@ -89,6 +98,13 @@
   "send": {
     "title": "Send a file",
     "subtitle": "Sealed in your browser before upload.",
+    "mode": {
+      "label": "Transfer mode",
+      "relay": "Encrypted Relay",
+      "p2p": "Direct P2P (beta)",
+      "switchToP2P": "Switch to Direct P2P (no size limit)",
+      "startP2PBtn": "Start Direct P2P link"
+    },
     "notePlaceholder": "Add a note (optional) — encrypted end-to-end",
     "sizePrivacy": "Size privacy",
     "padding": {
@@ -141,7 +157,28 @@
       "safetyBase": "Locked in your browser · Deleted after expiry",
       "safetyCode": "Both the link and the access code are required to open this file",
       "safetyPassphrase": "A passphrase is required to open this file",
-      "safetyDefault": "Anyone with the full link can open the file"
+      "safetyDefault": "Anyone with the full link can open the file",
+      "status": {
+        "hint": "Check delivery status anytime using your private delete token.",
+        "checkBtn": "Check status",
+        "checking": "Checking…",
+        "active": "Active · waiting for download",
+        "downloadedPurged": "Downloaded & purged ✓",
+        "downloadedPending": "Downloaded · cleanup in progress…",
+        "revoked": "Revoked & deleted",
+        "expired": "Expired & purged",
+        "error": "Could not check status"
+      }
+    },
+    "freeLimitNudge": {
+      "title": "Over 2 GB free limit.",
+      "body": "The public SealDrop server limits free uploads to 2 GB per file (10 GB/day). Need up to 25 GB per file?",
+      "cta": "See SealDrop Plus"
+    },
+    "errors": {
+      "freeTierTooLarge": "Files over 2 GB require SealDrop Plus.",
+      "rateLimited": "Upload limit reached. Please wait a bit and try again.",
+      "capacityReached": "SealDrop storage is temporarily full. Please try again later."
     }
   },
   "sendFile": {
@@ -173,7 +210,8 @@
       "generic": "Something went wrong. Please check the link and try again.",
       "expired": "This file is no longer available. It may have expired or already been opened.",
       "expiredOpen": "This file is no longer available. It was already opened or has expired.",
-      "downloadFailed": "Failed to open the file. Please try again."
+      "downloadFailed": "Failed to open the file. Please try again.",
+      "downloadTooLarge": "This browser cannot save a file this large without running out of memory. Try Chrome, Edge, Firefox, or Safari in a regular window."
     },
     "ready": {
       "title": "Sealed file",
@@ -190,6 +228,14 @@
       "integrityOk": "Integrity verified — the file matches what was sent.",
       "integrityFailed": "Warning: this file may be incomplete or corrupted. Try downloading it again.",
       "safety": "This file was sealed before upload and decrypted only in your browser."
+    },
+    "preview": {
+      "title": "Decrypted preview",
+      "btn": "Decrypt & preview",
+      "openOnceBtn": "Decrypt & preview (uses one-time open)",
+      "saveBtn": "Save file",
+      "closeBtn": "Close & clear memory",
+      "safety": "Decrypted strictly in memory. Active formats (SVG, HTML, PDF) are never executed inline."
     }
   },
   "receive": {
@@ -268,12 +314,14 @@
     "nav": {
       "howItWorks": "How it works",
       "security": "Security",
+      "pricing": "Pricing",
       "cli": "CLI",
       "createDropLink": "Create a drop link",
       "sendFile": "Send a file",
       "menu": "Open menu",
       "installApp": "Install app",
-      "installIOSHint": "Tap Share → Add to Home Screen"
+      "installIOSHint": "Tap Share → Add to Home Screen",
+      "apps": "Apps"
     },
     "home": {
       "subtitle": "Send or receive a sealed file.<br />No account. Gone after use.",
@@ -287,11 +335,15 @@
       "tagline": "Temporary encrypted file exchange. No account. Gone after use.",
       "howItWorks": "How it works",
       "security": "Security",
+      "pricing": "Pricing",
       "privacy": "Privacy",
       "terms": "Terms",
       "abuseAndLegal": "Abuse & legal",
       "source": "Source code",
-      "buildChecksums": "View build checksums"
+      "buildChecksums": "View build checksums",
+      "support": "Support",
+      "apps": "Apps",
+      "compare": "Compare"
     },
     "preview": {
       "ariaLabel": "SealDrop upload flow preview",
@@ -338,7 +390,7 @@
       "f3Title": "Temporary by design",
       "f3Body": "Use open-once, short expiry windows, and optional delete links.",
       "f4Title": "Simple link exchange",
-      "f4Body": "Send a file directly or create a drop link so someone can send one to you.",
+      "f4Body": "Send a file directly, create a temporary drop link, or share a reusable Personal Sealed Inbox (/to/) anyone can upload to without accounts.",
       "f5Title": "Privacy-first metadata",
       "f5Body": "The server stores ciphertext and rounded size information, not plaintext content.",
       "f6Title": "Developer-friendly",
@@ -363,7 +415,7 @@
     },
     "cliTeaser": {
       "heading": "SealDrop from your terminal",
-      "body": "Send and receive encrypted files without opening a browser. No API key required.",
+      "body": "Send files, stream Direct P2P, and manage Personal Sealed Inboxes from your terminal. No API key required.",
       "learnMore": "Learn more"
     },
     "cta": {
@@ -371,6 +423,15 @@
       "heading": "Seal one file. Share one link. Move on.",
       "sendBtn": "Send a file",
       "dropBtn": "Create a drop link"
+    },
+    "appsTeaser": {
+      "heading": "SealDrop for iPhone, iPad, Mac & Android",
+      "body": "Share directly from the OS Share Sheet, track uploads in Dynamic Island, check inbox QR codes on Apple Watch, drop files on the macOS Dynamic Notch, pair Personal Sealed Inboxes in one tap, or use the 100% FOSS Android app.",
+      "badgeIOS": "iOS 26+",
+      "badgeMac": "macOS 26+",
+      "badgeUniversal": "Universal Purchase",
+      "downloadBtn": "App Store",
+      "learnMore": "Explore apps"
     }
   },
   "howItWorks": {
@@ -418,32 +479,66 @@
       "receiveTitle": "Receive drop limits",
       "receiveBody": "Accept 1 file (default) or up to 3 files. Drops expire today or in 7 days, whichever comes first.",
       "deletionTitle": "What deletion means",
-      "deletionBody": "The encrypted blob is removed from storage and the database record is permanently erased. No backup, no recovery, no trace."
+      "deletionBody": "The encrypted blob is removed from storage and the database record is permanently erased. No backup, no recovery, no trace.",
+      "inboxTitle": "Personal Sealed Inbox retention",
+      "inboxBody": "Free: 14-day per-file TTL (up to 50 files / 5 GiB), auto-pauses after 90 days of owner inactivity. SealDrop Plus: 30-day TTL (250 files / 50 GiB), 180-day inactivity auto-pause. Burn anytime."
     },
-    "securityLink": "Read the security model"
+    "securityLink": "Read the security model",
+    "tabInbox": "Personal Inbox",
+    "inbox": {
+      "s1Title": "Create a reusable Personal Sealed Inbox",
+      "s1Body": "Your device generates an X-Wing (ML-KEM-768 + X25519) key pair plus a separate 256-bit owner management token. Only the public key and a SHA-256 hash of the token are stored on the server.",
+      "s2Title": "Share your /to/ link or QR code",
+      "s2Body": "The public link includes #fp=<fingerprint> pinning the 32-byte SHA-256 hash of your public key (or publish _sealdrop.<domain> DNS TXT and share /to/@<domain>). Clients verify the server key matches before encrypting anything.",
+      "s3Title": "Anyone sends encrypted files",
+      "s3Body": "Senders upload straight from the browser, mobile apps, macOS, or CLI with an optional encrypted sender name, note, and upload PIN (4–32 chars, hashed with PBKDF2 behind a 5/15m rate limit).",
+      "s4Title": "Unlock, pause, rotate PIN, or burn anytime",
+      "s4Body": "Open your private owner link (/to/:id/owner#sk=...&ot=...) or use your device Keychain vault to decrypt files, pause uploads, update the PIN, rename, or permanently burn the inbox.",
+      "s5Title": "Generous limits without accounts",
+      "s5Body": "Free includes 1 inbox, 50 pending files, 5 GiB storage, 2 GiB per file, 14-day per-file retention, and 90-day inactivity auto-pause. SealDrop Plus expands to 5 inboxes, 250 files, 50 GiB, 25 GiB per file, 30-day retention, and 180-day auto-pause.",
+      "s6Title": "1-tap Cross-Device Pairing",
+      "s6Body": "Save your public /to/ link as a paired target on your Mac, iPhone, or Android device for 1-tap Send to Device transfers — paired senders hold only your public key, never your owner key."
+    }
   },
   "terms": {
     "eyebrow": "Terms of service",
     "title": "Simple terms for a simple service.",
+    "lastUpdated": "Last updated: December 24, 2026",
     "usingService": {
       "heading": "Using this service",
-      "body": "SealDrop is provided free of charge and without warranty. By using it you agree to these terms. If you do not agree, do not use the service."
+      "body": "SealDrop is operated by Voislav Vasiljevski, IČO: 29561655, Czech Republic (registered in the Czech Trade Register). SealDrop offers a free tier with fair-use limits (up to 2 GB per file and 10 GB per day, plus 1 Personal Sealed Inbox with 50 pending files, 5 GiB storage, and 14-day per-file TTL, hourly upload, and overall storage capacity caps) alongside optional paid SealDrop Plus upgrades on Apple platforms. By using the service, you agree to these terms."
+    },
+    "paidPlans": {
+      "heading": "SealDrop Plus subscriptions, Lifetime, and Tip Jar",
+      "body1": "Optional SealDrop Plus (Monthly or Yearly auto-renewable subscriptions, or Lifetime non-consumable) is a Universal Purchase across iPhone, iPad, and Mac with Family Sharing that raises limits to 25 GB per file, 100 GB per day, and 5 Personal Sealed Inboxes (250 pending files/inbox, 50 GiB storage, 30-day per-file TTL, subject to overall service capacity). Voluntary Tip Jar purchases are one-time consumables that support development and do not unlock additional features. Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period, and can be managed or canceled anytime in your Apple Account settings.",
+      "body2Before": "All Apple App Store purchases are billed by Apple under the Apple Media Services Terms and Conditions. Refund requests and EU 14-day statutory withdrawal requests for App Store purchases are handled directly by Apple at ",
+      "body2After": ". If we adjust pricing or upload limits prospectively, changes will not reduce an active paid subscription period without prior notice."
     },
     "acceptableUse": {
       "heading": "Acceptable use",
       "intro": "You may not use SealDrop to upload, share, or distribute:",
-      "item1": "Content that is illegal in your jurisdiction or the jurisdiction where this service operates",
-      "item2": "Content that infringes the intellectual property rights of others",
-      "item3": "Malware, exploits, or tools designed to harm systems or people",
-      "item4": "Content that constitutes abuse, harassment, or threats toward any person"
+      "items": [
+        "Content that is illegal in your jurisdiction or the Czech Republic",
+        "Child sexual abuse material (CSAM) or any content exploiting minors",
+        "Content that infringes the intellectual property rights of others",
+        "Malware, exploits, or tools designed to harm systems or people",
+        "Content that constitutes abuse, harassment, or threats toward any person",
+        "Automated abuse, scraping, or attempts to bypass upload quotas, Turnstile, or Apple App Attest"
+      ],
+      "enforcement": "We may throttle, temporarily pause uploads during storage capacity caps, or block abusive traffic to keep the service available for everyone."
     },
     "contentEncryption": {
       "heading": "Content and encryption",
       "body": "Files uploaded to SealDrop are end-to-end encrypted. We cannot inspect their contents. This is fundamental to the service's privacy guarantees, and it means you are solely responsible for the files you upload and share."
     },
+    "iosAndApps": {
+      "heading": "iOS, iPadOS, macOS apps, CLI, and self-hosted servers",
+      "body1": "These terms apply when you use the SealDrop website, command-line tool (CLI), or native iOS, iPadOS, or macOS apps to connect to sealdrop.io. Because encryption happens on your device, SealDrop cannot recover lost links, forgotten passphrases, expired files, or keys wiped from your device Keychain or iCloud Keychain.",
+      "body2": "If you connect any SealDrop app or the CLI to a custom self-hosted SealDrop server, that deployment is operated independently and is governed by its operator's terms."
+    },
     "noWarranty": {
       "heading": "No warranty",
-      "body": "The service is provided \"as is,\" without warranty of any kind. We do not guarantee availability, durability, or delivery. Files may be deleted earlier than their stated expiry if the service experiences technical issues. Do not use SealDrop as the sole copy of important data."
+      "body": "To the extent permitted by applicable law, the service is provided \"as is,\" without warranty of uninterrupted availability, durability, or delivery. Files may be deleted earlier than their stated expiry due to technical issues or valid takedown requests. Do not use SealDrop as the sole copy of important data. Nothing here affects mandatory statutory rights that consumers cannot waive."
     },
     "takedowns": {
       "heading": "Takedowns and abuse",
@@ -454,11 +549,31 @@
     },
     "liability": {
       "heading": "Limitation of liability",
-      "body": "To the maximum extent permitted by applicable law, we are not liable for any loss of data, failure to deliver files, or any other damages arising from your use of this service."
+      "body": "To the maximum extent permitted by applicable law, we are not liable for loss of data, failed deliveries, or indirect damages arising from use of SealDrop. Nothing in these terms excludes or limits liability that cannot be limited under applicable law, including willful misconduct, gross negligence, injury to life or health, or mandatory EU and Czech consumer protection laws."
+    },
+    "appleAppStore": {
+      "heading": "Apple App Store terms",
+      "body": "If you download SealDrop for iOS, iPadOS, or macOS from the Apple App Store, these terms are between you and Voislav Vasiljevski (SealDrop), not Apple Inc. You receive a non-transferable license to use the app on Apple-branded products you own or control in accordance with the Apple Media Services Usage Rules. Apple has no obligation to furnish maintenance, support, warranty, or handle product or legal claims relating to the apps; to the extent any warranty is not effectively disclaimed, you may notify Apple for a refund of the purchase price, if any. You represent that you are not subject to applicable sanctions or embargoes restricting use of the app. Apple and its subsidiaries are third-party beneficiaries of these terms and have the right to enforce them."
+    },
+    "governingLaw": {
+      "heading": "Governing law and consumer disputes",
+      "bodyBefore": "These terms are governed by the laws of the Czech Republic, without depriving EU consumers of the mandatory consumer protections of their country of residence. Consumers in the Czech Republic may seek out-of-court dispute resolution through the Czech Trade Inspection Authority (",
+      "adrLinkText": "ČOI",
+      "bodyAfter": ")."
     },
     "changes": {
       "heading": "Changes to these terms",
-      "body": "These terms may be updated at any time. Continued use of the service after changes constitutes acceptance of the revised terms."
+      "body": "These terms may be updated from time to time. Material changes affecting paid subscriptions take effect at the next renewal period or after reasonable advance notice. Continued use after changes take effect constitutes acceptance."
+    },
+    "contact": {
+      "heading": "Contact",
+      "bodyBefore": "Questions about these terms? Visit our ",
+      "supportLink": "support page",
+      "bodyMiddle": " (support@sealdrop.io), review our ",
+      "privacyLink": "privacy policy",
+      "bodyAbuse": ", or report abuse via the ",
+      "abuseLink": "abuse & legal page",
+      "bodyAfter": " (abuse@sealdrop.io)."
     }
   },
   "abuse": {
@@ -522,6 +637,15 @@
       "subtitle": "This will permanently remove the file from the server.\nAnyone with the share link will no longer be able to open it.",
       "deleting": "Deleting…",
       "deleteBtn": "Delete file"
+    },
+    "status": {
+      "downloadedTitle": "Already downloaded",
+      "downloadedPurgedSubtitle": "This file was downloaded and its encrypted storage has been permanently purged.",
+      "downloadedPendingSubtitle": "This file was downloaded and is queued for permanent storage cleanup.",
+      "revokedTitle": "Already revoked",
+      "revokedSubtitle": "This file was manually deleted before expiry and is no longer accessible.",
+      "expiredTitle": "Expired",
+      "expiredSubtitle": "This file passed its expiry time and is no longer available."
     }
   },
   "securityPage": {
@@ -548,7 +672,8 @@
         "Approximate file size (padded to a privacy bucket)",
         "Expiry timestamp",
         "Random file and drop IDs",
-        "IVs required for decryption"
+        "IVs required for decryption",
+        "Personal Sealed Inbox display name, X-Wing public key, SHA-256 owner token hash, and optional salted PBKDF2 upload PIN hash"
       ],
       "notStored": [
         "Plaintext file content",
@@ -557,7 +682,8 @@
         "Private keys",
         "URL fragments",
         "Exact file size or chunk count",
-        "Any identifier linking you to a file"
+        "Any identifier linking you to a file",
+        "Plaintext upload PIN, inbox #sk= / #ot= / #fp= fragments, or sender names"
       ]
     },
     "primitives": {
@@ -566,7 +692,7 @@
       "aesTitle": "AES-GCM 256-bit",
       "aesBody": "Every file is locked with a 256-bit key and a 96-bit IV, both generated fresh per file. AES-GCM provides confidentiality and integrity: any tampering breaks decryption.",
       "ecdhTitle": "X-Wing hybrid KEM (receive mode)",
-      "ecdhBody": "New receive drops use X-Wing, combining ML-KEM-768 (post-quantum) with X25519. The uploader encapsulates a fresh shared secret, expands it with HKDF-SHA-256, and wraps the AES file key with AES-256-GCM. New drops default to this hybrid; legacy P-256 drops remain readable until they expire.",
+      "ecdhBody": "New receive drops use X-Wing, combining ML-KEM-768 (post-quantum) with X25519. The uploader encapsulates a fresh shared secret, expands it with HKDF-SHA-256, and wraps the AES file key with AES-256-GCM bound to the drop ID. Production enforces X-Wing for all new drops (REQUIRE_XWING_RECEIVE=true).",
       "webCryptoTitle": "Web Crypto + pinned X-Wing library",
       "webCryptoBody": "AES-GCM, HKDF and legacy P-256 run in the browser's built-in Web Crypto engine. Because browsers do not yet expose ML-KEM consistently, X-Wing uses a pinned JS implementation bundled with the app (no CDN); the same wire format is cross-tested against Apple CryptoKit on iOS 26+."
     },
@@ -606,7 +732,8 @@
       "safeBrowsingAfter": ", an independent transparency report on known unsafe sites.",
       "safeUseLabel": "Safe-use guidance.",
       "safeUseBody": "For highly sensitive files, use a trusted device and a browser profile with extensions disabled. SealDrop cannot protect against malware, a compromised OS, or a malicious browser extension.",
-      "manifestMiddle2": " and "
+      "manifestMiddle2": " and ",
+      "verifyCmdLabel": "Verify from the command line:"
     },
     "threatModel": {
       "eyebrow": "Threat model",
@@ -648,7 +775,7 @@
       "shareLinksLabel": "Share links securely.",
       "shareLinksBody": "Send share links via Signal, iMessage, or another end-to-end encrypted channel. Email, Slack, and plain SMS expose the link, and the link is the key.",
       "guardOwnerLabel": "Guard your owner link.",
-      "guardOwnerBody": "The owner link in receive mode gives full access to all files in a drop. Never share it. If you suspect it is compromised, close the drop and create a new one.",
+      "guardOwnerBody": "Owner links for temporary drops and Personal Sealed Inboxes (#sk= + #ot=) grant full access to all received files and inbox controls. Never share them. If you suspect compromise, close the drop or pause/burn the inbox immediately.",
       "deviceMattersLabel": "Your device matters.",
       "deviceMattersBody": "A compromised operating system or malicious browser extension can read keys in memory before encryption. SealDrop cannot protect against a device you do not control."
     },
@@ -661,51 +788,149 @@
       "noAnalyticsBody": "No third-party tracking scripts, no fingerprinting, no persistent cookies. The page you load is the page you get.",
       "cloudflareTitle": "Cloudflare infrastructure",
       "cloudflareBody": "SealDrop runs on Cloudflare Workers, R2, and D1. Cloudflare processes standard HTTP metadata (IP addresses, timing, headers), but never sees encryption keys or plaintext content.",
-      "fullPolicyBtn": "Full privacy policy"
+      "fullPolicyBtn": "Full privacy policy",
+      "compareBtn": "Compare alternatives"
+    },
+    "wireSpec": {
+      "eyebrow": "Wire specification",
+      "heading": "Exact parameters used in production.",
+      "colComponent": "Component",
+      "colSpec": "Specification",
+      "rows": [
+        {
+          "component": "Streaming file encryption",
+          "spec": "AES-256-GCM in 10 MiB (10,485,760 B) chunks with a 16 B tag per chunk; 12 B random base IV XOR'd with the 64-bit big-endian chunk index (deriveChunkIv)."
+        },
+        {
+          "component": "Receive drop KEM (v2)",
+          "spec": "X-Wing (ML-KEM-768 + X25519 hybrid): 1216 B public key, 1120 B KEM ciphertext, 32 B private seed (xwing-v1.<base64url>), HKDF-SHA-256 (info=\"sealdrop-file-key-xwing-v1\", 32 B zero salt) wrapping the file key with AES-256-GCM (12 B IV, dropId as AAD). New P-256 drops are disabled (REQUIRE_XWING_RECEIVE=true)."
+        },
+        {
+          "component": "Personal Sealed Inbox",
+          "spec": "Reusable /to/:id#fp=<32B-SHA256> link (43-char base64url) or _sealdrop.<domain> DNS TXT (/to/@<domain>) pinning the X-Wing public key (AAD sealdrop-file-wrap-xwing-v1:<inboxId>); separate 256-bit owner token stored server-side only as SHA-256 hash (constant-time check); passive /owner/summary arrival checks (never extend inactivity timer); optional upload PIN hashed with PBKDF2-HMAC-SHA256 (100,000 iterations, 16 B salt) behind a 5/15m rate limit; encrypted senderName & note inside AES-256-GCM metadata."
+        },
+        {
+          "component": "Passphrase & access codes",
+          "spec": "PBKDF2-SHA-256 with 600,000 iterations and a 16 B random salt → AES-256-GCM key wrap (12 B IV). Access codes use 8 unambiguous characters (XXXX-XXXX, excluding 0/O/1/I/L)."
+        },
+        {
+          "component": "Streaming integrity",
+          "spec": "Chained SHA-256 over unpadded plaintext chunks (H₀ = SHA256(c₀), Hᵢ = SHA256(Hᵢ₋₁ ∥ cᵢ)), stored inside encrypted metadata and verified on download."
+        },
+        {
+          "component": "Device handoff codes",
+          "spec": "6-character ID + 9-digit secret using PBKDF2-SHA-256 (100,000 iterations, 16 B salt) and AES-256-GCM; single-use with a 10-minute TTL."
+        },
+        {
+          "component": "Size padding",
+          "spec": "Standard pads the final chunk to 4 KiB; Enhanced rounds to 1 MiB; Maximum pads to fixed buckets (10 MB, 50 MB, 100 MB, 500 MB, 1 GiB) with crypto.getRandomValues fill."
+        },
+        {
+          "component": "Zero-account anti-abuse & Plus",
+          "spec": "Native Apple apps use Apple App Attest (anonymous public key pruned after 90 days idle) and local StoreKit 2 JWS verification against Apple Root CA - G3. Upload quotas use bucket-scoped SHA-256 hashes purged after 48 hours."
+        },
+        {
+          "component": "Direct P2P (WebRTC)",
+          "spec": "Double-encrypted 48 KiB AES-256-GCM chunks (HKDF-SHA-256 K_signal / K_data derived from 256-bit #key= fragment). SDP/ICE signaling is encrypted over an ephemeral 15-min Durable Object room (zero stored file bytes; 128-bit PQ confidentiality even over classical WebRTC DTLS)."
+        },
+        {
+          "component": "Build provenance",
+          "spec": "SHA-384 SRI injected into index.html, /checksums.txt, and /build-manifest.json dual-signed with ECDSA + post-quantum ML-DSA-65."
+        }
+      ]
     }
   },
   "privacy": {
     "eyebrow": "Privacy policy",
     "heading": "What we collect and why.",
+    "lastUpdated": "Last updated: December 24, 2026",
+    "operator": {
+      "title": "Operator and data controller",
+      "bodyBefore": "SealDrop is operated by Voislav Vasiljevski, IČO: 29561655, Czech Republic (registered in the Czech Trade Register). For privacy requests or data-protection questions, contact ",
+      "bodyAfter": "."
+    },
     "whatStored": {
       "title": "What this service stores",
-      "body": "For file transfers, SealDrop stores encrypted file blobs, encrypted filenames and MIME types, approximate file sizes, expiry timestamps, and randomly generated file and drop IDs. These transfer records are not linked to your identity. The optional SealDrop Pro pilot waitlist is described separately below."
+      "intro": "We minimize server-side data to what is strictly necessary to relay encrypted transfers and prevent abuse:",
+      "items": [
+        "Encrypted transfers: Encrypted file blobs, encrypted filenames, notes, and MIME types, approximate or padded file sizes, expiry timestamps, download counters, randomly generated file and drop IDs, and short-lived handoff payloads (10 minutes) or CLI upload grants.",
+        "Personal Sealed Inboxes: Random inbox ID, display name, X-Wing public key, SHA-256 hash of the owner management token, optional salted PBKDF2-HMAC-SHA256 upload PIN hash, pause/inactivity timestamps, and pending encrypted files. Plaintext sender names, notes, upload PINs, and private keys are never stored.",
+        "Ephemeral upload quota counters: Hourly and daily upload counts and byte totals keyed by a bucket-scoped SHA-256 hash derived from the client IP address, App Attest key ID, or StoreKit original transaction ID. Hashes cannot be correlated across hourly or daily buckets and are deleted after 48 hours.",
+        "Apple App Attest public keys: For native iOS, iPadOS, and macOS apps, an anonymous hardware-backed public key (key ID, public key, bundle ID, environment, sign counter, and timestamps) used to verify genuine app instances without CAPTCHAs. Keys inactive for more than 90 days are deleted automatically.",
+        "Optional SealDrop Pro pilot waitlist: Contact details voluntarily submitted on the waitlist form (described separately below).",
+        "Ephemeral Direct P2P signaling rooms (only if you choose Direct P2P): Random room ID, SHA-256 hashes of short-lived host/join tokens, and expiry timestamps stored in an isolated Cloudflare Durable Object for 15–30 minutes until closed or expired. Only AES-256-GCM encrypted SDP/ICE envelopes pass through the room; zero file bytes touch SealDrop or R2. Direct P2P uses WebRTC with Cloudflare STUN (stun:stun.cloudflare.com:3478) and, when configured for strict NAT traversal, ephemeral 30-minute Cloudflare Realtime TURN credentials (relaying only double-encrypted ciphertext without plaintext or #key=). Direct connections expose peer IP addresses directly between sender and recipient—use Encrypted Relay if you need IP privacy."
+      ]
     },
     "whatNotStored": {
       "title": "What this service does not store",
       "items": [
         "An account identity for anonymous file transfers",
-        "Plaintext file content or filenames",
-        "Encryption keys or private keys",
-        "URL fragments (browsers never transmit these to servers)",
-        "IP addresses beyond what Cloudflare retains in standard access logs"
+        "Plaintext file content, filenames, or encrypted notes",
+        "Decryption keys, private keys, or URL fragments (#key=, because browsers never transmit fragments to servers)",
+        "Raw IP addresses in SealDrop's database (standard edge routing metadata is processed by Cloudflare)",
+        "Apple IDs, payment card details, billing addresses, or raw StoreKit transaction IDs"
       ]
     },
     "retention": {
       "title": "Data retention",
-      "body": "Files are deleted automatically when their expiry condition is met: first download, time limit, or drop closure. No manual retention period applies. No backups of file content are maintained."
+      "body": "Encrypted files and drops are deleted by automated scheduled cleanup jobs once expired, downloaded (for open-once links), or closed—typically within minutes of expiry or consumption. Personal Sealed Inbox pending files expire after 14 days (Free) or 30 days (Plus), inactive inboxes auto-pause after 90 days (Free) or 180 days (Plus) without owner activity, and burning an inbox schedules immediate deletion. Short-lived handoff codes expire after 10 minutes, CLI upload grants expire shortly after issuance, hashed upload quota rows are purged after 48 hours, App Attest keys inactive for more than 90 days are removed automatically, and inactive Pro waitlist records are deleted within 90 days. No backups of file content are maintained."
+    },
+    "iosApp": {
+      "title": "SealDrop iOS, iPadOS & macOS apps",
+      "intro": "The native SealDrop apps for iPhone, iPad, and Mac encrypt files locally before upload and follow the same zero-knowledge model as the website:",
+      "items": [
+        "On-device Keychain & optional iCloud Keychain sync: Active drop owner keys, Personal Sealed Inbox owner keys, paired-device public targets, and sent-file revoke tokens are stored in your device Keychain until expiry or removal (saving #key= share links is off by default). Optional iCloud Keychain sync (beta) is off by default; if enabled, synced items are encrypted end-to-end by Apple's iCloud Keychain under Apple's privacy policy and are never sent to SealDrop servers. Preferences and any custom server URL stay locally in UserDefaults and can be wiped anytime in Settings.",
+        "Permissions & platform features: On iOS and iPadOS, Camera access is strictly for on-device QR code scanning (frames are never recorded or uploaded), and Photos access is used only when you pick media to send. Optional Face ID, Touch ID, or Passcode lock uses Apple LocalAuthentication on-device—biometrics remain inside Apple's Secure Enclave. On macOS, the menu bar utility includes a Finder Share Extension, global hotkeys, and optional Launch at Login.",
+        "Transfer staging & background tasks: Encrypted uploads and resumable downloads (never used for open-once files) use sandboxed temporary files that are pruned automatically. Copied links use a local-only clipboard option that clears after 2 minutes. Optional background drop refresh checks only anonymous drop IDs for encrypted file counts.",
+        "App Attest & StoreKit 2 entitlement checks: On sealdrop.io, Apple App Attest verifies genuine app instances to avoid CAPTCHAs. When you hold SealDrop Plus, your signed StoreKit 2 transaction JWS is sent in a request header and verified locally in the Worker against Apple Root CA - G3 to apply higher upload limits; raw transaction IDs and Apple Account details are never stored.",
+        "No tracking or telemetry: The iOS, iPadOS, and macOS apps contain no advertising, analytics, or third-party crash SDKs, matching our Apple PrivacyInfo.xcprivacy Data Not Collected declaration. Cloudflare Turnstile is used as a fallback on sealdrop.io and is bypassed for custom self-hosted servers."
+      ],
+      "selfHosted": "Self-hosted servers: If you configure the iOS, iPadOS, or macOS app or CLI to connect to your own or a third party's self-hosted SealDrop server, that operator's privacy practices apply to requests sent to their server."
+    },
+    "proWaitlist": {
+      "title": "SealDrop Pro pilot waitlist",
+      "bodyBefore": "If you voluntarily join the SealDrop Pro pilot, we store your work email, profession, document-receipt frequency, language, campaign source, and consent time. We use them only for research and the pilot. Inactive records are deleted within 90 days. You may withdraw consent at ",
+      "bodyAfter": ". This data is not linked to your encrypted transfers."
+    },
+    "legalBases": {
+      "title": "Legal bases and international transfers (GDPR)",
+      "items": [
+        "Performance of a contract (Art. 6(1)(b) GDPR): Relaying encrypted transfers you initiate, managing handoff codes, and verifying SealDrop Plus entitlements.",
+        "Legitimate interests (Art. 6(1)(f) GDPR): Operating abuse prevention, enforcing upload limits via 48-hour bucket-scoped SHA-256 hashes, App Attest verification, and Cloudflare Turnstile protection.",
+        "Consent (Art. 6(1)(a) GDPR): Storing optional SealDrop Pro pilot waitlist submissions until you withdraw consent or 90 days of inactivity elapse."
+      ],
+      "transfers": "Because Cloudflare routes traffic across its global edge network, limited HTTP metadata may be processed outside the European Economic Area under applicable safeguards such as the EU-U.S. Data Privacy Framework and EU Standard Contractual Clauses. File contents, filenames, notes, and decryption keys remain end-to-end encrypted on your device."
     },
     "thirdParty": {
       "title": "Third-party services",
-      "bodyBefore": "SealDrop runs on Cloudflare infrastructure: Workers, R2 object storage, D1 database, and Pages. Cloudflare processes standard HTTP request metadata (IP addresses, request timing, headers) as part of routing and serving requests. Cloudflare does not have access to encryption keys or plaintext content. See the ",
-      "bodyAfter": " for details on what they retain.",
-      "cfLinkText": "Cloudflare Privacy Policy"
+      "cfBefore": "SealDrop runs on Cloudflare infrastructure: Workers, Durable Objects, R2 object storage, D1 database, Pages, Turnstile, and Realtime TURN. Cloudflare processes standard HTTP and network metadata (IP addresses, request timing, headers) to route requests, relay encrypted P2P signaling or TURN traffic when used, and block automated abuse. Cloudflare does not have access to encryption keys or plaintext content. See the ",
+      "cfLinkText": "Cloudflare Privacy Policy",
+      "cfAfter": " for details on what Cloudflare retains.",
+      "appleBefore": "For native Apple apps, Apple processes App Store purchases, subscriptions, refunds, App Attest device verification, and—only if you turn it on—iCloud Keychain sync. SealDrop never receives your Apple ID or payment details. See the ",
+      "appleLinkText": "Apple Privacy Policy",
+      "appleAfter": " for details."
     },
     "cookies": {
-      "title": "Cookies and tracking",
-      "body": "No tracking cookies are set. No third-party analytics or advertising scripts are loaded. No fingerprinting is performed. The only browser storage used is temporary in-memory key state during an active encryption or decryption session."
+      "title": "Cookies and local browser storage",
+      "body": "No tracking cookies are set. No third-party analytics, advertising scripts, or fingerprinting are used. The web app uses only strictly necessary functional storage on your device: localStorage for your theme, language, and optional SealDrop Plus token, sessionStorage for resumable upload progress, transient IndexedDB for PWA Share Target intake, temporary in-memory key state during an active session, and a service worker cache for offline static app assets."
     },
     "rights": {
       "title": "Your rights",
-      "body": "Anonymous transfer records are not linked to your identity. If you joined the Pro pilot waitlist, you may ask to access, correct, or delete that contact record by emailing pro@sealdrop.io."
+      "bodyBefore": "Under the GDPR, you have the right to request access, rectification, erasure, restriction of processing, objection, or withdrawal of consent. Anonymous transfer records are not linked to your identity, so we cannot associate or look up files by person. For general privacy requests, email ",
+      "bodyMiddle": "; for Pro pilot waitlist records, email ",
+      "bodyAuthorityBefore": ". You also have the right to lodge a complaint with your local EU supervisory authority, including the Czech Office for Personal Data Protection (",
+      "authorityLinkText": "ÚOOÚ",
+      "bodyAfter": ")."
     },
     "changes": {
       "title": "Changes to this policy",
-      "body": "If this policy changes materially, we will update this page. Joining the Pro pilot does not subscribe you to unrelated policy or marketing email."
+      "body": "If this policy changes materially, we will update this page and its effective date. Joining the Pro pilot does not subscribe you to unrelated policy or marketing email."
     },
     "contact": {
       "title": "Contact",
-      "bodyBefore": "To ask a privacy question or report a concern, email ",
+      "bodyBefore": "For privacy questions or GDPR requests, email ",
+      "bodyMiddle": ". For abuse reports or legal takedowns, see our ",
+      "abuseLink": "abuse & legal page",
       "bodyAfter": "."
     }
   },
@@ -733,7 +958,9 @@
       "downloadTitle": "Download",
       "downloadNote": "Streamed, decrypted, and SHA-256 verified locally before saving.",
       "utilTitle": "Utilities",
-      "utilNote": "Handoff codes are one-time and server-blind."
+      "utilNote": "Handoff codes are one-time and server-blind.",
+      "inboxTitle": "Personal Inbox",
+      "inboxNote": "Verifies #fp= before encrypting. Supports --pin/--pin-file and owner pause, resume, or burn."
     },
     "auth": {
       "eyebrow": "AUTHORIZATION",
@@ -762,5 +989,693 @@
     "light": "Light",
     "dark": "Dark",
     "ariaLabel": "Theme: {{current}}. Click to switch to {{next}}."
+  },
+  "support": {
+    "eyebrow": "Support",
+    "title": "Help with SealDrop.",
+    "intro": "Troubleshooting for the SealDrop website, iPhone/iPad app, macOS menu bar app, and CLI. Because transfers are end-to-end encrypted, we can help with the apps and service—never with recovering decryption keys or inspecting file contents.",
+    "faqTitle": "Common questions",
+    "faqs": [
+      {
+        "q": "Can you recover a lost link, passphrase, or deleted file?",
+        "a": "No. Decryption keys stay in the URL fragment (#key=) or on your device and are never sent to our servers. Expired files, open-once downloads, and wiped Keychain entries cannot be restored."
+      },
+      {
+        "q": "How do links open in the SealDrop Apple apps?",
+        "a": "Tap any SealDrop share or drop link on iPhone, iPad, or Mac to open it directly in the app (or use the Open in SealDrop app banner on the web page). You can also paste a link, enter a handoff code, or scan a QR code inside the app."
+      },
+      {
+        "q": "How do I manage keys, iCloud Keychain sync, or wipe my vault?",
+        "a": "Open Settings (gear icon) in SealDrop on iPhone, iPad, or Mac to toggle Face ID / Touch ID lock, auto-clear clipboard, optional iCloud Keychain sync (beta, off by default), custom self-hosted server URL, or wipe stored keys immediately."
+      },
+      {
+        "q": "How do I manage or refund a SealDrop Plus subscription?",
+        "a": "Subscriptions are billed through Apple. Manage or cancel SealDrop Plus anytime in your Apple Account Subscriptions settings (at least 24 hours before renewal). Refund and EU 14-day withdrawal requests are handled directly by Apple at reportaproblem.apple.com."
+      },
+      {
+        "q": "What happens if a large upload or download is interrupted?",
+        "a": "On iPhone, iPad, and Mac, SealDrop keeps staged upload progress so you can resume without restarting. Downloads support resume for multi-download links (open-once downloads are never cached for resume)."
+      },
+      {
+        "q": "How do Personal Sealed Inboxes and 1-tap device pairing work?",
+        "a": "Create a Personal Sealed Inbox on the Receive tab to get a reusable public link (/to/<id>#fp=...) and a private owner recovery link (/to/<id>/owner#sk=...&ot=...). Anyone can send you X-Wing encrypted files using the public link (with optional upload PIN), while only your owner link can decrypt, pause, change the PIN, or burn the inbox. Saving your own public /to/ link on another phone, Mac, or CLI enables 1-tap Send to Device transfers without storing any decryption keys on the sending device."
+      }
+    ],
+    "contactTitle": "Contact & reporting",
+    "contactEmailBefore": "For general help, bug reports, privacy requests, or Apple app questions, email ",
+    "contactEmailAfter": ". Please do not include file URL fragments (#key=), passphrases, or owner keys.",
+    "githubBefore": "Prefer public issue tracking? Open an issue on ",
+    "githubLink": "GitHub",
+    "githubAfter": ".",
+    "abuseBefore": "To report abuse, malware, or send a legal request, visit the ",
+    "abuseLink": "abuse & legal page",
+    "abuseAfter": ".",
+    "resourcesTitle": "Documentation & legal",
+    "resources": {
+      "howItWorks": "How it works",
+      "security": "Security model",
+      "privacy": "Privacy policy",
+      "terms": "Terms of service"
+    }
+  },
+  "apps": {
+    "hero": {
+      "kicker": "Native Apple apps",
+      "heading": "Encrypted drops that feel built into Apple.",
+      "body": "One native Universal Purchase for iPhone, iPad, and Mac. Same zero-knowledge AES-GCM-256 and X-Wing encryption as the web app — without CAPTCHAs or browser tab limits.",
+      "downloadBtn": "Download on the App Store",
+      "browserBtn": "Use in browser",
+      "comingSoonBadge": "App Store review in progress",
+      "badgeNoAccount": "No account",
+      "badgeAppAttest": "App Attest",
+      "badgeUniversal": "Universal Purchase",
+      "androidBtn": "Android APK (FOSS)"
+    },
+    "preview": {
+      "ariaLabel": "Preview of SealDrop native iOS Live Activity and macOS menu bar app",
+      "iosEyebrow": "iPhone · Live Activity",
+      "iosHeading": "Sealing & uploading",
+      "iosBadge": "Dynamic Island",
+      "iosFile": "archive.zip",
+      "iosDetail": "412 MB · AES-GCM-256 stream-v1",
+      "iosStatus": "App Attest verified",
+      "iosAuth": "No CAPTCHA",
+      "macEyebrow": "macOS · Menu Bar",
+      "macHeading": "Drop to send",
+      "macBadge": "Finder Share",
+      "macAction": "Global hotkeys",
+      "macSync": "Cross-device vault",
+      "macVault": "iCloud Keychain"
+    },
+    "platforms": {
+      "eyebrow": "Built native",
+      "heading": "Everything the browser can't do.",
+      "ios": {
+        "title": "iPhone & iPad (iOS 26+)",
+        "f1": "Native Share Sheet extension for files, photos, videos, and links",
+        "f2": "Dynamic Island and Live Activities with streaming progress updates",
+        "f3": "Personal Sealed Inbox, Apple Watch QR companion, and 1-tap Send to Device pairing",
+        "f4": "Native QR scanner and Universal Links for /s/, /r/, and /to/ URLs",
+        "f5": "Optional Face ID / Touch ID vault lock with concealed clipboard auto-clear",
+        "f6": "Apple App Attest verification — no CAPTCHA popups on uploads"
+      },
+      "mac": {
+        "title": "macOS Menu Bar & Dynamic Notch (macOS 26+)",
+        "f1": "Dynamic Notch & menu bar drag-and-drop with live progress, tabs, and inline controls",
+        "f2": "Finder Share Extension sending real file bytes, never broken file URLs",
+        "f3": "Global hotkeys (⌥⌘S toggle, ⌥⌘⇧S clipboard, ⌥⇧⌘D Drop Shelf) from anywhere",
+        "f4": "Touch ID vault lock and automatic clipboard clearing after 2 minutes",
+        "f5": "Optional iCloud Keychain sync (beta) for active drops and recent sends",
+        "f6": "Personal Sealed Inbox, 1-tap Send to Device pairing, and Universal Links for /s/, /r/, and /to/"
+      },
+      "android": {
+        "title": "Android (Android 8+, 100% FOSS)",
+        "f1": "Native Share Sheet (single or multiple files bundled into encrypted ZIP)",
+        "f2": "Foreground Service streaming AES-256-GCM uploads with progress & cancel",
+        "f3": "Post-quantum X-Wing drops, Personal Sealed Inbox, and 1-tap Send to Device pairing in Android Keystore",
+        "f4": "Local CameraX + ZXing QR scanner and verified App Links for /s/, /r/, and /to/",
+        "f5": "FLAG_SECURE screenshot blocking, Recent Sent vault, and EN/CS/MK UI",
+        "f6": "Zero Google Play Services, ML Kit, Firebase, or telemetry — Obtainium ready",
+        "downloadBtn": "Download signed APK (GitHub / Obtainium)",
+        "obtainiumLink": "Obtainium",
+        "fdroidLink": "F-Droid repo",
+        "sourceLink": "Source code"
+      }
+    },
+    "androidInstall": {
+      "eyebrow": "Android distribution",
+      "heading": "Auto-updates without Google Play.",
+      "body": "Install the signed universal APK directly from GitHub Releases, add it in Obtainium with one tap, or subscribe to SealDrop's official self-hosted F-Droid repository (works in F-Droid, Droid-ify, and Neo Store while official F-Droid listing completes its 6-month waiting period).",
+      "apkBtn": "Download APK (GitHub)",
+      "obtainiumBtn": "Add in Obtainium",
+      "fdroidBtn": "Add to F-Droid",
+      "repoUrlLabel": "F-Droid repo URL",
+      "repoFpLabel": "F-Droid repo SHA-256 fingerprint",
+      "apkFpLabel": "APK release signing SHA-256",
+      "qrHint": "Scan with F-Droid, Droid-ify, or Neo Store to add the repo and verify its fingerprint automatically."
+    },
+    "plans": {
+      "eyebrow": "Simple pricing",
+      "heading": "Generous free tier. Plus when you need bigger files.",
+      "colFeature": "Feature",
+      "colFree": "Free",
+      "colPlus": "SealDrop Plus",
+      "rows": {
+        "fileSize": "Max file size",
+        "fileSizeFree": "2 GB",
+        "fileSizePlus": "25 GB",
+        "dailyVolume": "Daily upload volume",
+        "dailyVolumeFree": "10 GB / day",
+        "dailyVolumePlus": "100 GB / day",
+        "hourlyUploads": "Hourly uploads",
+        "hourlyUploadsFree": "25 / hour",
+        "hourlyUploadsPlus": "100 / hour",
+        "encryption": "End-to-end encryption",
+        "encryptionValue": "AES-GCM-256 + X-Wing",
+        "account": "Account required",
+        "accountFree": "None",
+        "accountPlus": "None (StoreKit 2 JWS)",
+        "platforms": "Platforms & sharing",
+        "platformsFree": "Web, CLI, iOS, macOS, Android",
+        "platformsPlus": "Universal Purchase (iPhone, iPad, Mac) + Family Sharing",
+        "personalInbox": "Personal Sealed Inbox",
+        "personalInboxFree": "1 inbox · 50 files · 5 GiB · 14d TTL",
+        "personalInboxPlus": "5 inboxes · 250 files · 50 GiB · 30d TTL"
+      },
+      "note": "Monthly, yearly, lifetime, and optional Tip Jar options are available directly inside the Apple apps via the App Store. Looking for permanent branded client drop portals?",
+      "proLink": "Explore SealDrop Pro →"
+    },
+    "verify": {
+      "eyebrow": "Zero-account verification",
+      "heading": "Verified by cryptography, not logins.",
+      "body1": "SealDrop never asks for an email address, username, or password. On Apple devices, App Attest proves requests come from the genuine app without intrusive CAPTCHAs.",
+      "body2": "SealDrop Plus entitlements are verified directly on the Worker using signed StoreKit 2 JWS transactions pinned to Apple Root CA - G3. Your purchase stays private — only a bucket-scoped hash enforces daily rate limits.",
+      "securityLink": "Full security model",
+      "privacyLink": "Privacy policy"
+    },
+    "cta": {
+      "eyebrow": "Get started",
+      "heading": "One Universal Purchase across every Apple screen."
+    },
+    "gallery": {
+      "eyebrow": "Inside the apps",
+      "heading": "Designed natively for every Apple screen.",
+      "macCaption": "macOS · Menu bar drag-and-drop & popover",
+      "macAlt": "SealDrop for macOS menu bar utility showing drag-and-drop encrypted sharing, active drops, and recent sends",
+      "sendCaption": "iPhone · Encrypted Send & local vault",
+      "sendAlt": "SealDrop on iPhone showing encrypted file sending with zero accounts",
+      "receiveCaption": "iPhone · Post-quantum Receive drops",
+      "receiveAlt": "SealDrop on iPhone showing private post-quantum receive drop links",
+      "openCaption": "iPhone · Instant QR & handoff unlock",
+      "openAlt": "SealDrop on iPhone showing QR scanning and handoff link unlocking"
+    }
+  },
+  "compare": {
+    "hero": {
+      "eyebrow": "Honest comparison",
+      "heading": "How SealDrop stacks up against alternatives.",
+      "body": "No single transfer tool fits every workflow. Below is a straightforward look at SealDrop versus popular file-sharing and encrypted transfer tools, based on publicly documented specifications as of December 2026."
+    },
+    "matrix": {
+      "eyebrow": "Feature matrix",
+      "heading": "Side-by-side comparison.",
+      "columns": [
+        "Feature",
+        "SealDrop",
+        "Wormhole",
+        "SwissTransfer",
+        "WeTransfer",
+        "Tresorit Send",
+        "Bitwarden Send",
+        "Proton Drive"
+      ],
+      "rows": [
+        {
+          "feature": "True zero-knowledge E2EE",
+          "values": [
+            "Yes (AES-256-GCM)",
+            "Yes (AES-128-GCM)",
+            "No (server-side)",
+            "No (server-side)",
+            "Yes (AES/RSA)",
+            "Yes (AES-256)",
+            "Yes"
+          ]
+        },
+        {
+          "feature": "Post-quantum encryption at rest",
+          "values": [
+            "Yes (X-Wing / ML-KEM-768 drops)",
+            "No",
+            "No",
+            "No",
+            "No",
+            "No",
+            "Rolling out"
+          ]
+        },
+        {
+          "feature": "Anonymous reverse drops",
+          "values": [
+            "Yes (no account)",
+            "No",
+            "No",
+            "No",
+            "Paid account only",
+            "No",
+            "No"
+          ]
+        },
+        {
+          "feature": "Personal Sealed Inbox (zero-account)",
+          "values": [
+            "Yes (/to/ + #fp= pin, no account)",
+            "No",
+            "No",
+            "No",
+            "Paid account only",
+            "No",
+            "No"
+          ]
+        },
+        {
+          "feature": "Zero account required",
+          "values": [
+            "Yes (even Plus)",
+            "Yes (free)",
+            "Yes (free)",
+            "Free only",
+            "Email verify",
+            "No (paid account)",
+            "No (account)"
+          ]
+        },
+        {
+          "feature": "File size padding privacy",
+          "values": [
+            "Yes (4 KB / 1 MB / buckets)",
+            "No",
+            "No",
+            "No",
+            "No",
+            "No",
+            "No"
+          ]
+        },
+        {
+          "feature": "Native Apple apps",
+          "values": [
+            "iOS, watchOS, macOS Notch + Android FOSS",
+            "Web only",
+            "Web only",
+            "Web & apps",
+            "Web only (Send)",
+            "Vault app",
+            "Cloud drive app"
+          ]
+        },
+        {
+          "feature": "CLI & self-hosting",
+          "values": [
+            "Open-source CLI + self-host",
+            "No",
+            "No",
+            "No",
+            "No",
+            "CLI (no self-host Send)",
+            "No"
+          ]
+        },
+        {
+          "feature": "File size limit",
+          "values": [
+            "2 GB Free / 25 GB Plus / Unlimited P2P",
+            "5 GB relay / 10 GB P2P",
+            "50 GB Free",
+            "3 GB Free",
+            "5 GB",
+            "500 MB (paid)",
+            "Storage quota"
+          ]
+        },
+        {
+          "feature": "Trackers & CAPTCHA on Apple",
+          "values": [
+            "Zero trackers · App Attest",
+            "Minimal / Web",
+            "Standard web",
+            "Ads & trackers",
+            "Email gate",
+            "Account login",
+            "Account login"
+          ]
+        }
+      ],
+      "note": "Specifications reflect each provider's publicly documented defaults as of December 2026 and may change over time."
+    },
+    "tradeoffs": {
+      "eyebrow": "Honest trade-offs",
+      "heading": "When to pick SealDrop—and when not to.",
+      "sealDropTitle": "Choose SealDrop when…",
+      "chooseSealDrop": [
+        "You want zero-knowledge end-to-end encryption with zero accounts—even when paying for Plus.",
+        "You need post-quantum Receive drop links so clients or colleagues can send you files privately.",
+        "You want a fast native macOS menu bar utility and iPhone/iPad app verified via App Attest without CAPTCHA popups.",
+        "You care about file-size padding, open-source CLI automation, or running your own self-hosted server.",
+        "You want a reusable Personal Sealed Inbox (/to/ with #fp= pinning and 1-tap pairing) plus macOS Dynamic Notch and FOSS Android apps."
+      ],
+      "otherTitle": "Choose another tool when…",
+      "chooseOther": [
+        "You need a free 50 GB video transfer and do not need end-to-end encryption → SwissTransfer.",
+        "You need a free browser transfer over 2 GB without upgrading → Wormhole (5 GB relay / 10 GB P2P).",
+        "You want permanent, synced multi-terabyte cloud storage → Proton Drive.",
+        "You need enterprise compliance portals, SSO, and granular audit logs → Tresorit Business."
+      ]
+    },
+    "pillars": {
+      "eyebrow": "Built differently",
+      "heading": "Three things you won't find combined elsewhere.",
+      "items": [
+        {
+          "title": "Accountless Plus via StoreKit 2 JWS",
+          "body": "Upgrade to 25 GB/file and 100 GB/day on Apple devices without creating an email login. Signed receipts verify locally against Apple Root CA - G3."
+        },
+        {
+          "title": "Hybrid Post-Quantum Drops",
+          "body": "Receive drop links encapsulate every uploaded file key with X-Wing (ML-KEM-768 + X25519) before bytes leave the sender's device."
+        },
+        {
+          "title": "Dual-Signed Web Builds",
+          "body": "Every production deployment ships SHA-384 SRI plus a build manifest signed with both ECDSA and post-quantum ML-DSA-65."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Try it now",
+      "heading": "Zero accounts. Encrypted before upload.",
+      "sendBtn": "Send a file",
+      "appsBtn": "Explore Apple apps",
+      "securityBtn": "Inspect security spec"
+    }
+  },
+  "plusToken": {
+    "title": "Have a SealDrop Plus token?",
+    "subtitle": "Activate an accountless offline entitlement token (sdp_v1…) in this browser to raise limits to 25 GB per file. Stored only in localStorage.",
+    "inputLabel": "SealDrop Plus token",
+    "placeholder": "sdp_v1.…",
+    "activateBtn": "Activate",
+    "activating": "Verifying…",
+    "removeBtn": "Remove token",
+    "toggleBtn": "Have a token?",
+    "activeBadge": "SealDrop Plus active · Up to {{limit}} / file",
+    "activeExpiry": "Active until {{date}}. Stored locally in this browser.",
+    "activeLifetime": "Lifetime entitlement active. Stored locally in this browser.",
+    "invalidFormat": "Enter a valid token starting with sdp_v1.",
+    "inactiveError": "This token is expired, revoked, or not accepted by this server.",
+    "verifyError": "Could not verify the token right now. Please try again."
+  },
+  "p2p": {
+    "disclosure": {
+      "title": "Direct P2P privacy notice:",
+      "body": "Files stream directly between browsers via double-encrypted WebRTC (zero cloud storage, no size cap), and both tabs must stay open. Direct connections reveal peer IP addresses to each other—use Encrypted Relay if you need IP privacy."
+    },
+    "cancelBtn": "Cancel transfer",
+    "keepAwakeHint": "Keep this tab open during transfer — your screen stays awake automatically while active.",
+    "sender": {
+      "heading": "Direct P2P transfer",
+      "creating": "Creating encrypted signaling room…",
+      "waitingPeer": "Waiting for recipient to open the link…",
+      "connecting": "Connecting securely peer-to-peer…",
+      "waitingAccept": "Connected. Waiting for recipient to accept…",
+      "transferring": "Streaming encrypted file… {{pct}}%",
+      "reconnecting": "Network changed — reconnecting… {{pct}}%",
+      "done": "Transfer complete",
+      "linkLabel": "Direct P2P link (keep this tab open)",
+      "linkWarning": "Anyone with this link can connect while this tab stays open. The #key= stays in the fragment and is never sent to the server.",
+      "newBtn": "Start another transfer"
+    },
+    "receive": {
+      "consentTitle": "Direct P2P file transfer",
+      "consentSubtitle": "Someone wants to send you a file directly from their browser to yours.",
+      "connectBtn": "Connect to sender",
+      "consentSafety": "No network connection to the sender is made until you click Connect.",
+      "connectingTitle": "Connecting to sender…",
+      "connectingSubtitle": "Negotiating an encrypted peer-to-peer channel.",
+      "readyTitle": "Incoming P2P file",
+      "readySubtitle": "Double-encrypted directly from the sender's browser.",
+      "acceptBtn": "Accept & save file",
+      "receivingTitle": "Receiving file…",
+      "receivingPct": "Receiving and decrypting… {{pct}}%",
+      "reconnectingTitle": "Reconnecting…",
+      "reconnectingSubtitle": "Network changed. Resuming your encrypted transfer automatically…",
+      "reconnectingPct": "Resuming from {{pct}}%…",
+      "doneTitle": "Transfer complete",
+      "doneSubtitle": "The file was saved directly from the sender's device.",
+      "doneSafety": "Zero file bytes were stored on SealDrop servers.",
+      "errorTitle": "P2P transfer unavailable"
+    },
+    "error": {
+      "unsupported": "This browser does not support WebRTC Direct P2P transfers. Use Encrypted Relay instead.",
+      "missingKey": "This Direct P2P link is incomplete. The #key= fragment is missing or invalid.",
+      "peerLeft": "The other peer disconnected before the transfer finished.",
+      "generic": "Direct P2P connection failed. Check that both browsers are open or use Encrypted Relay."
+    }
+  },
+  "proPage": {
+    "plans": {
+      "eyebrow": "Pricing & plans",
+      "heading": "Zero-account encryption. Pick the limit you need.",
+      "subtitle": "Free and SealDrop Plus are live today with zero accounts. SealDrop Pro adds permanent branded client portals for firms and teams.",
+      "items": [
+        {
+          "id": "free",
+          "name": "Free",
+          "price": "$0",
+          "cadence": "forever",
+          "note": "No account, no trackers, no expiring trial.",
+          "items": [
+            "2 GB encrypted Relay (10 GB/day)",
+            "Personal Sealed Inbox (50 files, 5 GiB, 14d TTL)",
+            "Unlimited Direct P2P (no server size cap)",
+            "X-Wing post-quantum temporary drops",
+            "Burn confirmation & safe in-browser previews",
+            "Open-source CLI & self-hosting"
+          ],
+          "ctaLabel": "Send a file",
+          "ctaTo": "/send"
+        },
+        {
+          "id": "plus",
+          "name": "SealDrop Plus",
+          "badge": "Live today",
+          "price": "$2.99",
+          "cadence": "/ mo · $19.99/yr or $49.99 lifetime",
+          "note": "Universal Purchase on Apple devices with Family Sharing.",
+          "items": [
+            "25 GB encrypted Relay (100 GB/day, 100/hr)",
+            "5 Personal Sealed Inboxes (250 files, 50 GiB, 30d TTL)",
+            "Native iPhone, iPad, Apple Watch & macOS Dynamic Notch",
+            "Accountless StoreKit 2 + sdp_v1 Web & CLI tokens",
+            "Unlimited Direct P2P included",
+            "Zero accounts or payment details stored"
+          ],
+          "ctaLabel": "Get SealDrop Plus",
+          "ctaTo": "/apps"
+        },
+        {
+          "id": "pro",
+          "name": "SealDrop Pro",
+          "badge": "Early access",
+          "price": "€12",
+          "cadence": "/ mo · €99/yr (proposed)",
+          "note": "For firms collecting sensitive client documents.",
+          "items": [
+            "Permanent branded portal or custom domain",
+            "Custom firm logo & client instructions",
+            "X-Wing post-quantum E2EE, zero client accounts",
+            "Zero-knowledge upload notifications & receipts",
+            "Extended 30–90 day retention & team inboxes"
+          ],
+          "ctaLabel": "Request early access",
+          "ctaTo": "#pilot"
+        }
+      ]
+    },
+    "portal": {
+      "kicker": "SealDrop Pro · Early access",
+      "heading": "One permanent encrypted portal for every client document.",
+      "intro": "Share one address with accountants, tax advisors, law offices, healthcare clinics, agencies, or clients under GDPR. Files lock inside the client's browser with post-quantum X-Wing — only your team can open them.",
+      "price": "€12 / month",
+      "annual": "or €99 / year",
+      "proposed": "Founding rate · early access in development",
+      "cta": "Request early access",
+      "noCard": "No payment today. Founding firms lock in early-access pricing.",
+      "mockBusiness": "Novák Advisory",
+      "mockTitle": "Client upload portal",
+      "mockText": "Drop confidential documents below. Everything is encrypted before leaving your browser.",
+      "mockDrop": "Drop files or click to select",
+      "mockMeta": [
+        "X-Wing Post-Quantum E2EE",
+        "No client account",
+        "Encrypted receipt"
+      ]
+    },
+    "features": [
+      {
+        "title": "Permanent branded link & domain",
+        "body": "Use sealdrop.io/drop/your-firm or your own custom domain with your logo and instructions instead of sending disposable links."
+      },
+      {
+        "title": "Zero client accounts or installs",
+        "body": "Clients open your link, drop files, and leave — no passwords, no onboarding friction, and no visibility into other clients' uploads."
+      },
+      {
+        "title": "Post-quantum X-Wing E2EE",
+        "body": "Filenames, notes, and contents are encrypted in the browser to your team's hybrid ML-KEM-768 + X25519 key before upload."
+      },
+      {
+        "title": "Zero-knowledge notifications & receipts",
+        "body": "Know when a client uploads and issue proof of delivery without exposing filenames, sizes, or plaintext content to mail servers."
+      },
+      {
+        "title": "Extended 30–90 day retention",
+        "body": "Keep encrypted submissions available across monthly closes or legal reviews, then purge ciphertext automatically when expired."
+      },
+      {
+        "title": "Built for GDPR workflows",
+        "body": "Designed for accountants, tax advisors, legal offices, clinics, agencies, and security teams handling regulated client data."
+      }
+    ],
+    "form": {
+      "eyebrow": "Early access",
+      "title": "Request early access to SealDrop Pro.",
+      "text": "Tell us how your team receives client files. Early-access firms help shape custom domains, retention, and team inboxes — and lock in the founding rate.",
+      "email": "Work email",
+      "role": "Your industry / role",
+      "selectPlaceholder": "Select",
+      "roles": {
+        "accountant": "Accountant",
+        "taxAdvisor": "Tax advisor",
+        "bookkeeper": "Bookkeeper",
+        "legal": "Legal / Notary",
+        "healthcare": "Healthcare / Clinic",
+        "agency": "Agency / Consultant",
+        "securityIt": "Security / IT",
+        "other": "Other"
+      },
+      "frequency": "How often do clients send you files?",
+      "frequencies": {
+        "weekly": "Every week",
+        "monthly": "Every month",
+        "quarterly": "Every quarter",
+        "rarely": "Less often"
+      },
+      "consent": "SealDrop may contact me about early access and the SealDrop Pro pilot. I can withdraw consent at any time.",
+      "submit": "Request early access",
+      "sending": "Sending…",
+      "success": "Thank you. You're on the early-access list — we'll reach out by email when the first branded portals open.",
+      "error": "Could not submit your request. Please try again.",
+      "privacy": "We use your email only for SealDrop Pro early access. Inactive records are deleted within 90 days.",
+      "privacyLink": "Privacy policy"
+    }
+  },
+  "inbox": {
+    "create": {
+      "modeAria": "Receive mode",
+      "tabTemporary": "Temporary Drop",
+      "tabPersonal": "Personal Sealed Inbox",
+      "title": "Create your Personal Sealed Inbox",
+      "subtitle": "A reusable zero-account drop link anyone can use to send you post-quantum encrypted files anytime.",
+      "nameLabel": "Inbox display name",
+      "namePlaceholder": "e.g. Alex's Secure Inbox",
+      "pinLabel": "Optional upload PIN (4–32 characters)",
+      "pinPlaceholder": "Leave blank for open uploads",
+      "limitsNote": "Free: 1 inbox, 50 pending files, 5 GiB storage, 2 GiB/file, 14-day file retention, auto-pauses after 90 days inactive. Plus expands to 5 inboxes, 250 files, 50 GiB, 25 GiB/file, and 30-day retention.",
+      "createBtn": "Create Personal Inbox",
+      "errorNameRequired": "Enter a display name for your inbox.",
+      "errorServer": "Could not create your inbox right now. Please try again.",
+      "errorGeneric": "Something went wrong while generating your inbox keys.",
+      "doneTitle": "Your Personal Sealed Inbox is ready",
+      "doneSubtitle": "Share the public link or QR code with anyone. Only your private owner link can decrypt received files.",
+      "publicLabel": "Public Inbox Link (safe to share)",
+      "ownerWarning": "Save your Owner Link now — SealDrop cannot recover it!",
+      "ownerLabel": "Private Owner Link (keep secret)",
+      "ownerLinkWarning": "Contains your post-quantum decryption key and management token. Save it in a password manager.",
+      "openOwnerBtn": "Open Owner Inbox",
+      "safety": "Zero accounts. Encrypted in the sender's browser with X-Wing (ML-KEM-768 + X25519) before upload."
+    },
+    "upload": {
+      "pageTitle": "Send to Personal Sealed Inbox — SealDrop",
+      "loading": "Loading sealed inbox…",
+      "title": "Send to {{name}}",
+      "subtitle": "Files, sender name, and note are encrypted locally before leaving your browser.",
+      "fpVerified": "Key fingerprint verified ({{fp}})",
+      "fpUnpinned": "Key fingerprint: {{fp}} (unpinned link)",
+      "fpMismatchTitle": "Security warning: key mismatch",
+      "fpMismatch": "The server's public key does not match the fingerprint pinned in this link (#fp=). Upload has been blocked for your safety.",
+      "unavailableTitle": "Inbox unavailable",
+      "paused": "This Personal Sealed Inbox is currently paused by its owner.",
+      "inactive": "This inbox was automatically paused due to owner inactivity.",
+      "full": "This inbox is temporarily full. Please ask the owner to clear some files.",
+      "notFound": "This Personal Sealed Inbox does not exist or has been burned.",
+      "senderNameLabel": "Your name (optional, encrypted)",
+      "senderNamePlaceholder": "Shown only to the inbox owner",
+      "noteLabel": "Note (optional, encrypted)",
+      "notePlaceholder": "Add a short encrypted message",
+      "pinLabel": "Upload PIN",
+      "pinPlaceholder": "Enter the PIN shared by the owner",
+      "sealing": "Encrypting file locally with X-Wing…",
+      "uploading": "Uploading encrypted file… {{pct}}%",
+      "sealBtn": "Encrypt & send to inbox",
+      "errorLoad": "Could not load this inbox. Please try again.",
+      "errorUnsupported": "This inbox uses an unsupported key exchange format.",
+      "errorPinRequired": "This inbox requires an upload PIN.",
+      "errorPinInvalid": "Incorrect upload PIN.",
+      "errorPinRateLimited": "Too many incorrect PIN attempts. Please wait 15 minutes.",
+      "errorTooLarge": "This file exceeds this inbox's maximum file size.",
+      "errorUpload": "Upload failed. Please try again.",
+      "doneTitle": "Sealed & delivered",
+      "doneSubtitle": "Your encrypted file is waiting inside {{name}}. Only the owner can read it.",
+      "sendAnother": "Send another file",
+      "reportAbuse": "Report abuse",
+      "safety": "Zero-knowledge upload. File contents, filename, sender name, and note are encrypted in your browser.",
+      "dnsVerified": "Verified via _sealdrop.{{domain}} DNS TXT ({{fp}})"
+    },
+    "owner": {
+      "pageTitle": "Owner Inbox — SealDrop",
+      "loading": "Unlocking your Personal Sealed Inbox…",
+      "errorTitle": "Cannot open inbox",
+      "errorMissingKey": "This owner link is incomplete. Both #sk= and #ot= fragments are required.",
+      "errorForbidden": "Invalid owner token. Make sure you opened the complete Owner Link.",
+      "errorNotFound": "This Personal Sealed Inbox does not exist or has been burned.",
+      "errorLoad": "Could not load your inbox right now.",
+      "errorDecrypt": "Could not decrypt this file.",
+      "errorDelete": "Could not delete this file.",
+      "errorUpdate": "Could not save inbox changes.",
+      "errorPinLength": "Upload PIN must be between {{min}} and {{max}} characters.",
+      "errorBurn": "Could not burn this inbox. Please try again.",
+      "statusActive": "Accepting files",
+      "statusPaused": "Paused",
+      "tierFree": "Free tier",
+      "tierPlus": "SealDrop Plus",
+      "inactivityPolicy": "Auto-pauses after {{days}}d inactive",
+      "usage": "{{files}} / {{maxFiles}} files · {{used}} / {{maxBytes}}",
+      "usageBarLabel": "Inbox storage usage",
+      "publicLinkLabel": "Public Inbox Link",
+      "fingerprintLabel": "Key fingerprint: {{fp}}",
+      "filesHeading": "Received files",
+      "empty": "No pending files yet.\nShare your Public Inbox Link to receive encrypted drops.",
+      "sealedFile": "Sealed file #{{n}}",
+      "fromSender": "From: {{sender}}",
+      "notePreview": "Note: {{note}}",
+      "downloading": "Decrypting and downloading…",
+      "download": "Download",
+      "saved": "Saved",
+      "deleteFile": "Delete",
+      "settingsHeading": "Inbox controls",
+      "pauseBtn": "Pause inbox",
+      "resumeBtn": "Resume inbox",
+      "displayNameLabel": "Display name",
+      "saveBtn": "Save",
+      "savedNotice": "Settings saved.",
+      "pinEnabledLabel": "Upload PIN (enabled)",
+      "pinDisabledLabel": "Upload PIN (optional)",
+      "pinPlaceholder": "Enter new PIN (4–32 chars)",
+      "setPinBtn": "Set PIN",
+      "clearPinBtn": "Remove PIN",
+      "pinUpdated": "Upload PIN updated.",
+      "pinRemoved": "Upload PIN removed.",
+      "burnBtn": "Burn inbox permanently",
+      "burnConfirmTitle": "Burn this inbox permanently?",
+      "burnConfirmBody": "All pending encrypted files will be scheduled for deletion and your Public Inbox Link will stop working immediately.",
+      "burnConfirmBtn": "Yes, burn inbox",
+      "cancelBtn": "Cancel",
+      "safety": "Keep this URL private. Anyone with the #sk= and #ot= fragment can read and manage your inbox.",
+      "dnsHeading": "Custom domain (DNS TXT)",
+      "dnsHint": "Point a domain or subdomain you own to this inbox with a DNS TXT record.",
+      "dnsHostLabel": "Record host:",
+      "dnsValueLabel": "Record value:",
+      "dnsShareHint": "Once propagated, anyone can send files using {{url}} (fingerprint verified automatically)."
+    }
   }
 }

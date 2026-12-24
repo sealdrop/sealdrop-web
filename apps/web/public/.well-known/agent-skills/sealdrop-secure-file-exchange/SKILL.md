@@ -1,6 +1,6 @@
 ---
 name: sealdrop-secure-file-exchange
-description: Guide users through using SealDrop safely, including send vs receive mode, expiry choices, access codes, passphrases, size padding, and security limitations.
+description: Guide users through using SealDrop safely, including send vs receive mode, Personal Sealed Inboxes, expiry choices, access codes, passphrases, size padding, and security limitations.
 ---
 
 # SealDrop Secure File Exchange
@@ -23,7 +23,9 @@ Use **Send** when the user has a file and wants to give someone a temporary encr
 
 Use **Receive** when the user wants someone else to send them a file without creating an account or revealing plaintext to the server.
 
-In receive mode, the owner link is private. The drop link is safe to share, but the owner link unlocks received files and must be protected.
+Use **Personal Sealed Inbox** (`/to/<id>#fp=...`) when the user wants a reusable zero-account inbox link anyone can send encrypted files to anytime, with optional upload PIN, pause/burn controls, and 1-tap cross-device pairing.
+
+In receive mode and Personal Sealed Inboxes, the owner link is private. The drop link or `/to/<id>#fp=...` public inbox link is safe to share, but the owner link (`/r/<id>/owner#privateKey=...` or `/to/<id>/owner#sk=...&ot=...`) unlocks received files and must be protected.
 
 ## Safe Send Checklist
 
@@ -42,6 +44,14 @@ In receive mode, the owner link is private. The drop link is safe to share, but 
 3. Share only the drop link with uploaders.
 4. Save the owner link somewhere private and durable. SealDrop cannot recover it.
 5. Open the owner link only on a trusted device to decrypt received files.
+
+## Safe Personal Sealed Inbox Checklist
+
+1. Open `https://sealdrop.io/receive` and switch to **Personal Sealed Inbox** (or use `sealdrop inbox create` / native apps).
+2. Share only the public inbox link (`https://sealdrop.io/to/<id>#fp=...`), QR code, or a custom domain (`https://sealdrop.io/to/@yourdomain.com` backed by `_sealdrop.yourdomain.com` DNS TXT `v=sealdrop1; inbox=<id>; fp=<43-char-sha256-b64url>`). Keep the `#fp=` fragment intact so senders verify the X-Wing public-key fingerprint before encrypting.
+3. Never share or paste the private owner recovery link (`/to/<id>/owner#sk=...&ot=...`). Store it in a password manager or device Keychain vault.
+4. Optionally configure an upload PIN (4–32 chars) if sharing the link broadly, and pause or burn the inbox immediately if spam occurs or the owner link may be exposed.
+5. For 1-tap transfers between your own devices, save only the public `/to/<id>#fp=...` link on the sending device.
 
 ## Security Model Summary
 

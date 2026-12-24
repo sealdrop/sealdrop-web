@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sealdrop.io/</loc><lastmod>2026-06-09</lastmod></url>
+  <url><loc>https://sealdrop.io/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://sealdrop.io/how-it-works</loc><lastmod>2026-06-09</lastmod></url>
-  <url><loc>https://sealdrop.io/security</loc><lastmod>2026-06-09</lastmod></url>
-  <url><loc>https://sealdrop.io/privacy</loc><lastmod>2026-06-09</lastmod></url>
-  <url><loc>https://sealdrop.io/terms</loc><lastmod>2026-06-09</lastmod></url>
+  <url><loc>https://sealdrop.io/security</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://sealdrop.io/compare</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://sealdrop.io/privacy</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://sealdrop.io/terms</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://sealdrop.io/support</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://sealdrop.io/abuse</loc><lastmod>2026-06-09</lastmod></url>
-  <url><loc>https://sealdrop.io/pro</loc><lastmod>2026-06-19</lastmod></url>
+  <url><loc>https://sealdrop.io/pro</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://sealdrop.io/pricing</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://sealdrop.io/apps</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://sealdrop.io/cli</loc><lastmod>2026-06-20</lastmod></url>
 </urlset>

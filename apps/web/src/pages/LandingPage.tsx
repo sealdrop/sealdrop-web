@@ -7,6 +7,7 @@ import { LandingNav } from "../components/LandingNav";
 import { LandingFooter } from "../components/LandingFooter";
 import { FadeIn } from "../components/FadeIn";
 import { usePageTitle } from "../lib/use-page-title.js";
+import { IOS_APP_STORE_URL } from "../lib/app-store.js";
 
 function ButtonLink({ to, children, variant = "primary" }: { to: string; children: React.ReactNode; variant?: "primary" | "secondary" }) {
   return <Link to={to} className={`l-btn l-btn--${variant}`}>{children}</Link>;
@@ -272,6 +273,41 @@ function FeatureGrid() {
   );
 }
 
+function AppsTeaser() {
+  const { t } = useTranslation();
+  return (
+    <section className="l-section">
+      <FadeIn>
+        <div className="l-cli-teaser">
+          <div className="l-cli-teaser__text">
+            <h2>{t("landing.appsTeaser.heading")}</h2>
+            <p>{t("landing.appsTeaser.body")}</p>
+          </div>
+          <div className="l-apps-teaser__meta">
+            <Badge>{t("landing.appsTeaser.badgeIOS")}</Badge>
+            <Badge>{t("landing.appsTeaser.badgeMac")}</Badge>
+            <Badge>{t("landing.appsTeaser.badgeUniversal")}</Badge>
+            {IOS_APP_STORE_URL && (
+              <a
+                href={IOS_APP_STORE_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="l-btn l-btn--primary"
+                style={{ whiteSpace: "nowrap" }}
+              >
+                {t("landing.appsTeaser.downloadBtn")}
+              </a>
+            )}
+            <Link to="/apps" className="l-btn l-btn--secondary" style={{ whiteSpace: "nowrap" }}>
+              {t("landing.appsTeaser.learnMore")}
+            </Link>
+          </div>
+        </div>
+      </FadeIn>
+    </section>
+  );
+}
+
 function CliTeaser() {
   const { t } = useTranslation();
   return (
@@ -370,6 +406,7 @@ export function LandingPage() {
         <Hero />
         <HowItWorks />
         <FeatureGrid />
+        <AppsTeaser />
         <CliTeaser />
         <SecurityNote />
         <VerifySection />

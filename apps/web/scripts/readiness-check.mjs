@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
 import { ML_DSA_65_ALG, verifyEcdsa, verifyMlDsa } from "./manifest-crypto.mjs";
 
 const baseUrl = (process.argv[2] || process.env.SEALDROP_READINESS_URL || "https://sealdrop.io").replace(/\/$/, "");
@@ -32,11 +33,57 @@ function expectHeader(res, header, pattern, name) {
   else fail(name, `${header}: ${value || "<missing>"}`);
 }
 
+async function fetchEntryAssetWithRetry(path, expectedIntegrity, attempts = 4, delayMs = 3000) {
+  let lastRes;
+  let lastBuf = Buffer.alloc(0);
+  let lastDigest = "";
+  for (let i = 0; i < attempts; i++) {
+    lastRes = await request(path, { headers: { Origin: baseUrl }, cache: "no-store" });
+    lastBuf = Buffer.from(await lastRes.arrayBuffer());
+    lastDigest = `sha384-${createHash("sha384").update(lastBuf).digest("base64")}`;
+    const isTransientStatus = lastRes.status === 404 || lastRes.status >= 500;
+    const isContentTypeOk = /javascript/i.test(lastRes.headers.get("content-type") || "");
+    if (lastRes.status === 200 && isContentTypeOk && lastDigest === expectedIntegrity) {
+      return { res: lastRes, digest: lastDigest };
+    }
+    if (!isTransientStatus && lastDigest === expectedIntegrity) {
+      return { res: lastRes, digest: lastDigest };
+    }
+    if (i < attempts - 1) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+  return { res: lastRes, digest: lastDigest };
+}
+
 async function main() {
   const home = await expectStatus("/", 200);
   expectHeader(home, "content-security-policy", /default-src 'self'.*script-src-attr 'none'.*manifest-src 'self'/, "CSP includes hardened directives");
   expectHeader(home, "strict-transport-security", /max-age=63072000; includeSubDomains; preload/i, "HSTS preload header present");
   expectHeader(home, "x-content-type-options", /^nosniff$/i, "nosniff header present");
+
+  const homeHtml = await home.text();
+  const scriptTag = homeHtml.match(/<script\b[^>]*\btype="module"[^>]*>/i)?.[0] || "";
+  const entrySrc = scriptTag.match(/\bsrc="(\/assets\/[^"]+\.js)"/i)?.[1];
+  const entryIntegrity = scriptTag.match(/\bintegrity="(sha384-[^"]+)"/i)?.[1];
+  if (!entrySrc || !entryIntegrity) {
+    fail("Main module script SRI tag", "missing module script src or sha384 integrity in index.html");
+  } else {
+    const { res: assetRes, digest: computedIntegrity } = await fetchEntryAssetWithRetry(entrySrc, entryIntegrity);
+    const assetStatusName = `GET ${entrySrc} status 200`;
+    if (assetRes.status === 200) ok(assetStatusName, `${assetRes.status}`);
+    else fail(assetStatusName, `expected 200, got ${assetRes.status}`);
+    expectHeader(assetRes, "content-type", /javascript/i, "Main module asset content type");
+    if (computedIntegrity === entryIntegrity) {
+      ok("Main module asset SRI digest", "matches index.html");
+    } else {
+      fail("Main module asset SRI digest", `expected ${entryIntegrity}, got ${computedIntegrity}`);
+    }
+  }
+
+  const missingAsset = await expectStatus("/assets/nonexistent-readiness-check.js", 404, { headers: { Origin: baseUrl } });
+  expectHeader(missingAsset, "content-type", /^text\/plain/i, "missing static asset returns plain 404");
+  expectHeader(missingAsset, "cache-control", /no-store/i, "missing static asset is not cached");
 
   const markdown = await expectStatus("/security", 200, { headers: { Accept: "text/markdown" } });
   expectHeader(markdown, "content-type", /^text\/markdown/i, "Markdown negotiation content type");
@@ -44,6 +91,9 @@ async function main() {
 
   const agents = await expectStatus("/.well-known/agents.json", 200);
   expectHeader(agents, "content-type", /^application\/json/i, "agents.json content type");
+
+  const assetlinks = await expectStatus("/.well-known/assetlinks.json", 200);
+  expectHeader(assetlinks, "content-type", /^application\/json/i, "assetlinks.json content type");
 
   const securityTxt = await expectStatus("/.well-known/security.txt", 200);
   expectHeader(securityTxt, "content-type", /^text\/plain/i, "security.txt content type");

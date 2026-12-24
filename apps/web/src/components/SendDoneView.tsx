@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import type { SendFileStatusResponse } from "@sealdrop/shared";
+import { getSendStatus } from "../lib/api.js";
+import { parseDeleteLink } from "../lib/preview.js";
 import { CopyButton } from "./CopyButton.js";
 import { LinkBox } from "./LinkBox.js";
 import { QRCode } from "./QRCode.js";
@@ -32,6 +36,46 @@ export function SendDoneView({
 }: SendDoneViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [statusResult, setStatusResult] = useState<SendFileStatusResponse | null>(null);
+  const [statusError, setStatusError] = useState(false);
+
+  const deleteTarget = deleteLink ? parseDeleteLink(deleteLink) : null;
+
+  async function handleCheckStatus() {
+    if (!deleteTarget) return;
+    setCheckingStatus(true);
+    setStatusError(false);
+    try {
+      const res = await getSendStatus(deleteTarget.fileId, deleteTarget.token);
+      setStatusResult(res);
+    } catch {
+      setStatusError(true);
+    } finally {
+      setCheckingStatus(false);
+    }
+  }
+
+  function renderStatusBadge() {
+    if (statusError) {
+      return <span className="status-badge status-badge--muted" role="alert">{t("send.done.status.error")}</span>;
+    }
+    if (!statusResult) return null;
+    if (statusResult.status === "active") {
+      return <span className="status-badge status-badge--active">{t("send.done.status.active")}</span>;
+    }
+    if (statusResult.status === "downloaded") {
+      return (
+        <span className="status-badge status-badge--burned">
+          {statusResult.storage_cleaned ? t("send.done.status.downloadedPurged") : t("send.done.status.downloadedPending")}
+        </span>
+      );
+    }
+    if (statusResult.status === "revoked") {
+      return <span className="status-badge status-badge--muted">{t("send.done.status.revoked")}</span>;
+    }
+    return <span className="status-badge status-badge--muted">{t("send.done.status.expired")}</span>;
+  }
 
   return (
     <div className="page">
@@ -59,8 +103,25 @@ export function SendDoneView({
           </div>
         )}
         {deleteLink && (
-          <div className="reveal-stagger" style={{ animationDelay: "350ms" }}>
+          <div className="reveal-stagger stack-sm" style={{ animationDelay: "350ms" }}>
             <LinkBox label={t("send.done.deleteLink")} url={deleteLink} warning={t("send.done.deleteLinkWarning")} />
+            {deleteTarget && (
+              <div className="status-row">
+                <div>
+                  {renderStatusBadge() ?? (
+                    <span className="hint">{t("send.done.status.hint")}</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={checkingStatus}
+                  onClick={() => void handleCheckStatus()}
+                >
+                  {checkingStatus ? t("send.done.status.checking") : t("send.done.status.checkBtn")}
+                </button>
+              </div>
+            )}
           </div>
         )}
         <div className="reveal-stagger" style={{ animationDelay: "400ms" }}>

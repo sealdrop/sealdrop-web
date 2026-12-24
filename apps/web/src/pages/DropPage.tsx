@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
   importPublicKey,
@@ -9,16 +9,20 @@ import {
   wrapFileKey,
   wrapFileKeyV2,
   toBase64Url,
+  createChainedHasher,
   KEY_EXCHANGE_XWING_V1,
   KEY_EXCHANGE_P256_V1,
 } from "@sealdrop/crypto";
-import { CHUNK_SIZE_BYTES } from "@sealdrop/shared";
+import { CHUNK_SIZE_BYTES, MAX_FILE_SIZE_BYTES } from "@sealdrop/shared";
 import { FilePicker } from "../components/FilePicker.js";
 import { ProgressBar } from "../components/ProgressBar.js";
 import { EncryptionGrid } from "../components/EncryptionGrid.js";
 import { MultiLineText } from "../components/MultiLineText.js";
-import { getReceiveSession, receiveFileInit, uploadReceivePart, receiveComplete, getReceiveUploadStatus, retryWithBackoff, ApiError } from "../lib/api.js";
-import { formatExpiry } from "../lib/format.js";
+import { OpenInAppBanner } from "../components/OpenInAppBanner.js";
+import { getReceiveSession, receiveFileInit, uploadReceivePart, receiveComplete, getReceiveUploadStatus, retryWithBackoff, getCachedPublicLimits, getPlusStatus, ApiError } from "../lib/api.js";
+import { getStoredPlusToken } from "../lib/plus-token.js";
+import { formatExpiry, formatLimitBytes } from "../lib/format.js";
+import { FREE_TIER_MAX_FILE_BYTES } from "../lib/app-store.js";
 import type { KeyExchange, ReceiveSessionResponse } from "@sealdrop/shared";
 import { createEncryptedUploadPartBlob, TRANSPORT_CHUNKS_PER_PART } from "../lib/encrypted-upload-stream.js";
 
@@ -32,6 +36,28 @@ export function DropPage() {
   const [step, setStep] = useState<Step>("loading");
   const [errorMsg, setErrorMsg] = useState("");
   const [progressPct, setProgressPct] = useState(0);
+  const [freeLimitBytes, setFreeLimitBytes] = useState(FREE_TIER_MAX_FILE_BYTES);
+  const [plusLimitBytes, setPlusLimitBytes] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getCachedPublicLimits().then((limits) => {
+      if (!cancelled && Number.isFinite(limits.free_max_file_size_bytes) && limits.free_max_file_size_bytes > 0) {
+        setFreeLimitBytes(limits.free_max_file_size_bytes);
+      }
+    });
+    if (getStoredPlusToken()) {
+      void getPlusStatus().then((status) => {
+        if (!cancelled && status.active && status.limits.max_file_size_bytes > 0) {
+          setPlusLimitBytes(status.limits.max_file_size_bytes);
+        }
+      }).catch(() => {});
+    }
+    return () => { cancelled = true; };
+  }, []);
+
+  const activeLimitBytes = plusLimitBytes ?? freeLimitBytes;
+  const exceedsFreeLimit = Boolean(file && file.size > activeLimitBytes);
 
   useEffect(() => {
     void (async () => {
@@ -93,6 +119,16 @@ export function DropPage() {
         throw new Error("UNSUPPORTED_KEY_EXCHANGE");
       }
 
+      const hasher = createChainedHasher();
+      for (let i = 0; i < chunkCount; i++) {
+        const start = i * CHUNK_SIZE_BYTES;
+        const end = Math.min(start + CHUNK_SIZE_BYTES, file.size);
+        await hasher.update(await file.slice(start, end).arrayBuffer());
+        setProgressPct(Math.round(((i + 1) / chunkCount) * 100));
+      }
+      const sha256 = toBase64Url(hasher.digest()!);
+      setProgressPct(0);
+
       const encryptedMeta = await encryptMetadata(
         {
           filename: file.name,
@@ -102,6 +138,7 @@ export function DropPage() {
           chunkSizeBytes: CHUNK_SIZE_BYTES,
           padded: true,
           chunkCount,
+          sha256,
         },
         fileKey,
         metaIv,
@@ -158,6 +195,19 @@ export function DropPage() {
     } catch (err) {
       if (err instanceof ApiError && (err.code === "not_found" || err.code === "gone")) {
         setStep("closed");
+      } else if (err instanceof ApiError && err.code === "too_large") {
+        setErrorMsg(
+          err.serverError === "file_too_large_free_tier"
+            ? t("send.errors.freeTierTooLarge")
+            : t("filePicker.tooLarge", { size: formatLimitBytes(MAX_FILE_SIZE_BYTES) }),
+        );
+        setStep("error");
+      } else if (err instanceof ApiError && err.code === "rate_limited") {
+        setErrorMsg(t("send.errors.rateLimited"));
+        setStep("error");
+      } else if (err instanceof ApiError && err.code === "capacity_reached") {
+        setErrorMsg(t("send.errors.capacityReached"));
+        setStep("error");
       } else if (err instanceof Error && err.message === "UNSUPPORTED_KEY_EXCHANGE") {
         setErrorMsg(t("drop.unsupported"));
         setStep("error");
@@ -215,7 +265,16 @@ export function DropPage() {
           )}
         </div>
 
-        <FilePicker file={file} onFile={setFile} />
+        <FilePicker file={file} onFile={setFile} maxFileSizeBytes={activeLimitBytes} />
+        {(step === "ready" || step === "error") && exceedsFreeLimit && (
+          <div className="info-box motion-reveal" role="note">
+            <strong>{t("send.freeLimitNudge.title")}</strong>{" "}
+            <span>
+              {t("send.freeLimitNudge.body")}{" "}
+              <Link to="/apps">{t("send.freeLimitNudge.cta")}</Link>
+            </span>
+          </div>
+        )}
 
         {step === "error" && <div className="error-box motion-reveal" role="alert">{errorMsg}</div>}
 
@@ -241,12 +300,13 @@ export function DropPage() {
             )}
           </div>
         ) : (
-          <button className="btn btn-primary" disabled={!file} onClick={() => void handleUpload()}>
+          <button className="btn btn-primary" disabled={!file || exceedsFreeLimit} onClick={() => void handleUpload()}>
             {t("drop.ready.sealBtn")}
           </button>
         )}
 
         <MultiLineText text={t("drop.ready.safety")} className="safety-label" />
+        <OpenInAppBanner />
       </div>
     </div>
   );
