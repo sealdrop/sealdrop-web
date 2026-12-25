@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { parseP2PFragment } from "@sealdrop/crypto";
 import { P2P_ROOM_ID_PATTERN } from "@sealdrop/shared";
 import { ProgressBar } from "../components/ProgressBar.js";
+import { OpenInAppBanner } from "../components/OpenInAppBanner.js";
 import {
   isWebRtcSupported,
   startP2PReceiver,
@@ -19,7 +20,7 @@ import {
 } from "../lib/format.js";
 import { usePageTitle } from "../lib/use-page-title.js";
 
-type PageStep = "consent" | P2PReceiverState;
+type PageStep = "consent" | "cancelled" | P2PReceiverState;
 
 export function P2PReceivePage() {
   const { t } = useTranslation();
@@ -71,17 +72,38 @@ export function P2PReceivePage() {
 
   async function handleAccept() {
     if (!manifest || !acceptRef.current) return;
-    const preparedWritable = prepareStreamingDownload(manifest.filename);
-    await acceptRef.current(preparedWritable);
+    try {
+      const preparedWritable = prepareStreamingDownload(manifest.filename);
+      await acceptRef.current(preparedWritable);
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+      setErrorCode("p2p_receive_failed");
+      setStep("error");
+    }
   }
 
   function handleCancel() {
     sessionRef.current?.cancel();
     sessionRef.current = null;
     acceptRef.current = null;
-    setStep("consent");
+    setStep("cancelled");
     setManifest(null);
     setProgressPct(0);
+  }
+
+  if (step === "cancelled") {
+    return (
+      <div className="page">
+        <div className="card stack" style={{ textAlign: "center" }}>
+          <div className="success-icon" aria-hidden="true">✕</div>
+          <h1 className="title">{t("p2p.receive.cancelledTitle")}</h1>
+          <p className="subtitle">{t("p2p.receive.cancelledSubtitle")}</p>
+          <Link to="/" className="btn btn-secondary">{t("common.goToSealDrop")}</Link>
+        </div>
+      </div>
+    );
   }
 
   if (step === "error") {
@@ -92,7 +114,11 @@ export function P2PReceivePage() {
           ? "p2p.error.missingKey"
           : errorCode === "p2p_peer_left"
             ? "p2p.error.peerLeft"
-            : "p2p.error.generic";
+            : errorCode === "p2p_room_not_found"
+              ? "p2p.error.roomNotFound"
+              : errorCode === "p2p_download_too_large"
+                ? "p2p.error.downloadTooLarge"
+                : "p2p.error.generic";
     return (
       <div className="page">
         <div className="card stack">
@@ -241,6 +267,7 @@ export function P2PReceivePage() {
         <button type="button" className="btn btn-primary" onClick={handleConnect}>
           {t("p2p.receive.connectBtn")}
         </button>
+        <OpenInAppBanner />
         <p className="safety-label">{t("p2p.receive.consentSafety")}</p>
       </div>
     </div>

@@ -21,6 +21,7 @@ export function buildSealDropAppUrl(pathname: string, hash: string): string | nu
     !cleanPath.startsWith("s/") &&
     !cleanPath.startsWith("r/") &&
     !cleanPath.startsWith("to/") &&
+    !cleanPath.startsWith("p/") &&
     !cleanPath.startsWith("pair/")
   ) {
     return null;
@@ -28,9 +29,15 @@ export function buildSealDropAppUrl(pathname: string, hash: string): string | nu
   return `sealdrop://${cleanPath}${hash}`;
 }
 
-export function OpenInAppBanner() {
+export interface OpenInAppBannerProps {
+  allowAllPlatforms?: boolean;
+  label?: string;
+  hint?: string;
+}
+
+export function OpenInAppBanner({ allowAllPlatforms = false, label, hint }: OpenInAppBannerProps = {}) {
   const { t } = useTranslation();
-  if (typeof window === "undefined" || !isIOSBrowser()) {
+  if (typeof window === "undefined" || (!allowAllPlatforms && !isIOSBrowser())) {
     return null;
   }
   const appUrl = buildSealDropAppUrl(window.location.pathname, window.location.hash);
@@ -38,16 +45,17 @@ export function OpenInAppBanner() {
     return null;
   }
 
-  const appsHref = IOS_APP_STORE_URL ?? "/apps";
-  const isExternalStore = IOS_APP_STORE_URL !== null;
+  const isIOS = isIOSBrowser();
+  const appsHref = isIOS && IOS_APP_STORE_URL ? IOS_APP_STORE_URL : "/apps";
+  const isExternalStore = isIOS && IOS_APP_STORE_URL !== null;
 
   return (
     <div className="stack-sm">
       <p className="hint" style={{ textAlign: "center" }}>
-        {t("common.openInAppHint")}
+        {hint ?? t("common.openInAppHint")}
       </p>
       <a href={appUrl} className="btn btn-secondary">
-        {t("common.openInApp")}
+        {label ?? t("common.openInApp")}
       </a>
       <p className="hint" style={{ textAlign: "center" }}>
         <a

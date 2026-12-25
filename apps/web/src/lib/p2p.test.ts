@@ -12,6 +12,7 @@ import {
 const downloadMock = vi.hoisted(() => ({
   chunks: [] as Uint8Array[],
   streamCount: 0,
+  failWith: null as Error | null,
 }));
 
 vi.mock("./format.js", () => ({
@@ -21,6 +22,9 @@ vi.mock("./format.js", () => ({
     options: { maxBytes?: number; onChunk?: (chunk: Uint8Array) => Promise<void> | void } = {},
   ) => {
     downloadMock.streamCount += 1;
+    if (downloadMock.failWith) {
+      throw downloadMock.failWith;
+    }
     const reader = stream.getReader();
     let written = 0;
     while (true) {
@@ -67,6 +71,8 @@ interface HubHarness {
   accepts: Array<{ seq: number; resumeFromChunk?: number }>;
   eofs: Array<{ seq: number }>;
   acks: Array<{ seq: number; ok: boolean }>;
+  cancels: Array<{ seq: number }>;
+  closeReasons: Array<{ role: "host" | "peer" | null; code: number; reason: string }>;
   controlFramesSent: number[];
   roomId: string;
   hostToken: string;
@@ -100,6 +106,7 @@ class FakeWebSocket {
     if (this.readyState === 3) return;
     this.readyState = 3;
     const role = this.role;
+    this.hub.closeReasons.push({ role, code, reason });
     this.role = null;
     if (role && this.hub[role] === this) {
       this.hub[role] = null;
@@ -307,6 +314,8 @@ function createHub(): HubHarness {
     accepts: [],
     eofs: [],
     acks: [],
+    cancels: [],
+    closeReasons: [],
     controlFramesSent: [],
     setMasterKey(key) {
       void deriveP2PRoomKeys(key, hub.roomId).then((keys) => {
@@ -337,6 +346,8 @@ function createHub(): HubHarness {
         hub.eofs.push({ seq: decoded.seq });
       } else if (decoded.payload.type === "ack") {
         hub.acks.push({ seq: decoded.seq, ok: Boolean(decoded.payload.ok) });
+      } else if (decoded.payload.type === "cancel") {
+        hub.cancels.push({ seq: decoded.seq });
       }
     },
     handleWsSend(sock, raw) {
@@ -394,10 +405,12 @@ function createHub(): HubHarness {
 beforeEach(() => {
   downloadMock.chunks = [];
   downloadMock.streamCount = 0;
+  downloadMock.failWith = null;
   Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -657,5 +670,134 @@ describe("Web Direct P2P network-switch resilience", () => {
     expect(senderErrors).toEqual([]);
     expect(receiverErrors).toEqual([]);
     expect(concatBytes(downloadMock.chunks)).toEqual(fileBytes);
+  });
+
+  it("bounds receiver initial-connect retries on 1006 and fails with p2p_room_not_found", async () => {
+    const attempts: FakeCloseWs[] = [];
+    class FakeCloseWs {
+      readyState = 0;
+      onopen: ((ev: Event) => void) | null = null;
+      onmessage: ((ev: MessageEvent) => void) | null = null;
+      onerror: ((ev: Event) => void) | null = null;
+      onclose: ((ev: CloseEvent) => void) | null = null;
+      send = vi.fn();
+      close = vi.fn(() => { this.readyState = 3; });
+      constructor(_url: string) {
+        attempts.push(this);
+        queueMicrotask(() => {
+          this.readyState = 3;
+          this.onerror?.(new Event("error"));
+          this.onclose?.({ code: 1006, reason: "" } as CloseEvent);
+        });
+      }
+    }
+    vi.stubGlobal("WebSocket", FakeCloseWs);
+
+    const states: string[] = [];
+    const errors: string[] = [];
+    const receiver = startP2PReceiver({
+      roomId: "e".repeat(32),
+      masterKey: new Uint8Array(32).fill(5) as Uint8Array<ArrayBuffer>,
+      onState: (s) => states.push(s),
+      onManifest: vi.fn(),
+      onProgress: vi.fn(),
+      onComplete: vi.fn(),
+      onError: (e) => errors.push(e),
+    });
+
+    try {
+      await vi.waitFor(() => expect(errors).toEqual(["p2p_room_not_found"]), { timeout: 6000 });
+    } finally {
+      receiver.cancel();
+    }
+
+    expect(attempts.length).toBe(3);
+    expect(states).toContain("error");
+  }, 8000);
+
+  it("awaits preparedWritable before accepting, handles AbortError cleanly, and cancels over DataChannel", async () => {
+    const hub = createHub();
+    const fileBytes = makeTestFileBytes(1, 256);
+    const file = new File([fileBytes], "picker.bin", { type: "application/octet-stream" });
+
+    const senderErrors: string[] = [];
+    const receiverStates: string[] = [];
+    let link = "";
+    startP2PSender({
+      file,
+      onState: vi.fn(),
+      onLinkReady: (l) => { link = l; },
+      onProgress: vi.fn(),
+      onComplete: vi.fn(),
+      onError: (e) => senderErrors.push(e),
+    });
+
+    await vi.waitFor(() => expect(link).toContain(`/p/${hub.roomId}#key=`));
+    const masterKey = parseP2PFragment(new URL(link).hash)!;
+    hub.setMasterKey(masterKey);
+
+    let capturedAccept: ((pw?: Promise<{ write(d: Uint8Array): Promise<void>; close(): Promise<void> }>) => Promise<void>) | null = null;
+    const receiver = startP2PReceiver({
+      roomId: hub.roomId,
+      masterKey,
+      onState: (s) => receiverStates.push(s),
+      onManifest: (_m, accept) => { capturedAccept = accept; },
+      onProgress: vi.fn(),
+      onComplete: vi.fn(),
+      onError: vi.fn(),
+    });
+
+    await vi.waitFor(() => expect(capturedAccept).not.toBeNull());
+
+    const abortErr = Object.assign(new Error("aborted"), { name: "AbortError" });
+    await capturedAccept!(Promise.reject(abortErr));
+    expect(receiverStates).not.toContain("receiving");
+    expect(hub.accepts).toEqual([]);
+
+    receiver.cancel();
+    await vi.waitFor(() => expect(hub.cancels.length).toBe(1));
+    await vi.waitFor(() => expect(senderErrors).toHaveLength(1));
+    expect(["p2p_cancelled", "p2p_peer_left"]).toContain(senderErrors[0]);
+    expect(hub.closeReasons.some((c) => c.role === "peer" && c.reason === "cancel")).toBe(true);
+    expect(hub.closeReasons.some((c) => c.role === "host" && c.reason === "error")).toBe(true);
+  });
+
+  it("handles DownloadTooLargeForMemoryError in downloadPromise and closes WS with error", async () => {
+    const hub = createHub();
+    const fileBytes = makeTestFileBytes(1, 256);
+    const file = new File([fileBytes], "huge.bin", { type: "application/octet-stream" });
+
+    const tooLargeErr = Object.assign(new Error("too large"), { name: "DownloadTooLargeForMemoryError" });
+    downloadMock.failWith = tooLargeErr;
+
+    const receiverErrors: string[] = [];
+    const senderErrors: string[] = [];
+    let link = "";
+    startP2PSender({
+      file,
+      onState: vi.fn(),
+      onLinkReady: (l) => { link = l; },
+      onProgress: vi.fn(),
+      onComplete: vi.fn(),
+      onError: (e) => senderErrors.push(e),
+    });
+
+    await vi.waitFor(() => expect(link).toContain(`/p/${hub.roomId}#key=`));
+    const masterKey = parseP2PFragment(new URL(link).hash)!;
+    hub.setMasterKey(masterKey);
+
+    startP2PReceiver({
+      roomId: hub.roomId,
+      masterKey,
+      onState: vi.fn(),
+      onManifest: (_m, accept) => { void accept(); },
+      onProgress: vi.fn(),
+      onComplete: vi.fn(),
+      onError: (e) => receiverErrors.push(e),
+    });
+
+    await vi.waitFor(() => expect(receiverErrors).toEqual(["p2p_download_too_large"]), { timeout: 5000 });
+    expect(hub.closeReasons.some((c) => c.role === "peer" && c.reason === "error")).toBe(true);
+    await vi.waitFor(() => expect(senderErrors).toEqual(["p2p_peer_left"]), { timeout: 5000 });
   });
 });

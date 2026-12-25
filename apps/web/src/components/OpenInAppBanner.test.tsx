@@ -54,6 +54,7 @@ describe("OpenInAppBanner helpers", () => {
     expect(buildSealDropAppUrl("/to/0123456789abcdef0123456789abcdef", "#fp=ABC123")).toBe("sealdrop://to/0123456789abcdef0123456789abcdef#fp=ABC123");
     expect(buildSealDropAppUrl("/to/0123456789abcdef0123456789abcdef/owner", "#sk=xwing-v1.SEED&ot=TOK")).toBe("sealdrop://to/0123456789abcdef0123456789abcdef/owner#sk=xwing-v1.SEED&ot=TOK");
     expect(buildSealDropAppUrl("/pair/0123456789abcdef0123456789abcdef", "#k=PAIRKEY")).toBe("sealdrop://pair/0123456789abcdef0123456789abcdef#k=PAIRKEY");
+    expect(buildSealDropAppUrl("/p/0123456789abcdef0123456789abcdef", "#key=P2PKEY")).toBe("sealdrop://p/0123456789abcdef0123456789abcdef#key=P2PKEY");
     expect(buildSealDropAppUrl("/privacy", "")).toBeNull();
     expect(buildSealDropAppUrl("/", "")).toBeNull();
   });
@@ -91,5 +92,23 @@ describe("OpenInAppBanner component", () => {
     );
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("renders a sealdrop:// pair link on non-iOS browsers when allowAllPlatforms is true", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    Object.defineProperty(navigator, "maxTouchPoints", { value: 0, configurable: true });
+    window.history.replaceState({}, "", "/pair/0123456789abcdef0123456789abcdef#k=PAIRKEY");
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <OpenInAppBanner allowAllPlatforms label="Open in SealDrop" />
+      </I18nextProvider>,
+    );
+
+    const link = screen.getByRole("link", { name: "Open in SealDrop" });
+    expect(link).toHaveAttribute("href", "sealdrop://pair/0123456789abcdef0123456789abcdef#k=PAIRKEY");
+    const appsLink = screen.getByRole("link", { name: /Get SealDrop for iOS & Mac/i });
+    expect(appsLink).toHaveAttribute("href", "/apps");
   });
 });

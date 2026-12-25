@@ -107,18 +107,28 @@ export function SendPage() {
       onLinkReady: (link) => setP2pLink(link),
       onProgress: setP2pProgress,
       onComplete: (verified) => setP2pVerified(verified),
-      onError: (code) => setP2pError(code),
+      onError: (code) => {
+        setTurnstileToken(null);
+        setP2pError(code);
+      },
     });
   }, [file, note, turnstileToken, webrtcSupported]);
 
   const handleCancelP2P = useCallback(() => {
     p2pSessionRef.current?.cancel();
     p2pSessionRef.current = null;
+    setTurnstileToken(null);
     setP2pState(null);
     setP2pLink("");
     setP2pProgress(0);
     setP2pVerified(null);
     setP2pError("");
+  }, []);
+
+  const handlePickFile = useCallback((f: File) => {
+    setFile(f);
+    setErrorMsg("");
+    setStep((prev) => (prev === "error" ? "idle" : prev));
   }, []);
 
   useEffect(() => {
@@ -437,6 +447,7 @@ export function SendPage() {
         msg = t("receive.errorGeneric");
       }
       setErrorMsg(msg);
+      setTurnstileToken(null);
       setStep("error");
     }
   }, [file, expiry, paddingLevel, passphrase, useAccessCode, wantDeleteLink, note, turnstileToken, t, navigate, isResuming, resumeSession]);
@@ -474,7 +485,13 @@ export function SendPage() {
                   ? t("p2p.sender.reconnecting", { pct: p2pProgress })
                   : p2pState === "done"
                     ? t("p2p.sender.done")
-                    : t(p2pError === "p2p_peer_left" ? "p2p.error.peerLeft" : "p2p.error.generic");
+                    : t(
+                        p2pError === "p2p_peer_left" || p2pError === "p2p_cancelled"
+                          ? "p2p.error.peerLeft"
+                          : p2pError === "p2p_room_not_found"
+                            ? "p2p.error.roomNotFound"
+                            : "p2p.error.generic",
+                      );
 
     return (
       <div className="page">
@@ -516,7 +533,19 @@ export function SendPage() {
             </p>
           )}
           {p2pState === "error" && (
-            <div className="error-box motion-reveal" role="alert">{statusLabel}</div>
+            <div className="stack-sm">
+              <div className="error-box motion-reveal" role="alert">{statusLabel}</div>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  handleCancelP2P();
+                  setMode("relay");
+                }}
+              >
+                {t("p2p.sender.switchToRelayBtn")}
+              </button>
+            </div>
           )}
           <div className="info-box" role="note">
             <strong>{t("p2p.disclosure.title")}</strong>{" "}
@@ -551,7 +580,7 @@ export function SendPage() {
                 <span>{sharedTargetMessage}</span>
               </div>
             )}
-            {resumeSession && step === "idle" && (
+            {resumeSession && (step === "idle" || step === "error") && (
               <div className="info-box motion-reveal" role="status">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
                   <span>
@@ -564,14 +593,14 @@ export function SendPage() {
                 </div>
               </div>
             )}
-            <FilePicker file={file} onFile={setFile} maxFileSizeBytes={activeLimitBytes} unlimited={mode === "p2p"} />
-            {step === "idle" && mode === "relay" && plusLimitBytes !== null && (
+            <FilePicker file={file} onFile={handlePickFile} maxFileSizeBytes={activeLimitBytes} unlimited={mode === "p2p"} />
+            {(step === "idle" || step === "error") && mode === "relay" && plusLimitBytes !== null && (
               <PlusTokenPanel
                 compact
                 onStatusChange={(next) => setPlusLimitBytes(next?.active ? next.limits.max_file_size_bytes : null)}
               />
             )}
-            {step === "idle" && mode === "relay" && exceedsFreeLimit && (
+            {(step === "idle" || step === "error") && mode === "relay" && exceedsFreeLimit && (
               <div className="info-box motion-reveal" role="note">
                 <strong>{t("send.freeLimitNudge.title")}</strong>{" "}
                 <span>
@@ -599,7 +628,7 @@ export function SendPage() {
                 </span>
               </div>
             )}
-            {step === "idle" && mode === "relay" && plusLimitBytes === null && showTokenPanel && (
+            {(step === "idle" || step === "error") && mode === "relay" && plusLimitBytes === null && showTokenPanel && (
               <PlusTokenPanel
                 compact
                 onStatusChange={(next) => {
@@ -612,7 +641,7 @@ export function SendPage() {
 
           {/* ── Right column: options + action ── */}
           <div className="send-col">
-            {step === "idle" && webrtcSupported && (
+            {(step === "idle" || step === "error") && webrtcSupported && (
               <div className="stack-sm">
                 <p className="hint" id="send-mode-label">{t("send.mode.label")}</p>
                 <div role="radiogroup" aria-labelledby="send-mode-label" className="seg-control">
@@ -638,7 +667,7 @@ export function SendPage() {
               </div>
             )}
 
-            {step === "idle" && mode === "p2p" && (
+            {(step === "idle" || step === "error") && mode === "p2p" && (
               <>
                 <div className="info-box motion-reveal" role="note">
                   <strong>{t("p2p.disclosure.title")}</strong>{" "}
@@ -657,7 +686,7 @@ export function SendPage() {
               </>
             )}
 
-            {step === "idle" && mode === "relay" && (
+            {(step === "idle" || step === "error") && mode === "relay" && (
               <>
                 <ExpirySelector mode="send" value={expiry} onChange={setExpiry} />
 

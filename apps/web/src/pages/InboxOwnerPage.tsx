@@ -5,11 +5,13 @@ import {
   buildInboxLink,
   CHUNK_SIZE_BYTES,
   computePublicKeyFingerprint,
+  createChainedHasher,
   decryptMetadata,
   decryptStream,
   fromBase64Url,
   parseInboxOwnerFragment,
   parseXWingPrivateKeyFragment,
+  toBase64Url,
   unwrapFileKeyV2,
   unwrapP2PKnock,
   type FileMetadata,
@@ -37,6 +39,7 @@ import {
 import {
   computePaddedTotalLength,
   downloadStream,
+  DownloadTooLargeForMemoryError,
   formatBytes,
   formatExpiry,
   needsLargeDownloadWarning,
@@ -55,6 +58,7 @@ import { CopyButton } from "../components/CopyButton.js";
 import { QRCode } from "../components/QRCode.js";
 import { ProgressBar } from "../components/ProgressBar.js";
 import { MultiLineText } from "../components/MultiLineText.js";
+import { OpenInAppBanner } from "../components/OpenInAppBanner.js";
 import { usePageTitle } from "../lib/use-page-title.js";
 
 interface InboxFileEntry {
@@ -85,7 +89,7 @@ interface DecryptedKnockEntry {
 }
 
 const KNOCK_POLL_INTERVAL_MS = 5000;
-const P2P_KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
+const P2P_KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
 function useNoIndex() {
   useEffect(() => {
@@ -120,6 +124,7 @@ export function InboxOwnerPage() {
   const [secretKey, setSecretKey] = useState<string | null>(null);
   const [ownerToken, setOwnerToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [pageError, setPageError] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
 
@@ -302,14 +307,27 @@ export function InboxOwnerPage() {
     await deleteInboxKnock(inboxId, knockId, ownerToken).catch(() => {});
   }
 
-  async function handlePreview(index: number) {
-    const entry = files[index];
+  async function handleRefresh() {
+    if (!inboxId || !secretKey || !ownerToken || refreshing) return;
+    setRefreshing(true);
+    setStatusMsg("");
+    try {
+      await loadInbox(inboxId, secretKey, ownerToken);
+    } catch {
+      setStatusMsg(t("inbox.owner.errorRefresh"));
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function handlePreview(fileId: string) {
+    const entry = files.find((f) => f.record.file_id === fileId);
     if (!entry || !inboxId || !secretKey || !ownerToken || !entry.meta) return;
 
     const kind = classifyPreviewKind(entry.meta.filename, entry.meta.mimeType, entry.meta.sizeBytes);
     if (!kind) return;
 
-    setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, previewing: true, error: "", progressPct: 0 } : f)));
+    setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, previewing: true, error: "", progressPct: 0 } : f)));
     try {
       const r = entry.record;
       const fileKey = await unwrapFileKeyV2(r.wrapped_file_key, r.kem_ciphertext, r.wrapped_key_iv, secretKey, inboxId);
@@ -325,16 +343,27 @@ export function InboxOwnerPage() {
       const encryptedStream = await getInboxOwnerFileBlob(inboxId, r.file_id, ownerToken);
       const plaintextStream = decryptStream(encryptedStream, fileKey, fileIv, decryptLength, (bytesDecrypted) => {
         setFiles((prev) =>
-          prev.map((f, j) => (
-            j === index
+          prev.map((f) => (
+            f.record.file_id === fileId
               ? { ...f, progressPct: Math.min(99, Math.round((bytesDecrypted / decryptLength) * 100)) }
               : f
           )),
         );
       }, chunkSizeBytes);
 
-      const bytes = await collectStreamBytes(plaintextStream, meta.sizeBytes);
-      if (bytes.byteLength !== meta.sizeBytes || !isSafePreviewPayload(bytes, kind)) {
+      const hasher = createChainedHasher();
+      const bytes = await collectStreamBytes(plaintextStream, meta.sizeBytes, (chunk) => hasher.update(chunk));
+      if (bytes.byteLength !== meta.sizeBytes) {
+        throw new Error("truncated_preview_stream");
+      }
+      if (meta.sha256) {
+        const digest = hasher.digest();
+        if (digest === null || toBase64Url(digest) !== meta.sha256) {
+          setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, previewing: false, error: t("inbox.owner.errorIntegrity") } : f)));
+          return;
+        }
+      }
+      if (!isSafePreviewPayload(bytes, kind)) {
         throw new Error("unsafe_preview_payload");
       }
 
@@ -353,19 +382,20 @@ export function InboxOwnerPage() {
         previewUrlRef.current = url;
         setPreview({ fileId: r.file_id, filename: meta.filename, sizeBytes: meta.sizeBytes, kind, blob, url, text: null });
       }
-      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, previewing: false, progressPct: 100 } : f)));
+      setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, previewing: false, progressPct: 100 } : f)));
     } catch {
-      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, previewing: false, error: t("inbox.owner.previewError") } : f)));
+      setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, previewing: false, error: t("inbox.owner.previewError") } : f)));
     }
   }
 
-  async function handleDownload(index: number) {
-    const entry = files[index];
+  async function handleDownload(fileId: string) {
+    const idx = files.findIndex((f) => f.record.file_id === fileId);
+    const entry = idx >= 0 ? files[idx] : undefined;
     if (!entry || !inboxId || !secretKey || !ownerToken) return;
 
-    setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, unlocking: true, error: "", progressPct: 0 } : f)));
+    setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, unlocking: true, error: "", progressPct: 0 } : f)));
     try {
-      const preparedWritable = prepareStreamingDownload(entry.meta?.filename ?? t("inbox.owner.sealedFile", { n: index + 1 }));
+      const preparedWritable = prepareStreamingDownload(entry.meta?.filename ?? t("inbox.owner.sealedFile", { n: idx + 1 }));
       const writable = preparedWritable ? await preparedWritable : undefined;
       const r = entry.record;
       const fileKey = await unwrapFileKeyV2(r.wrapped_file_key, r.kem_ciphertext, r.wrapped_key_iv, secretKey, inboxId);
@@ -383,44 +413,61 @@ export function InboxOwnerPage() {
       const encryptedStream = await getInboxOwnerFileBlob(inboxId, r.file_id, ownerToken);
       const plaintextStream = decryptStream(encryptedStream, fileKey, fileIv, decryptLength, (bytesDecrypted) => {
         setFiles((prev) =>
-          prev.map((f, j) => (
-            j === index
+          prev.map((f) => (
+            f.record.file_id === fileId
               ? { ...f, progressPct: Math.min(99, Math.round((bytesDecrypted / decryptLength) * 100)) }
               : f
           )),
         );
       }, chunkSizeBytes);
 
+      const hasher = createChainedHasher();
       await downloadStream(meta.filename, plaintextStream, {
         maxBytes: meta.sizeBytes,
         totalBytes: meta.sizeBytes,
         mimeType: meta.mimeType,
         ...(writable ? { preparedWritable: writable } : {}),
+        onChunk: (chunk) => hasher.update(chunk),
       });
 
-      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, meta, unlocking: false, done: true, progressPct: 100 } : f)));
-    } catch {
-      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, unlocking: false, error: t("inbox.owner.errorDecrypt") } : f)));
+      if (meta.sha256) {
+        const digest = hasher.digest();
+        if (digest === null || toBase64Url(digest) !== meta.sha256) {
+          setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, meta, unlocking: false, error: t("inbox.owner.errorIntegrity") } : f)));
+          return;
+        }
+      }
+
+      setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, meta, unlocking: false, done: true, progressPct: 100 } : f)));
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, unlocking: false } : f)));
+        return;
+      }
+      const msg = err instanceof DownloadTooLargeForMemoryError
+        ? t("sendFile.error.downloadTooLarge")
+        : t("inbox.owner.errorDecrypt");
+      setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, unlocking: false, error: msg } : f)));
     }
   }
 
-  async function handleDeleteFile(index: number) {
-    const entry = files[index];
+  async function handleDeleteFile(fileId: string) {
+    const entry = files.find((f) => f.record.file_id === fileId);
     if (!entry || !inboxId || !ownerToken) return;
-    setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, deleting: true, error: "" } : f)));
+    setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, deleting: true, error: "" } : f)));
     try {
-      await deleteInboxOwnerFile(inboxId, entry.record.file_id, ownerToken);
-      if (preview?.fileId === entry.record.file_id) {
+      await deleteInboxOwnerFile(inboxId, fileId, ownerToken);
+      if (preview?.fileId === fileId) {
         closePreview();
       }
-      setFiles((prev) => prev.filter((_, i) => i !== index));
+      setFiles((prev) => prev.filter((f) => f.record.file_id !== fileId));
       setInbox((prev) => prev ? {
         ...prev,
         file_count: Math.max(0, prev.file_count - 1),
         storage_used_bytes: Math.max(0, prev.storage_used_bytes - entry.record.size_bytes),
       } : prev);
     } catch {
-      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, deleting: false, error: t("inbox.owner.errorDelete") } : f)));
+      setFiles((prev) => prev.map((f) => (f.record.file_id === fileId ? { ...f, deleting: false, error: t("inbox.owner.errorDelete") } : f)));
     }
   }
 
@@ -609,7 +656,18 @@ export function InboxOwnerPage() {
           </div>
         )}
 
-        <h2 className="title" style={{ fontSize: "1.1rem" }}>{t("inbox.owner.filesHeading")}</h2>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+          <h2 className="title" style={{ fontSize: "1.1rem" }}>{t("inbox.owner.filesHeading")}</h2>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ fontSize: "0.8rem", padding: "0.3rem 0.7rem" }}
+            disabled={refreshing}
+            onClick={() => void handleRefresh()}
+          >
+            {refreshing ? "…" : t("inbox.owner.refreshBtn")}
+          </button>
+        </div>
         {files.length === 0 ? (
           <div style={{ textAlign: "center", padding: "1.5rem 0" }}>
             <p style={{ fontSize: "2rem" }} aria-hidden="true">📭</p>
@@ -652,7 +710,7 @@ export function InboxOwnerPage() {
                         className="btn btn-secondary"
                         style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
                         disabled={isBusy}
-                        onClick={() => void handlePreview(i)}
+                        onClick={() => void handlePreview(f.record.file_id)}
                       >
                         {f.previewing ? "…" : t("inbox.owner.previewBtn")}
                       </button>
@@ -660,7 +718,7 @@ export function InboxOwnerPage() {
                     <button
                       className="file-card__btn"
                       disabled={isBusy}
-                      onClick={() => void handleDownload(i)}
+                      onClick={() => void handleDownload(f.record.file_id)}
                     >
                       {f.done ? t("inbox.owner.saved") : f.unlocking ? "…" : t("inbox.owner.download")}
                     </button>
@@ -668,7 +726,7 @@ export function InboxOwnerPage() {
                       className="btn btn-secondary"
                       style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
                       disabled={isBusy}
-                      onClick={() => void handleDeleteFile(i)}
+                      onClick={() => void handleDeleteFile(f.record.file_id)}
                     >
                       {f.deleting ? "…" : t("inbox.owner.deleteFile")}
                     </button>
@@ -726,6 +784,7 @@ export function InboxOwnerPage() {
                 className="input"
                 type="password"
                 autoComplete="new-password"
+                maxLength={INBOX_PIN_MAX_CHARS}
                 placeholder={t("inbox.owner.pinPlaceholder")}
                 value={pinDraft}
                 onChange={(e) => setPinDraft(e.target.value)}
@@ -779,6 +838,7 @@ export function InboxOwnerPage() {
           )}
         </details>
 
+        <OpenInAppBanner />
         <MultiLineText text={t("inbox.owner.safety")} className="safety-label" />
       </div>
     </div>

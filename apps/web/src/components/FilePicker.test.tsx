@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { FilePicker } from "./FilePicker.js";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import i18n from "i18next";
@@ -13,6 +13,7 @@ const EN = {
     tapToChange: "Tap to change",
     hint: "Up to {{size}}",
     tooLarge: "File too large (max {{size}})",
+    emptyFile: "This file is empty (0 bytes). Please choose a non-empty file.",
     ariaChoose: "Choose a file to upload",
     ariaSelected: "Selected file {{name}}. Press Enter to choose a different file.",
   },
@@ -23,6 +24,7 @@ const CS = {
     tapToChange: "Klepnutím změníte",
     hint: "Až {{size}}",
     tooLarge: "Soubor je příliš velký (max {{size}})",
+    emptyFile: "Tento soubor je prázdný (0 bajtů). Vyberte prosím neprázdný soubor.",
     ariaChoose: "Vyberte soubor k nahrání",
     ariaSelected: "Vybraný soubor {{name}}. Stiskněte Enter pro výběr jiného souboru.",
   },
@@ -77,6 +79,22 @@ describe("FilePicker i18n", () => {
       </I18nextProvider>,
     );
     expect(screen.getByText("Up to 200 GB")).toBeInTheDocument();
+  });
+
+  it("rejects 0-byte files with an inline error", () => {
+    void i18n.changeLanguage("en");
+    let picked: File | null = null;
+    const { container } = render(
+      <I18nextProvider i18n={i18n}>
+        <FilePicker file={null} onFile={(f) => { picked = f; }} />
+      </I18nextProvider>,
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const emptyFile = new File([], "empty.txt", { type: "text/plain" });
+    fireEvent.change(input, { target: { files: [emptyFile] } });
+
+    expect(picked).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent(/empty \(0 bytes\)/i);
   });
 });
 

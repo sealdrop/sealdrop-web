@@ -70,6 +70,7 @@ export function ReceivePage() {
             ? t("receive.errorServer")
             : t("receive.errorGeneric");
       setErrorMsg(msg);
+      setTurnstileToken(null);
       setStep("error");
     }
   }
@@ -82,8 +83,8 @@ export function ReceivePage() {
       return;
     }
     const trimmedPin = requirePin ? uploadPin.trim() : "";
-    if (trimmedPin && (trimmedPin.length < INBOX_PIN_MIN_CHARS || trimmedPin.length > INBOX_PIN_MAX_CHARS)) {
-      setErrorMsg(t("inbox.owner.errorPinLength", { min: INBOX_PIN_MIN_CHARS, max: INBOX_PIN_MAX_CHARS }));
+    if (requirePin && (trimmedPin.length < INBOX_PIN_MIN_CHARS || trimmedPin.length > INBOX_PIN_MAX_CHARS)) {
+      setErrorMsg(t("inbox.create.errorPinRequired", { min: INBOX_PIN_MIN_CHARS, max: INBOX_PIN_MAX_CHARS }));
       setStep("error");
       return;
     }
@@ -113,9 +114,15 @@ export function ReceivePage() {
     } catch (err) {
       const msg = err instanceof ApiError ? t("inbox.create.errorServer") : t("inbox.create.errorGeneric");
       setErrorMsg(msg);
+      setTurnstileToken(null);
       setStep("error");
     }
   }
+
+  const invalidInboxPin =
+    mode === "inbox" &&
+    requirePin &&
+    (uploadPin.trim().length < INBOX_PIN_MIN_CHARS || uploadPin.trim().length > INBOX_PIN_MAX_CHARS);
 
   if (step === "done") {
     const isInbox = mode === "inbox";
@@ -167,7 +174,7 @@ export function ReceivePage() {
             role="tab"
             aria-selected={mode === "temporary"}
             className={`btn ${mode === "temporary" ? "btn-primary" : "btn-secondary"}`}
-            onClick={() => { setMode("temporary"); setErrorMsg(""); setStep("idle"); }}
+            onClick={() => { setMode("temporary"); setErrorMsg(""); setTurnstileToken(null); setStep("idle"); }}
           >
             {t("inbox.create.tabTemporary")}
           </button>
@@ -175,7 +182,7 @@ export function ReceivePage() {
             role="tab"
             aria-selected={mode === "inbox"}
             className={`btn ${mode === "inbox" ? "btn-primary" : "btn-secondary"}`}
-            onClick={() => { setMode("inbox"); setErrorMsg(""); setStep("idle"); }}
+            onClick={() => { setMode("inbox"); setErrorMsg(""); setTurnstileToken(null); setStep("idle"); }}
           >
             {t("inbox.create.tabPersonal")}
           </button>
@@ -235,6 +242,11 @@ export function ReceivePage() {
                   onChange={(e) => setUploadPin(e.target.value)}
                   disabled={step === "creating"}
                 />
+                {invalidInboxPin && (
+                  <p className="hint" role="alert" style={{ color: "var(--de-error)" }}>
+                    {t("inbox.create.errorPinRequired", { min: INBOX_PIN_MIN_CHARS, max: INBOX_PIN_MAX_CHARS })}
+                  </p>
+                )}
               </div>
             )}
             <p className="hint">{t("inbox.create.limitsNote")}</p>
@@ -259,7 +271,7 @@ export function ReceivePage() {
             />
             <button
               className="btn btn-primary"
-              disabled={(turnstileEnabled && !turnstileToken) || (mode === "inbox" && !displayName.trim())}
+              disabled={(turnstileEnabled && !turnstileToken) || (mode === "inbox" && !displayName.trim()) || invalidInboxPin}
               onClick={() => void (mode === "inbox" ? handleCreateInbox() : handleCreate())}
             >
               {t(mode === "inbox" ? "inbox.create.createBtn" : "receive.createBtn")}

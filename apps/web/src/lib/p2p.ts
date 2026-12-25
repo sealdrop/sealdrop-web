@@ -33,6 +33,8 @@ const ICE_RESTART_FALLBACK_MS = 12_000;
 const RECOVERY_DEADLINE_MS = 60_000;
 const MAX_RESUME_ATTEMPTS = 5;
 const RECEIVER_ACK_FLUSH_MS = 250;
+const INITIAL_CONNECT_MAX_ATTEMPTS = 3;
+const INITIAL_CONNECT_DEADLINE_MS = 10_000;
 const TERMINAL_WS_CLOSE_CODES = new Set([4003, 4008, 4009]);
 
 export const P2P_ICE_SERVERS: RTCIceServer[] = [
@@ -256,7 +258,7 @@ export function startP2PSender(options: P2PSenderOptions): P2PSessionHandle {
   const fail = (code: string) => {
     if (cancelled || finished) return;
     finished = true;
-    cleanup();
+    cleanup("error");
     options.onState("error");
     options.onError(code);
   };
@@ -982,10 +984,12 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
     finished = true;
     try { streamController?.error(new Error(code)); } catch { /* ignore */ }
     streamController = null;
-    cleanup();
+    cleanup("error");
     options.onState("error");
     options.onError(code);
   };
+
+  let cancelNotifyFn: ((closeReason: string) => void) | null = null;
 
   void (async () => {
     try {
@@ -1004,6 +1008,9 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
       let remoteDescSet = false;
       let signalChain = Promise.resolve();
       let reconnectAttempt = 0;
+      let hasEverAuthed = false;
+      let initialConnectAttempts = 0;
+      const initialConnectStartedAt = Date.now();
       let wsAuthed = false;
       let counterpartPresent = false;
       let pendingIceRestartRequest = false;
@@ -1013,6 +1020,7 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
       // Session-level transfer state preserved across RTCPeerConnection replacements
       let manifest: P2PFileManifest | null = null;
       let baseIv: Uint8Array<ArrayBuffer> | null = null;
+      let accepting = false;
       let accepted = false;
       let expectedChunk = 0;
       let downloadPromise: Promise<void> | null = null;
@@ -1022,6 +1030,46 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
       let activeEpoch = 0;
       let lastControlSeq = -1;
       let waitingForResumedManifest = false;
+
+      cancelNotifyFn = (closeReason: string) => {
+        const dcToNotify = channel;
+        const pcToClose = pc;
+        const wsToClose = ws;
+        const epochToNotify = activeEpoch;
+        reconnectTimer = clearTimer(reconnectTimer);
+        iceGraceTimer = clearTimer(iceGraceTimer);
+        recoveryDeadlineTimer = clearTimer(recoveryDeadlineTimer);
+        clearKeepalive();
+        clearListeners();
+        transferGuard.release();
+        channel = null;
+        pc = null;
+        ws = null;
+        if (!dcToNotify || dcToNotify.readyState !== "open") {
+          detachAndCloseChannel(dcToNotify);
+          detachAndClosePeerConnection(pcToClose);
+          try { wsToClose?.close(1000, closeReason); } catch { /* ignore */ }
+          return;
+        }
+        const cancelSeq = Math.max(lastControlSeq + 1, epochToNotify * 4 + 1);
+        void encryptP2PControlFrame(
+          { type: "cancel" } satisfies ControlPayload,
+          dataKey,
+          options.roomId,
+          cancelSeq,
+        )
+          .then((cancelFrame) => {
+            if (dcToNotify.readyState === "open") {
+              try { dcToNotify.send(cancelFrame); } catch { /* ignore */ }
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            detachAndCloseChannel(dcToNotify);
+            detachAndClosePeerConnection(pcToClose);
+            try { wsToClose?.close(1000, closeReason); } catch { /* ignore */ }
+          });
+      };
 
       const canReconnectSocket = () => !finished && !cancelled && !permanentlyClosed;
 
@@ -1180,8 +1228,27 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
                 lastControlSeq = 0;
                 options.onState("ready");
                 options.onManifest(m, async (preparedWritable) => {
-                  if (accepted || cancelled || finished) return;
+                  if (accepted || accepting || cancelled || finished) return;
+                  accepting = true;
+                  let resolvedWritable: Awaited<DownloadStreamOptions["preparedWritable"]> | undefined;
+                  if (preparedWritable) {
+                    try {
+                      resolvedWritable = await preparedWritable;
+                    } catch (err) {
+                      accepting = false;
+                      if (err instanceof Error && err.name === "AbortError") {
+                        return;
+                      }
+                      throw err;
+                    }
+                  }
+                  if (accepted || cancelled || finished) {
+                    accepting = false;
+                    try { await resolvedWritable?.close(); } catch { /* ignore */ }
+                    return;
+                  }
                   accepted = true;
+                  accepting = false;
                   options.onState("receiving");
                   options.onProgress(0);
                   const stream = new ReadableStream<Uint8Array>({
@@ -1189,12 +1256,20 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
                       streamController = controller;
                     },
                   });
-                  downloadPromise = downloadStream(m.filename, stream, {
+                  const dlPromise = downloadStream(m.filename, stream, {
                     maxBytes: m.sizeBytes,
                     totalBytes: m.sizeBytes,
                     mimeType: m.mimeType,
-                    ...(preparedWritable ? { preparedWritable } : {}),
+                    ...(resolvedWritable ? { preparedWritable: resolvedWritable } : {}),
                     onChunk: (chunk) => hasher.update(chunk),
+                  });
+                  downloadPromise = dlPromise;
+                  dlPromise.catch((err: unknown) => {
+                    if (cancelled || finished) return;
+                    const code = err instanceof Error && err.name === "DownloadTooLargeForMemoryError"
+                      ? "p2p_download_too_large"
+                      : "p2p_receive_failed";
+                    fail(code);
                   });
                   if (channel?.readyState === "open" && !waitingForResumedManifest) {
                     await sendAcceptControl(channel, activeEpoch);
@@ -1377,6 +1452,7 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
         reconnectTimer = clearTimer(reconnectTimer);
         wsAuthed = false;
         counterpartPresent = false;
+        if (!hasEverAuthed) initialConnectAttempts += 1;
         const socket = new WebSocket(wsUrl);
         ws = socket;
 
@@ -1410,6 +1486,7 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
             return;
           }
           if (msg.type === "authed") {
+            hasEverAuthed = true;
             wsAuthed = true;
             if (msg.ice_servers?.length) effectiveIceServers = msg.ice_servers;
             if (!pc && !manifest && currentGeneration === 0 && !waitingForResumedManifest) {
@@ -1522,6 +1599,14 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
             return;
           }
           if (!finished && !cancelled) {
+            if (!hasEverAuthed) {
+              const deadlineExceeded = Date.now() - initialConnectStartedAt >= INITIAL_CONNECT_DEADLINE_MS;
+              if (initialConnectAttempts >= INITIAL_CONNECT_MAX_ATTEMPTS || deadlineExceeded) {
+                permanentlyClosed = true;
+                fail("p2p_room_not_found");
+                return;
+              }
+            }
             if (canReconnectSocket()) {
               scheduleReconnect();
             } else if (!isChannelHealthy(channel, pc)) {
@@ -1569,7 +1654,11 @@ export function startP2PReceiver(options: P2PReceiverOptions): P2PSessionHandle 
       cancelled = true;
       try { streamController?.error(new Error("cancelled")); } catch { /* ignore */ }
       streamController = null;
-      cleanup("cancel");
+      if (cancelNotifyFn) {
+        cancelNotifyFn("cancel");
+      } else {
+        cleanup("cancel");
+      }
     },
   };
 }
