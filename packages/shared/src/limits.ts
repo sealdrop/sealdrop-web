@@ -34,3 +34,9 @@ export const INBOX_PLUS_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024 * 1024; // 25 GiB
 export const INBOX_PLUS_FILE_TTL_DAYS = 30;
 export const INBOX_PLUS_INACTIVITY_DAYS = 180;
 export const INBOX_DNS_RATE_LIMIT_PER_MINUTE = 30;
+
+// Free-tier Device Mesh limits (Two-Way Pairing QR + Zero-Knowledge P2P Knock)
+export const INBOX_KNOCK_TTL_SECONDS = 45;
+export const INBOX_KNOCK_MAX_PENDING = 5;
+export const INBOX_KNOCK_HOURLY_LIMIT_PER_IP = 20;
+export const DEVICE_PAIR_TTL_SECONDS = 300;

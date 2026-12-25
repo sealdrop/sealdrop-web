@@ -1582,7 +1582,11 @@
       "ownerLabel": "Private Owner Link (keep secret)",
       "ownerLinkWarning": "Contains your post-quantum decryption key and management token. Save it in a password manager.",
       "openOwnerBtn": "Open Owner Inbox",
-      "safety": "Zero accounts. Encrypted in the sender's browser with X-Wing (ML-KEM-768 + X25519) before upload."
+      "safety": "Zero accounts. Encrypted in the sender's browser with X-Wing (ML-KEM-768 + X25519) before upload.",
+      "step1": "1. Generates a post-quantum keypair saved only in your owner link.",
+      "step2": "2. Share your public link or QR code — senders don't need an account.",
+      "step3": "3. Encrypted files wait safely until you download or delete them.",
+      "requirePinLabel": "Require an upload PIN"
     },
     "upload": {
       "pageTitle": "Send to Personal Sealed Inbox — SealDrop",
@@ -1675,7 +1679,22 @@
       "dnsHint": "Point a domain or subdomain you own to this inbox with a DNS TXT record.",
       "dnsHostLabel": "Record host:",
       "dnsValueLabel": "Record value:",
-      "dnsShareHint": "Once propagated, anyone can send files using {{url}} (fingerprint verified automatically)."
+      "dnsShareHint": "Once propagated, anyone can send files using {{url}} (fingerprint verified automatically).",
+      "previewBtn": "Preview",
+      "previewTitle": "Inline Preview",
+      "previewError": "Could not safely preview this file.",
+      "knockBannerTitle": "Incoming Direct P2P Beam",
+      "knockAcceptBtn": "Accept (P2P)",
+      "knockDismissBtn": "Dismiss"
     }
+  },
+  "pair": {
+    "pageTitle": "Pair devices — SealDrop",
+    "title": "Pair your devices",
+    "subtitle": "Two-way device pairing links open natively in the SealDrop app for macOS, iOS, or Android.",
+    "instructions": "Open this link on a device with SealDrop installed to complete encrypted two-way pairing. Your pairing key stays in the URL fragment and is never sent to the server.",
+    "copyLink": "Copy link",
+    "getApps": "Get SealDrop apps",
+    "safety": "Zero-knowledge pairing. The #k= pairing key never leaves your devices."
   }
 }

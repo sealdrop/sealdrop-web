@@ -53,6 +53,7 @@ describe("OpenInAppBanner helpers", () => {
     expect(buildSealDropAppUrl("/r/drop99/owner", "#privateKey=PK123")).toBe("sealdrop://r/drop99/owner#privateKey=PK123");
     expect(buildSealDropAppUrl("/to/0123456789abcdef0123456789abcdef", "#fp=ABC123")).toBe("sealdrop://to/0123456789abcdef0123456789abcdef#fp=ABC123");
     expect(buildSealDropAppUrl("/to/0123456789abcdef0123456789abcdef/owner", "#sk=xwing-v1.SEED&ot=TOK")).toBe("sealdrop://to/0123456789abcdef0123456789abcdef/owner#sk=xwing-v1.SEED&ot=TOK");
+    expect(buildSealDropAppUrl("/pair/0123456789abcdef0123456789abcdef", "#k=PAIRKEY")).toBe("sealdrop://pair/0123456789abcdef0123456789abcdef#k=PAIRKEY");
     expect(buildSealDropAppUrl("/privacy", "")).toBeNull();
     expect(buildSealDropAppUrl("/", "")).toBeNull();
   });

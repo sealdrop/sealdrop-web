@@ -44,6 +44,12 @@ describe("apple-app-site-association", () => {
     expect(allPaths).toContain("/to/*");
   });
 
+  it("includes /pair/* component for two-way device pairing links", () => {
+    const applinks = aasa.applinks as { details: Array<{ components: Array<{ "/": string }> }> };
+    const allPaths = applinks.details.flatMap((d) => (d.components ?? []).map((c) => c["/"]));
+    expect(allPaths).toContain("/pair/*");
+  });
+
   it("does not claim landing or CLI paths", () => {
     const applinks = aasa.applinks as { details: Array<{ components: Array<{ "/": string }> }> };
     const allPaths = applinks.details.flatMap((d) => (d.components ?? []).map((c) => c["/"]));

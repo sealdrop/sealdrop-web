@@ -265,4 +265,43 @@ export interface InboxOwnerSummaryResponse {
   file_count: number;
   is_paused: boolean;
   auto_paused_reason: "inactive" | null;
+  pending_knock_count?: number;
 }
+
+export interface InboxKnockRecord {
+  knock_id: string;
+  key_exchange: KeyExchange;
+  kem_ciphertext: string;
+  wrapped_key: string;
+  wrapped_key_iv: string;
+  encrypted_payload: string;
+  payload_iv: string;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface InboxKnockCreateResponse {
+  knock_id: string;
+  expires_at: string;
+}
+
+export interface InboxOwnerKnocksResponse {
+  knocks: InboxKnockRecord[];
+}
+
+export interface DevicePairCreateResponse {
+  pair_id: string;
+  host_token: string;
+  expires_at: string;
+}
+
+export interface DevicePairGetResponse {
+  pair_id: string;
+  encrypted_offer: string;
+  offer_iv: string;
+  expires_at: string;
+}
+
+export type DevicePairStatusResponse =
+  | { completed: false }
+  | { completed: true; encrypted_reply: string; reply_iv: string };

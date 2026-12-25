@@ -27,6 +27,7 @@ const DropPage = lazyNamed(() => import("./pages/DropPage.js"), "DropPage");
 const OwnerPage = lazyNamed(() => import("./pages/OwnerPage.js"), "OwnerPage");
 const InboxUploadPage = lazyNamed(() => import("./pages/InboxUploadPage.js"), "InboxUploadPage");
 const InboxOwnerPage = lazyNamed(() => import("./pages/InboxOwnerPage.js"), "InboxOwnerPage");
+const PairDevicePage = lazyNamed(() => import("./pages/PairDevicePage.js"), "PairDevicePage");
 const OpenPage = lazyNamed(() => import("./pages/OpenPage.js"), "OpenPage");
 const NotFoundPage = lazyNamed(() => import("./pages/NotFoundPage.js"), "NotFoundPage");
 const ProPage = lazyNamed(() => import("./pages/ProPage.js"), "ProPage");
@@ -117,6 +118,7 @@ export function App() {
                 <Route path="/r/:dropId/owner" element={<PageTransition><OwnerPage /></PageTransition>} />
                 <Route path="/to/:inboxId" element={<PageTransition><InboxUploadPage /></PageTransition>} />
                 <Route path="/to/:inboxId/owner" element={<PageTransition><InboxOwnerPage /></PageTransition>} />
+                <Route path="/pair/:pairId" element={<PageTransition><PairDevicePage /></PageTransition>} />
                 <Route path="/open" element={<PageTransition><OpenPage /></PageTransition>} />
                 <Route path="/cli" element={<PageTransition><CliLandingPage /></PageTransition>} />
                 <Route path="/cli/authorize" element={<PageTransition><CliAuthorizePage /></PageTransition>} />
