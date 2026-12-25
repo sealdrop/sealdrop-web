@@ -75,12 +75,15 @@ export function InboxUploadPage() {
   const [uploadPin, setUploadPin] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [unavailableReason, setUnavailableReason] = useState<"not_found" | "paused" | "inactive" | "full">("not_found");
   const [errorMsg, setErrorMsg] = useState("");
   const [progressPct, setProgressPct] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setStep("loading");
+    setErrorMsg("");
     const pinnedFp = parseInboxFingerprint(window.location.hash);
     const domainParam = inboxId && (inboxId.startsWith("@") || inboxId.includes("."))
       ? normalizeInboxDomain(inboxId)
@@ -88,6 +91,7 @@ export function InboxUploadPage() {
     setExpectedFp(pinnedFp);
     setVerifiedDomain(null);
     setResolvedInboxId("");
+    setInfo(null);
 
     void (async () => {
       try {
@@ -147,7 +151,7 @@ export function InboxUploadPage() {
     })();
 
     return () => { cancelled = true; };
-  }, [inboxId, t]);
+  }, [inboxId, loadAttempt, t]);
 
   async function handleUpload() {
     const targetInboxId = resolvedInboxId || info?.inbox_id || inboxId;
@@ -257,6 +261,7 @@ export function InboxUploadPage() {
       setProgressPct(100);
       setStep("done");
     } catch (err) {
+      setTurnstileToken(null);
       if (err instanceof ApiError) {
         if (err.serverError === "pin_required") {
           setErrorMsg(t("inbox.upload.errorPinRequired"));
@@ -315,6 +320,26 @@ export function InboxUploadPage() {
     );
   }
 
+  if (step === "error" && !info) {
+    return (
+      <div className="page">
+        <div className="card stack" style={{ textAlign: "center" }}>
+          <div className="success-icon" aria-hidden="true">⚠️</div>
+          <h1 className="title">{t("inbox.upload.errorTitle")}</h1>
+          <div className="error-box motion-reveal" role="alert">{errorMsg || t("inbox.upload.errorLoad")}</div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setLoadAttempt((n) => n + 1)}
+          >
+            {t("inbox.upload.retryBtn")}
+          </button>
+          <Link to="/" className="btn btn-secondary">{t("common.goToSealDrop")}</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (step === "fp_mismatch") {
     return (
       <div className="page">
@@ -362,6 +387,7 @@ export function InboxUploadPage() {
               setFile(null);
               setNote("");
               setProgressPct(0);
+              setTurnstileToken(null);
               setStep("ready");
             }}
           >
@@ -396,6 +422,11 @@ export function InboxUploadPage() {
         </div>
 
         <FilePicker file={file} onFile={setFile} {...(info ? { maxFileSizeBytes: info.max_file_size_bytes } : {})} />
+        {exceedsLimit && (
+          <p className="hint motion-reveal" role="alert" style={{ color: "var(--de-error)" }}>
+            {t("inbox.upload.errorTooLarge")}
+          </p>
+        )}
 
         <div className="stack-sm">
           <label className="label" htmlFor="inbox-sender-name">{t("inbox.upload.senderNameLabel")}</label>

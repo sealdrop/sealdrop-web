@@ -22,6 +22,7 @@ import {
   type InboxOwnerKnocksResponse,
   type InboxOwnerSummaryResponse,
   type InboxPatchResponse,
+  type DevicePairGetResponse,
 } from "@sealdrop/shared";
 import { FREE_TIER_MAX_FILE_BYTES, PLUS_TIER_MAX_FILE_BYTES } from "./app-store.js";
 import { getStoredPlusToken } from "./plus-token.js";
@@ -592,4 +593,8 @@ export async function deleteInboxKnock(
     method: "DELETE",
     headers: { "X-Inbox-Owner-Token": ownerToken },
   });
+}
+
+export async function getPairSession(pairId: string): Promise<DevicePairGetResponse> {
+  return req(`/api/inbox/pair/${segment(pairId)}`);
 }

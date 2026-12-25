@@ -76,6 +76,9 @@
 /to/*
   X-Robots-Tag: noindex, nofollow, noarchive
 
+/pair/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
 /open
   X-Robots-Tag: noindex, nofollow, noarchive
 

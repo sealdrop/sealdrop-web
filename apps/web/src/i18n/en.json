@@ -68,7 +68,8 @@
     "tapToChange": "tap to change",
     "tooLarge": "File is too large. Maximum size is {{size}}.",
     "ariaChoose": "Choose a file to upload",
-    "ariaSelected": "Selected file {{name}}. Press Enter to choose a different file."
+    "ariaSelected": "Selected file {{name}}. Press Enter to choose a different file.",
+    "emptyFile": "This file is empty (0 bytes). Please choose a non-empty file."
   },
   "expiry": {
     "label": "Expires",
@@ -1394,7 +1395,8 @@
       "done": "Transfer complete",
       "linkLabel": "Direct P2P link (keep this tab open)",
       "linkWarning": "Anyone with this link can connect while this tab stays open. The #key= stays in the fragment and is never sent to the server.",
-      "newBtn": "Start another transfer"
+      "newBtn": "Start another transfer",
+      "switchToRelayBtn": "Switch to Encrypted Relay"
     },
     "receive": {
       "consentTitle": "Direct P2P file transfer",
@@ -1414,13 +1416,17 @@
       "doneTitle": "Transfer complete",
       "doneSubtitle": "The file was saved directly from the sender's device.",
       "doneSafety": "Zero file bytes were stored on SealDrop servers.",
-      "errorTitle": "P2P transfer unavailable"
+      "errorTitle": "P2P transfer unavailable",
+      "cancelledTitle": "Transfer cancelled",
+      "cancelledSubtitle": "You cancelled this Direct P2P transfer. No more data will be exchanged."
     },
     "error": {
       "unsupported": "This browser does not support WebRTC Direct P2P transfers. Use Encrypted Relay instead.",
       "missingKey": "This Direct P2P link is incomplete. The #key= fragment is missing or invalid.",
       "peerLeft": "The other peer disconnected before the transfer finished.",
-      "generic": "Direct P2P connection failed. Check that both browsers are open or use Encrypted Relay."
+      "generic": "Direct P2P connection failed. Check that both browsers are open or use Encrypted Relay.",
+      "roomNotFound": "This Direct P2P link has expired or does not exist. Ask the sender for a new link.",
+      "downloadTooLarge": "This browser cannot save a file this large without running out of memory. Try Chrome, Edge, Firefox, or Safari in a regular window."
     }
   },
   "proPage": {
@@ -1588,7 +1594,8 @@
       "step1": "1. Generates a post-quantum keypair saved only in your owner link.",
       "step2": "2. Share your public link or QR code — senders don't need an account.",
       "step3": "3. Encrypted files wait safely until you download or delete them.",
-      "requirePinLabel": "Require an upload PIN"
+      "requirePinLabel": "Require an upload PIN",
+      "errorPinRequired": "Enter an upload PIN ({{min}}–{{max}} characters) or uncheck the PIN requirement."
     },
     "upload": {
       "pageTitle": "Send to Personal Sealed Inbox — SealDrop",
@@ -1625,7 +1632,9 @@
       "sendAnother": "Send another file",
       "reportAbuse": "Report abuse",
       "safety": "Zero-knowledge upload. File contents, filename, sender name, and note are encrypted in your browser.",
-      "dnsVerified": "Verified via _sealdrop.{{domain}} DNS TXT ({{fp}})"
+      "dnsVerified": "Verified via _sealdrop.{{domain}} DNS TXT ({{fp}})",
+      "errorTitle": "Could not load inbox",
+      "retryBtn": "Retry"
     },
     "owner": {
       "pageTitle": "Owner Inbox — SealDrop",
@@ -1687,7 +1696,10 @@
       "previewError": "Could not safely preview this file.",
       "knockBannerTitle": "Incoming Direct P2P Beam",
       "knockAcceptBtn": "Accept (P2P)",
-      "knockDismissBtn": "Dismiss"
+      "knockDismissBtn": "Dismiss",
+      "refreshBtn": "Refresh",
+      "errorRefresh": "Could not refresh inbox files right now.",
+      "errorIntegrity": "Integrity check failed: the downloaded file did not match the sender's SHA-256 checksum."
     }
   },
   "pair": {
@@ -1697,6 +1709,17 @@
     "instructions": "Open this link on a device with SealDrop installed to complete encrypted two-way pairing. Your pairing key stays in the URL fragment and is never sent to the server.",
     "copyLink": "Copy link",
     "getApps": "Get SealDrop apps",
-    "safety": "Zero-knowledge pairing. The #k= pairing key never leaves your devices."
+    "safety": "Zero-knowledge pairing. The #k= pairing key never leaves your devices.",
+    "loading": "Loading pairing request…",
+    "openInApp": "Open in SealDrop",
+    "openInAppHint": "Have the SealDrop app installed on this device?",
+    "verifiedTitle": "Verified device offer",
+    "peerNameLabel": "Device / Inbox:",
+    "fingerprintLabel": "Verified fingerprint:",
+    "sendFallbackBtn": "Send a file via browser instead",
+    "errorTitle": "Pairing link unavailable",
+    "errorMissingKey": "This pairing link is incomplete. The #k= pairing key fragment is missing or invalid.",
+    "errorExpired": "This pairing link has expired or was already used.",
+    "errorInvalidOffer": "Could not verify this pairing offer. The key may be incorrect or tampered with."
   }
 }

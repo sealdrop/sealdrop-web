@@ -9,10 +9,12 @@ import i18n from "i18next";
 import {
   computePublicKeyFingerprint,
   encryptMetadata,
+  encryptPairPayload,
   encryptStream,
   generateFileKey,
   generateIV,
   generateOwnerKeyPairV2,
+  generatePairKey,
   toBase64Url,
   wrapFileKeyV2,
   wrapP2PKnock,
@@ -31,10 +33,12 @@ vi.mock("../lib/api.js", async (importOriginal) => {
     getInboxOwnerFileBlob: vi.fn(),
     getInboxOwnerKnocks: vi.fn().mockResolvedValue({ knocks: [] }),
     deleteInboxKnock: vi.fn().mockResolvedValue(undefined),
+    getPairSession: vi.fn(),
   };
 });
 
 import * as api from "../lib/api.js";
+import { ApiError } from "../lib/api.js";
 
 const WEB_ROOT = resolve(__dirname, "../..");
 const enPublic = JSON.parse(readFileSync(resolve(WEB_ROOT, "public/locales/en/translation.json"), "utf-8")) as Record<string, unknown>;
@@ -583,7 +587,110 @@ describe("Personal Sealed Inbox pages", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Pair your devices" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent(/#k=/i);
     });
     expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");
+  });
+
+  it("decrypts verified pairing offer on PairDevicePage and shows fallback link", async () => {
+    const testI18n = await createTestI18n();
+    const pairId = "9".repeat(32);
+    const kp = await generateOwnerKeyPairV2();
+    const fp = await computePublicKeyFingerprint(kp.publicKey);
+    const pairKey = generatePairKey();
+    const offer = await encryptPairPayload(
+      {
+        inboxId: INBOX_ID,
+        displayName: "Voyo MacBook",
+        publicKey: kp.publicKey,
+        fingerprint: fp,
+        origin: "https://sealdrop.io",
+        requiresPin: false,
+      },
+      pairKey,
+      "a",
+    );
+    vi.mocked(api.getPairSession).mockResolvedValueOnce({
+      pair_id: pairId,
+      encrypted_offer: offer.ciphertext,
+      offer_iv: offer.iv,
+      expires_at: new Date(Date.now() + 300_000).toISOString(),
+    });
+    window.location.hash = `#k=${pairKey}`;
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/pair/${pairId}`]}>
+          <Routes>
+            <Route path="/pair/:pairId" element={<PairDevicePage />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Voyo MacBook")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Send a file via browser instead" })).toHaveAttribute(
+        "href",
+        `/to/${INBOX_ID}#fp=${fp}`,
+      );
+    });
+  });
+
+  it("shows expired error on PairDevicePage when session is 404", async () => {
+    const testI18n = await createTestI18n();
+    const pairId = "8".repeat(32);
+    const pairKey = generatePairKey();
+    vi.mocked(api.getPairSession).mockRejectedValueOnce(new ApiError("not_found", 404));
+    window.location.hash = `#k=${pairKey}`;
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/pair/${pairId}`]}>
+          <Routes>
+            <Route path="/pair/:pairId" element={<PairDevicePage />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(/expired or was already used/i);
+    });
+  });
+
+  it("shows dedicated retry error card on InboxUploadPage when initial load fails with 500", async () => {
+    const testI18n = await createTestI18n();
+    const kp = await generateOwnerKeyPairV2();
+    vi.mocked(api.getPersonalInbox)
+      .mockRejectedValueOnce(new ApiError("server_error", 500))
+      .mockResolvedValueOnce({
+        inbox_id: INBOX_ID,
+        display_name: "Recovered Inbox",
+        key_exchange: "xwing-v1",
+        public_key: kp.publicKey,
+        is_accepting: true,
+        requires_pin: false,
+        unavailable_reason: null,
+        max_file_size_bytes: 2 * 1024 * 1024 * 1024,
+      });
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/to/${INBOX_ID}`]}>
+          <Routes>
+            <Route path="/to/:inboxId" element={<InboxUploadPage />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const retryBtn = await screen.findByRole("button", { name: "Retry" });
+    expect(screen.queryByRole("button", { name: "Encrypt & send to inbox" })).not.toBeInTheDocument();
+
+    fireEvent.click(retryBtn);
+    await waitFor(() => {
+      expect(screen.getByText(/Recovered Inbox/)).toBeInTheDocument();
+    });
   });
 });

@@ -268,4 +268,25 @@ describe("Phase 4 Direct P2P mode", () => {
     expect(sockets.length).toBe(2);
     expect(onError).not.toHaveBeenCalled();
   });
+
+  it("transitions P2PReceivePage to terminal cancelled state on cancel", () => {
+    const roomId = "e".repeat(32);
+    const key = generateP2PMasterKey();
+    const keyB64 = toBase64Url(key.buffer.slice(key.byteOffset, key.byteOffset + key.byteLength) as ArrayBuffer);
+    window.history.replaceState({}, "", `/p/${roomId}#key=${keyB64}`);
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter initialEntries={[`/p/${roomId}#key=${keyB64}`]}>
+          <Routes><Route path="/p/:roomId" element={<P2PReceivePage />} /></Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Connect to sender" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel transfer" }));
+
+    expect(screen.getByRole("heading", { name: "Transfer cancelled" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Connect to sender" })).not.toBeInTheDocument();
+  });
 });

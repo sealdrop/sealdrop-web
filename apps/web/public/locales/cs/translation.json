@@ -68,7 +68,8 @@
     "tapToChange": "klepněte pro změnu",
     "tooLarge": "Soubor je příliš velký. Maximální velikost je {{size}}.",
     "ariaChoose": "Vyberte soubor k nahrání",
-    "ariaSelected": "Vybraný soubor {{name}}. Stiskněte Enter pro výběr jiného souboru."
+    "ariaSelected": "Vybraný soubor {{name}}. Stiskněte Enter pro výběr jiného souboru.",
+    "emptyFile": "Tento soubor je prázdný (0 bajtů). Vyberte prosím neprázdný soubor."
   },
   "expiry": {
     "label": "Platnost",
@@ -1392,7 +1393,8 @@
       "done": "Přenos dokončen",
       "linkLabel": "Přímý P2P odkaz (nechte tuto kartu otevřenou)",
       "linkWarning": "Kdokoli s tímto odkazem se může připojit, dokud je tato karta otevřená. Fragment #key= se na server nikdy neposílá.",
-      "newBtn": "Zahájit další přenos"
+      "newBtn": "Zahájit další přenos",
+      "switchToRelayBtn": "Přepnout na šifrovaný server"
     },
     "receive": {
       "consentTitle": "Přímý P2P přenos souboru",
@@ -1412,13 +1414,17 @@
       "doneTitle": "Přenos dokončen",
       "doneSubtitle": "Soubor byl uložen přímo ze zařízení odesílatele.",
       "doneSafety": "Na serverech SealDrop nebyly uloženy žádné bajty souboru.",
-      "errorTitle": "P2P přenos není dostupný"
+      "errorTitle": "P2P přenos není dostupný",
+      "cancelledTitle": "Přenos zrušen",
+      "cancelledSubtitle": "Zrušili jste tento přímý P2P přenos. Žádná další data nebudou přenesena."
     },
     "error": {
       "unsupported": "Tento prohlížeč nepodporuje přímý P2P přenos přes WebRTC. Použijte šifrovaný server.",
       "missingKey": "Tento přímý P2P odkaz je neúplný. Fragment #key= chybí nebo je neplatný.",
       "peerLeft": "Protistrana se odpojila před dokončením přenosu.",
-      "generic": "Přímé P2P spojení selhalo. Zkontrolujte, že jsou oba prohlížeče otevřené, nebo použijte šifrovaný server."
+      "generic": "Přímé P2P spojení selhalo. Zkontrolujte, že jsou oba prohlížeče otevřené, nebo použijte šifrovaný server.",
+      "roomNotFound": "Tento přímý P2P odkaz vypršel nebo neexistuje. Požádejte odesílatele o nový odkaz.",
+      "downloadTooLarge": "Tento prohlížeč nedokáže uložit takto velký soubor bez vyčerpání paměti. Zkuste Chrome, Edge, Firefox nebo Safari v běžném okně."
     }
   },
   "proPage": {
@@ -1586,7 +1592,8 @@
       "step1": "1. Vytvoří postkvantový pár klíčů uložený pouze ve vašem vlastnickém odkazu.",
       "step2": "2. Sdílejte veřejný odkaz nebo QR kód — odesílatel nepotřebuje účet.",
       "step3": "3. Šifrované soubory bezpečně počkají, než je stáhnete nebo smažete.",
-      "requirePinLabel": "Vyžadovat PIN pro nahrání"
+      "requirePinLabel": "Vyžadovat PIN pro nahrání",
+      "errorPinRequired": "Zadejte PIN pro nahrávání ({{min}}–{{max}} znaků), nebo zrušte požadavek na PIN."
     },
     "upload": {
       "pageTitle": "Poslat do Osobní šifrované schránky — SealDrop",
@@ -1623,7 +1630,9 @@
       "sendAnother": "Poslat další soubor",
       "reportAbuse": "Nahlásit zneužití",
       "safety": "Zero-knowledge nahrání. Obsah, název souboru, jméno i poznámka se šifrují ve vašem prohlížeči.",
-      "dnsVerified": "Ověřeno přes DNS TXT _sealdrop.{{domain}} ({{fp}})"
+      "dnsVerified": "Ověřeno přes DNS TXT _sealdrop.{{domain}} ({{fp}})",
+      "errorTitle": "Schránku se nepodařilo načíst",
+      "retryBtn": "Zkusit znovu"
     },
     "owner": {
       "pageTitle": "Správa schránky — SealDrop",
@@ -1685,7 +1694,10 @@
       "previewError": "Tento soubor nelze bezpečně zobrazit v náhledu.",
       "knockBannerTitle": "Příchozí přímý P2P přenos",
       "knockAcceptBtn": "Přijmout (P2P)",
-      "knockDismissBtn": "Odmítnout"
+      "knockDismissBtn": "Odmítnout",
+      "refreshBtn": "Obnovit",
+      "errorRefresh": "Soubory ve schránce se nepodařilo obnovit.",
+      "errorIntegrity": "Kontrola integrity selhala: stažený soubor neodpovídá kontrolnímu součtu SHA-256 odesílatele."
     }
   },
   "pair": {
@@ -1695,6 +1707,17 @@
     "instructions": "Otevřete tento odkaz na zařízení s nainstalovanou aplikací SealDrop a dokončete šifrované obousměrné párování. Párovací klíč zůstává ve fragmentu URL a nikdy se neposílá na server.",
     "copyLink": "Kopírovat odkaz",
     "getApps": "Stáhnout aplikace SealDrop",
-    "safety": "Zero-knowledge párování. Párovací klíč #k= nikdy neopustí vaše zařízení."
+    "safety": "Zero-knowledge párování. Párovací klíč #k= nikdy neopustí vaše zařízení.",
+    "loading": "Načítám požadavek na spárování…",
+    "openInApp": "Otevřít v SealDrop",
+    "openInAppHint": "Máte na tomto zařízení nainstalovanou aplikaci SealDrop?",
+    "verifiedTitle": "Ověřená nabídka zařízení",
+    "peerNameLabel": "Zařízení / Schránka:",
+    "fingerprintLabel": "Ověřený otisk klíče:",
+    "sendFallbackBtn": "Poslat soubor přes prohlížeč",
+    "errorTitle": "Odkaz pro spárování není dostupný",
+    "errorMissingKey": "Tento odkaz pro spárování je neúplný. Fragment #k= s párovacím klíčem chybí nebo je neplatný.",
+    "errorExpired": "Tento odkaz pro spárování vypršel nebo již byl použit.",
+    "errorInvalidOffer": "Tuto nabídku spárování se nepodařilo ověřit. Klíč může být nesprávný nebo poškozený."
   }
 }

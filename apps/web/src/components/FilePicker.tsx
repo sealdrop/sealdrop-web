@@ -16,12 +16,20 @@ export function FilePicker({ file, onFile, maxFileSizeBytes = FREE_TIER_MAX_FILE
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [sizeError, setSizeError] = useState(false);
+  const [emptyError, setEmptyError] = useState(false);
 
   function pick(f: File) {
+    if (f.size === 0) {
+      setSizeError(false);
+      setEmptyError(true);
+      return;
+    }
     if (!unlimited && f.size > MAX_FILE_SIZE_BYTES) {
+      setEmptyError(false);
       setSizeError(true);
       return;
     }
+    setEmptyError(false);
     setSizeError(false);
     onFile(f);
   }
@@ -70,6 +78,11 @@ export function FilePicker({ file, onFile, maxFileSizeBytes = FREE_TIER_MAX_FILE
           </>
         )}
       </div>
+      {emptyError && (
+        <p className="hint" role="alert" style={{ color: "var(--de-error)" }}>
+          {t("filePicker.emptyFile")}
+        </p>
+      )}
       {sizeError && !unlimited && (
         <p className="hint" role="alert" style={{ color: "var(--de-error)" }}>
           {t("filePicker.tooLarge", { size: formatBytes(MAX_FILE_SIZE_BYTES) })}

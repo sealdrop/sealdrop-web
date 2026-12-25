@@ -3,4 +3,5 @@ Disallow: /s/
 Disallow: /p/
 Disallow: /r/
 Disallow: /to/
+Disallow: /pair/
 Sitemap: https://sealdrop.io/sitemap.xml
