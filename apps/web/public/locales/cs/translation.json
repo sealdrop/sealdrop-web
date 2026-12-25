@@ -1582,7 +1582,11 @@
       "ownerLabel": "Soukromý vlastnický odkaz (uchovejte v tajnosti)",
       "ownerLinkWarning": "Obsahuje váš post-kvantový dešifrovací klíč a správcovský token. Uložte jej do správce hesel.",
       "openOwnerBtn": "Otevřít správu schránky",
-      "safety": "Bez účtu. Soubory se před nahráním šifrují v prohlížeči odesílatele pomocí X-Wing (ML-KEM-768 + X25519)."
+      "safety": "Bez účtu. Soubory se před nahráním šifrují v prohlížeči odesílatele pomocí X-Wing (ML-KEM-768 + X25519).",
+      "step1": "1. Vytvoří postkvantový pár klíčů uložený pouze ve vašem vlastnickém odkazu.",
+      "step2": "2. Sdílejte veřejný odkaz nebo QR kód — odesílatel nepotřebuje účet.",
+      "step3": "3. Šifrované soubory bezpečně počkají, než je stáhnete nebo smažete.",
+      "requirePinLabel": "Vyžadovat PIN pro nahrání"
     },
     "upload": {
       "pageTitle": "Poslat do Osobní šifrované schránky — SealDrop",
@@ -1675,7 +1679,22 @@
       "dnsHint": "Nasměrujte svou doménu nebo subdoménu na tuto schránku pomocí DNS TXT záznamu.",
       "dnsHostLabel": "Název záznamu:",
       "dnsValueLabel": "Hodnota záznamu:",
-      "dnsShareHint": "Po propsání může kdokoli posílat soubory přes {{url}} (otisk klíče se ověří automaticky)."
+      "dnsShareHint": "Po propsání může kdokoli posílat soubory přes {{url}} (otisk klíče se ověří automaticky).",
+      "previewBtn": "Náhled",
+      "previewTitle": "Vložený náhled",
+      "previewError": "Tento soubor nelze bezpečně zobrazit v náhledu.",
+      "knockBannerTitle": "Příchozí přímý P2P přenos",
+      "knockAcceptBtn": "Přijmout (P2P)",
+      "knockDismissBtn": "Odmítnout"
     }
+  },
+  "pair": {
+    "pageTitle": "Spárovat zařízení — SealDrop",
+    "title": "Spárujte svá zařízení",
+    "subtitle": "Odkazy pro obousměrné párování se otevírají přímo v aplikaci SealDrop pro macOS, iOS nebo Android.",
+    "instructions": "Otevřete tento odkaz na zařízení s nainstalovanou aplikací SealDrop a dokončete šifrované obousměrné párování. Párovací klíč zůstává ve fragmentu URL a nikdy se neposílá na server.",
+    "copyLink": "Kopírovat odkaz",
+    "getApps": "Stáhnout aplikace SealDrop",
+    "safety": "Zero-knowledge párování. Párovací klíč #k= nikdy neopustí vaše zařízení."
   }
 }

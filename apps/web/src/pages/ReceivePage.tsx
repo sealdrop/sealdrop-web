@@ -37,6 +37,7 @@ export function ReceivePage() {
   const [mode, setMode] = useState<Mode>("temporary");
   const [expiry, setExpiry] = useState<ReceiveExpiryPreset>(DEFAULT_RECEIVE_EXPIRY);
   const [displayName, setDisplayName] = useState("");
+  const [requirePin, setRequirePin] = useState(false);
   const [uploadPin, setUploadPin] = useState("");
   const [step, setStep] = useState<Step>("idle");
   const [dropLink, setDropLink] = useState("");
@@ -80,7 +81,7 @@ export function ReceivePage() {
       setStep("error");
       return;
     }
-    const trimmedPin = uploadPin.trim();
+    const trimmedPin = requirePin ? uploadPin.trim() : "";
     if (trimmedPin && (trimmedPin.length < INBOX_PIN_MIN_CHARS || trimmedPin.length > INBOX_PIN_MAX_CHARS)) {
       setErrorMsg(t("inbox.owner.errorPinLength", { min: INBOX_PIN_MIN_CHARS, max: INBOX_PIN_MAX_CHARS }));
       setStep("error");
@@ -190,6 +191,11 @@ export function ReceivePage() {
           <ExpirySelector mode="receive" value={expiry} onChange={setExpiry} />
         ) : (
           <div className="stack-sm">
+            <div className="note-box stack-sm">
+              <p className="hint">{t("inbox.create.step1")}</p>
+              <p className="hint">{t("inbox.create.step2")}</p>
+              <p className="hint">{t("inbox.create.step3")}</p>
+            </div>
             <div className="stack-sm">
               <label className="label" htmlFor="inbox-display-name">{t("inbox.create.nameLabel")}</label>
               <input
@@ -203,20 +209,34 @@ export function ReceivePage() {
                 disabled={step === "creating"}
               />
             </div>
-            <div className="stack-sm">
-              <label className="label" htmlFor="inbox-create-pin">{t("inbox.create.pinLabel")}</label>
+            <label className="label" style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
               <input
-                id="inbox-create-pin"
-                className="input"
-                type="password"
-                autoComplete="new-password"
-                maxLength={INBOX_PIN_MAX_CHARS}
-                placeholder={t("inbox.create.pinPlaceholder")}
-                value={uploadPin}
-                onChange={(e) => setUploadPin(e.target.value)}
+                type="checkbox"
+                checked={requirePin}
+                onChange={(e) => {
+                  setRequirePin(e.target.checked);
+                  if (!e.target.checked) setUploadPin("");
+                }}
                 disabled={step === "creating"}
               />
-            </div>
+              <span>{t("inbox.create.requirePinLabel")}</span>
+            </label>
+            {requirePin && (
+              <div className="stack-sm">
+                <label className="label" htmlFor="inbox-create-pin">{t("inbox.create.pinLabel")}</label>
+                <input
+                  id="inbox-create-pin"
+                  className="input"
+                  type="password"
+                  autoComplete="new-password"
+                  maxLength={INBOX_PIN_MAX_CHARS}
+                  placeholder={t("inbox.create.pinPlaceholder")}
+                  value={uploadPin}
+                  onChange={(e) => setUploadPin(e.target.value)}
+                  disabled={step === "creating"}
+                />
+              </div>
+            )}
             <p className="hint">{t("inbox.create.limitsNote")}</p>
           </div>
         )}

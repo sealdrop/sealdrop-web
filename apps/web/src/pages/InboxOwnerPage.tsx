@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,21 +11,27 @@ import {
   parseInboxOwnerFragment,
   parseXWingPrivateKeyFragment,
   unwrapFileKeyV2,
+  unwrapP2PKnock,
   type FileMetadata,
+  type P2PKnockPayload,
 } from "@sealdrop/crypto";
 import {
   INBOX_DISPLAY_NAME_MAX_CHARS,
   INBOX_PIN_MAX_CHARS,
   INBOX_PIN_MIN_CHARS,
+  P2P_ROOM_ID_PATTERN,
   type InboxFileRecord,
+  type InboxKnockRecord,
   type InboxOwnerStatus,
 } from "@sealdrop/shared";
 import {
   ApiError,
   burnPersonalInbox,
+  deleteInboxKnock,
   deleteInboxOwnerFile,
   getInboxOwnerFileBlob,
   getInboxOwnerFiles,
+  getInboxOwnerKnocks,
   updatePersonalInbox,
 } from "../lib/api.js";
 import {
@@ -36,6 +42,14 @@ import {
   needsLargeDownloadWarning,
   prepareStreamingDownload,
 } from "../lib/format.js";
+import {
+  classifyPreviewKind,
+  collectStreamBytes,
+  isSafePreviewPayload,
+  safePreviewMimeType,
+  saveBlobToDisk,
+  type PreviewKind,
+} from "../lib/preview.js";
 import { LinkBox } from "../components/LinkBox.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { QRCode } from "../components/QRCode.js";
@@ -47,11 +61,31 @@ interface InboxFileEntry {
   record: InboxFileRecord;
   meta: FileMetadata | null;
   unlocking: boolean;
+  previewing: boolean;
   deleting: boolean;
   done: boolean;
   error: string;
   progressPct: number;
 }
+
+interface ActivePreview {
+  fileId: string;
+  filename: string;
+  sizeBytes: number;
+  kind: PreviewKind;
+  blob: Blob;
+  url: string | null;
+  text: string | null;
+}
+
+interface DecryptedKnockEntry {
+  record: InboxKnockRecord;
+  payload: P2PKnockPayload;
+  busy: boolean;
+}
+
+const KNOCK_POLL_INTERVAL_MS = 5000;
+const P2P_KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 function useNoIndex() {
   useEffect(() => {
@@ -94,6 +128,27 @@ export function InboxOwnerPage() {
   const [savingSettings, setSavingSettings] = useState(false);
   const [confirmBurn, setConfirmBurn] = useState(false);
   const [burning, setBurning] = useState(false);
+  const [preview, setPreview] = useState<ActivePreview | null>(null);
+  const [knocks, setKnocks] = useState<DecryptedKnockEntry[]>([]);
+  const previewUrlRef = useRef<string | null>(null);
+  const dismissedKnockIdsRef = useRef<Set<string>>(new Set());
+
+  const closePreview = useCallback(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPreview(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const decryptFileMetadata = useCallback(async (record: InboxFileRecord, sk: string, id: string): Promise<FileMetadata | null> => {
     try {
@@ -125,6 +180,7 @@ export function InboxOwnerPage() {
         record,
         meta: await decryptFileMetadata(record, sk, id),
         unlocking: false,
+        previewing: false,
         deleting: false,
         done: false,
         error: "",
@@ -165,6 +221,143 @@ export function InboxOwnerPage() {
 
     return () => { cancelled = true; };
   }, [inboxId, loadInbox, t]);
+
+  useEffect(() => {
+    if (!inboxId || !secretKey || !ownerToken || pageError) return;
+    let cancelled = false;
+    let inFlight = false;
+
+    const pollKnocks = async () => {
+      if (cancelled || inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
+      try {
+        const res = await getInboxOwnerKnocks(inboxId, ownerToken);
+        if (cancelled) return;
+        const nowMs = Date.now();
+        const active = res.knocks.filter((k) => {
+          if (dismissedKnockIdsRef.current.has(k.knock_id)) return false;
+          const expiresMs = Date.parse(k.expires_at);
+          return Number.isFinite(expiresMs) && expiresMs > nowMs;
+        });
+        const decrypted: DecryptedKnockEntry[] = [];
+        for (const record of active) {
+          try {
+            const payload = await unwrapP2PKnock(
+              {
+                keyExchange: record.key_exchange,
+                kemCiphertext: record.kem_ciphertext,
+                wrappedKey: record.wrapped_key,
+                wrappedKeyIv: record.wrapped_key_iv,
+                encryptedPayload: record.encrypted_payload,
+                payloadIv: record.payload_iv,
+              },
+              secretKey,
+              inboxId,
+            );
+            if (!P2P_ROOM_ID_PATTERN.test(payload.roomId) || !P2P_KEY_PATTERN.test(payload.masterKey)) {
+              continue;
+            }
+            decrypted.push({ record, payload, busy: false });
+          } catch {
+            // Skip malformed or undecryptable knocks without failing the page.
+          }
+        }
+        if (!cancelled) setKnocks(decrypted);
+      } catch {
+        // Ignore transient polling failures.
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void pollKnocks();
+    const intervalId = window.setInterval(() => { void pollKnocks(); }, KNOCK_POLL_INTERVAL_MS);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") void pollKnocks();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [inboxId, secretKey, ownerToken, pageError]);
+
+  async function handleAcceptKnock(entry: DecryptedKnockEntry) {
+    if (!inboxId || !ownerToken) return;
+    const knockId = entry.record.knock_id;
+    dismissedKnockIdsRef.current.add(knockId);
+    setKnocks((prev) => prev.map((k) => (k.record.knock_id === knockId ? { ...k, busy: true } : k)));
+    await deleteInboxKnock(inboxId, knockId, ownerToken).catch(() => {});
+    setKnocks((prev) => prev.filter((k) => k.record.knock_id !== knockId));
+    navigate(`/p/${entry.payload.roomId}#key=${entry.payload.masterKey}`);
+  }
+
+  async function handleDismissKnock(entry: DecryptedKnockEntry) {
+    if (!inboxId || !ownerToken) return;
+    const knockId = entry.record.knock_id;
+    dismissedKnockIdsRef.current.add(knockId);
+    setKnocks((prev) => prev.filter((k) => k.record.knock_id !== knockId));
+    await deleteInboxKnock(inboxId, knockId, ownerToken).catch(() => {});
+  }
+
+  async function handlePreview(index: number) {
+    const entry = files[index];
+    if (!entry || !inboxId || !secretKey || !ownerToken || !entry.meta) return;
+
+    const kind = classifyPreviewKind(entry.meta.filename, entry.meta.mimeType, entry.meta.sizeBytes);
+    if (!kind) return;
+
+    setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, previewing: true, error: "", progressPct: 0 } : f)));
+    try {
+      const r = entry.record;
+      const fileKey = await unwrapFileKeyV2(r.wrapped_file_key, r.kem_ciphertext, r.wrapped_key_iv, secretKey, inboxId);
+      const fileIv = new Uint8Array(fromBase64Url(r.file_iv)) as Uint8Array<ArrayBuffer>;
+      const meta = entry.meta;
+      const chunkCount = meta.chunkCount ?? r.chunk_count;
+      const chunkSizeBytes = meta.chunkSizeBytes ?? CHUNK_SIZE_BYTES;
+      const decryptLength = meta.paddedSizeBytes
+        ?? (meta.padded
+          ? computePaddedTotalLength(meta.sizeBytes, chunkCount, chunkSizeBytes)
+          : meta.sizeBytes);
+
+      const encryptedStream = await getInboxOwnerFileBlob(inboxId, r.file_id, ownerToken);
+      const plaintextStream = decryptStream(encryptedStream, fileKey, fileIv, decryptLength, (bytesDecrypted) => {
+        setFiles((prev) =>
+          prev.map((f, j) => (
+            j === index
+              ? { ...f, progressPct: Math.min(99, Math.round((bytesDecrypted / decryptLength) * 100)) }
+              : f
+          )),
+        );
+      }, chunkSizeBytes);
+
+      const bytes = await collectStreamBytes(plaintextStream, meta.sizeBytes);
+      if (bytes.byteLength !== meta.sizeBytes || !isSafePreviewPayload(bytes, kind)) {
+        throw new Error("unsafe_preview_payload");
+      }
+
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+
+      const safeMime = safePreviewMimeType(meta.mimeType, kind, meta.filename);
+      const blob = new Blob([bytes], { type: safeMime });
+      if (kind === "text") {
+        const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+        setPreview({ fileId: r.file_id, filename: meta.filename, sizeBytes: meta.sizeBytes, kind, blob, url: null, text });
+      } else {
+        const url = URL.createObjectURL(blob);
+        previewUrlRef.current = url;
+        setPreview({ fileId: r.file_id, filename: meta.filename, sizeBytes: meta.sizeBytes, kind, blob, url, text: null });
+      }
+      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, previewing: false, progressPct: 100 } : f)));
+    } catch {
+      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, previewing: false, error: t("inbox.owner.previewError") } : f)));
+    }
+  }
 
   async function handleDownload(index: number) {
     const entry = files[index];
@@ -217,6 +410,9 @@ export function InboxOwnerPage() {
     setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, deleting: true, error: "" } : f)));
     try {
       await deleteInboxOwnerFile(inboxId, entry.record.file_id, ownerToken);
+      if (preview?.fileId === entry.record.file_id) {
+        closePreview();
+      }
       setFiles((prev) => prev.filter((_, i) => i !== index));
       setInbox((prev) => prev ? {
         ...prev,
@@ -343,26 +539,75 @@ export function InboxOwnerPage() {
           <ProgressBar value={storagePct} label={t("inbox.owner.usageBarLabel")} />
         </div>
 
-        <LinkBox label={t("inbox.owner.publicLinkLabel")} url={publicLink} />
-        {fpShort && <p className="hint">{t("inbox.owner.fingerprintLabel", { fp: fpShort })}</p>}
-        <QRCode url={publicLink} />
-        {fingerprint && (
-          <details className="stack-sm">
-            <summary className="hint" style={{ cursor: "pointer" }}>{t("inbox.owner.dnsHeading")}</summary>
-            <p className="hint">{t("inbox.owner.dnsHint")}</p>
-            <p className="hint"><strong>{t("inbox.owner.dnsHostLabel")}</strong> <code>_sealdrop.yourdomain.com</code> (TXT)</p>
-            <div className="stack-sm">
-              <span className="hint"><strong>{t("inbox.owner.dnsValueLabel")}</strong></span>
-              <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-                <code style={{ wordBreak: "break-all", fontSize: "0.85rem" }}>{`v=sealdrop1; inbox=${inbox.inbox_id}; fp=${fingerprint}`}</code>
-                <CopyButton text={`v=sealdrop1; inbox=${inbox.inbox_id}; fp=${fingerprint}`} />
+        {knocks.length > 0 && (
+          <div className="stack-sm" role="region" aria-label={t("inbox.owner.knockBannerTitle")}>
+            {knocks.map((k) => (
+              <div key={k.record.knock_id} className="file-card motion-reveal" role="status">
+                <span className="file-card__icon" aria-hidden="true">⚡</span>
+                <div className="file-card__info">
+                  <p className="file-card__name">{t("inbox.owner.knockBannerTitle")}</p>
+                  <p className="file-card__meta">
+                    {k.payload.filename} · {formatBytes(k.payload.sizeBytes)}
+                  </p>
+                  {k.payload.senderName && (
+                    <p className="hint">{t("inbox.owner.fromSender", { sender: k.payload.senderName })}</p>
+                  )}
+                  {k.payload.note && (
+                    <p className="hint">{t("inbox.owner.notePreview", { note: k.payload.note })}</p>
+                  )}
+                </div>
+                <div style={{ display: "flex", gap: "0.4rem", flexDirection: "column" }}>
+                  <button
+                    className="btn btn-primary"
+                    style={{ fontSize: "0.75rem", padding: "0.35rem 0.7rem" }}
+                    disabled={k.busy}
+                    onClick={() => void handleAcceptKnock(k)}
+                  >
+                    {t("inbox.owner.knockAcceptBtn")}
+                  </button>
+                  <button
+                    className="btn btn-secondary"
+                    style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
+                    disabled={k.busy}
+                    onClick={() => void handleDismissKnock(k)}
+                  >
+                    {t("inbox.owner.knockDismissBtn")}
+                  </button>
+                </div>
               </div>
-            </div>
-            <p className="hint">{t("inbox.owner.dnsShareHint", { url: `${window.location.origin}/to/@yourdomain.com` })}</p>
-          </details>
+            ))}
+          </div>
         )}
 
-        <hr className="divider" />
+        {preview && (
+          <div className="stack-sm motion-reveal" aria-label={t("inbox.owner.previewTitle")}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+              <div>
+                <h2 className="title" style={{ fontSize: "1rem" }}>{t("inbox.owner.previewTitle")}</h2>
+                <div className="chip-row">
+                  <span className="chip">{preview.filename}</span>
+                  <span className="chip">{formatBytes(preview.sizeBytes)}</span>
+                </div>
+              </div>
+              <button className="btn btn-secondary" onClick={closePreview}>{t("sendFile.preview.closeBtn")}</button>
+            </div>
+            {preview.kind === "image" && preview.url && (
+              <img className="preview-media" src={preview.url} alt={preview.filename} />
+            )}
+            {preview.kind === "video" && preview.url && (
+              <video className="preview-media" src={preview.url} controls playsInline />
+            )}
+            {preview.kind === "audio" && preview.url && (
+              <audio className="preview-audio" src={preview.url} controls />
+            )}
+            {preview.kind === "text" && preview.text !== null && (
+              <pre className="preview-text">{preview.text}</pre>
+            )}
+            <button className="btn btn-primary" onClick={() => saveBlobToDisk(preview.blob, preview.filename)}>
+              {t("sendFile.preview.saveBtn")}
+            </button>
+          </div>
+        )}
 
         <h2 className="title" style={{ fontSize: "1.1rem" }}>{t("inbox.owner.filesHeading")}</h2>
         {files.length === 0 ? (
@@ -372,127 +617,167 @@ export function InboxOwnerPage() {
           </div>
         ) : (
           <div className="stack-sm">
-            {files.map((f, i) => (
-              <div key={f.record.file_id} className="file-card motion-reveal">
-                <span className="file-card__icon" aria-hidden="true">{f.done ? "✅" : "📄"}</span>
-                <div className="file-card__info">
-                  <p className="file-card__name">
-                    {f.meta ? f.meta.filename : t("inbox.owner.sealedFile", { n: i + 1 })}
-                  </p>
-                  <p className="file-card__meta">
-                    {f.meta ? `${formatBytes(f.meta.sizeBytes)} · ${f.meta.mimeType}` : formatBytes(f.record.size_bytes)}
-                    {" · "}
-                    {formatExpiry(f.record.expires_at, undefined, t)}
-                  </p>
-                  {f.meta?.senderName && (
-                    <p className="hint">{t("inbox.owner.fromSender", { sender: f.meta.senderName })}</p>
-                  )}
-                  {f.meta?.note && (
-                    <p className="hint">{t("inbox.owner.notePreview", { note: f.meta.note })}</p>
-                  )}
-                  {f.error && <p role="alert" style={{ color: "var(--de-error)", fontSize: "0.8125rem" }}>{f.error}</p>}
-                  {!f.done && needsLargeDownloadWarning(f.meta ? f.meta.sizeBytes : f.record.size_bytes) && (
-                    <p className="hint">{t("common.largeDownloadWarning")}</p>
-                  )}
-                  {f.unlocking && !f.done && (
-                    <ProgressBar value={f.progressPct} label={t("inbox.owner.downloading")} />
-                  )}
+            {files.map((f, i) => {
+              const canPreview = f.meta ? classifyPreviewKind(f.meta.filename, f.meta.mimeType, f.meta.sizeBytes) !== null : false;
+              const isBusy = f.unlocking || f.previewing || f.deleting;
+              return (
+                <div key={f.record.file_id} className="file-card motion-reveal">
+                  <span className="file-card__icon" aria-hidden="true">{f.done ? "✅" : "📄"}</span>
+                  <div className="file-card__info">
+                    <p className="file-card__name">
+                      {f.meta ? f.meta.filename : t("inbox.owner.sealedFile", { n: i + 1 })}
+                    </p>
+                    <p className="file-card__meta">
+                      {f.meta ? `${formatBytes(f.meta.sizeBytes)} · ${f.meta.mimeType}` : formatBytes(f.record.size_bytes)}
+                      {" · "}
+                      {formatExpiry(f.record.expires_at, undefined, t)}
+                    </p>
+                    {f.meta?.senderName && (
+                      <p className="hint">{t("inbox.owner.fromSender", { sender: f.meta.senderName })}</p>
+                    )}
+                    {f.meta?.note && (
+                      <p className="hint">{t("inbox.owner.notePreview", { note: f.meta.note })}</p>
+                    )}
+                    {f.error && <p role="alert" style={{ color: "var(--de-error)", fontSize: "0.8125rem" }}>{f.error}</p>}
+                    {!f.done && needsLargeDownloadWarning(f.meta ? f.meta.sizeBytes : f.record.size_bytes) && (
+                      <p className="hint">{t("common.largeDownloadWarning")}</p>
+                    )}
+                    {(f.unlocking || f.previewing) && !f.done && (
+                      <ProgressBar value={f.progressPct} label={t("inbox.owner.downloading")} />
+                    )}
+                  </div>
+                  <div style={{ display: "flex", gap: "0.4rem", flexDirection: "column" }}>
+                    {canPreview && (
+                      <button
+                        className="btn btn-secondary"
+                        style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
+                        disabled={isBusy}
+                        onClick={() => void handlePreview(i)}
+                      >
+                        {f.previewing ? "…" : t("inbox.owner.previewBtn")}
+                      </button>
+                    )}
+                    <button
+                      className="file-card__btn"
+                      disabled={isBusy}
+                      onClick={() => void handleDownload(i)}
+                    >
+                      {f.done ? t("inbox.owner.saved") : f.unlocking ? "…" : t("inbox.owner.download")}
+                    </button>
+                    <button
+                      className="btn btn-secondary"
+                      style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
+                      disabled={isBusy}
+                      onClick={() => void handleDeleteFile(i)}
+                    >
+                      {f.deleting ? "…" : t("inbox.owner.deleteFile")}
+                    </button>
+                  </div>
                 </div>
-                <div style={{ display: "flex", gap: "0.4rem", flexDirection: "column" }}>
-                  <button
-                    className="file-card__btn"
-                    disabled={f.unlocking || f.deleting}
-                    onClick={() => void handleDownload(i)}
-                  >
-                    {f.done ? t("inbox.owner.saved") : f.unlocking ? "…" : t("inbox.owner.download")}
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    style={{ fontSize: "0.75rem", padding: "0.3rem 0.6rem" }}
-                    disabled={f.unlocking || f.deleting}
-                    onClick={() => void handleDeleteFile(i)}
-                  >
-                    {f.deleting ? "…" : t("inbox.owner.deleteFile")}
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
         <hr className="divider" />
 
-        <h2 className="title" style={{ fontSize: "1.1rem" }}>{t("inbox.owner.settingsHeading")}</h2>
+        <LinkBox label={t("inbox.owner.publicLinkLabel")} url={publicLink} />
+        {fpShort && <p className="hint">{t("inbox.owner.fingerprintLabel", { fp: fpShort })}</p>}
+        <QRCode url={publicLink} />
 
-        <div className="stack-sm">
-          <button className="btn btn-secondary" disabled={savingSettings} onClick={() => void handleTogglePause()}>
-            {inbox.is_paused ? t("inbox.owner.resumeBtn") : t("inbox.owner.pauseBtn")}
-          </button>
-        </div>
-
-        <div className="stack-sm">
-          <label className="label" htmlFor="inbox-rename">{t("inbox.owner.displayNameLabel")}</label>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <input
-              id="inbox-rename"
-              className="input"
-              maxLength={INBOX_DISPLAY_NAME_MAX_CHARS}
-              value={displayNameDraft}
-              onChange={(e) => setDisplayNameDraft(e.target.value)}
-            />
-            <button className="btn btn-secondary" disabled={savingSettings || !displayNameDraft.trim()} onClick={() => void handleSaveDisplayName()}>
-              {t("inbox.owner.saveBtn")}
-            </button>
-          </div>
-        </div>
-
-        <div className="stack-sm">
-          <label className="label" htmlFor="inbox-pin-edit">
-            {inbox.requires_pin ? t("inbox.owner.pinEnabledLabel") : t("inbox.owner.pinDisabledLabel")}
-          </label>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <input
-              id="inbox-pin-edit"
-              className="input"
-              type="password"
-              autoComplete="new-password"
-              placeholder={t("inbox.owner.pinPlaceholder")}
-              value={pinDraft}
-              onChange={(e) => setPinDraft(e.target.value)}
-            />
-            <button className="btn btn-secondary" disabled={savingSettings || !pinDraft.trim()} onClick={() => void handleSavePin(false)}>
-              {t("inbox.owner.setPinBtn")}
-            </button>
-            {inbox.requires_pin && (
-              <button className="btn btn-secondary" disabled={savingSettings} onClick={() => void handleSavePin(true)}>
-                {t("inbox.owner.clearPinBtn")}
-              </button>
-            )}
-          </div>
-        </div>
+        <hr className="divider" />
 
         {statusMsg && <p className="hint" role="status">{statusMsg}</p>}
 
-        <hr className="divider" />
+        <details className="stack-sm">
+          <summary className="title" style={{ fontSize: "1.05rem", cursor: "pointer" }}>
+            {t("inbox.owner.settingsHeading")}
+          </summary>
 
-        {!confirmBurn ? (
-          <button className="btn btn-secondary" style={{ color: "var(--de-error)" }} onClick={() => setConfirmBurn(true)}>
-            {t("inbox.owner.burnBtn")}
-          </button>
-        ) : (
-          <div className="error-box stack-sm" role="alertdialog" aria-label={t("inbox.owner.burnConfirmTitle")}>
-            <strong>{t("inbox.owner.burnConfirmTitle")}</strong>
-            <p>{t("inbox.owner.burnConfirmBody")}</p>
+          <div className="stack-sm" style={{ marginTop: "0.75rem" }}>
+            <button className="btn btn-secondary" disabled={savingSettings} onClick={() => void handleTogglePause()}>
+              {inbox.is_paused ? t("inbox.owner.resumeBtn") : t("inbox.owner.pauseBtn")}
+            </button>
+          </div>
+
+          <div className="stack-sm">
+            <label className="label" htmlFor="inbox-rename">{t("inbox.owner.displayNameLabel")}</label>
             <div style={{ display: "flex", gap: "0.5rem" }}>
-              <button className="btn btn-secondary" disabled={burning} onClick={() => setConfirmBurn(false)}>
-                {t("inbox.owner.cancelBtn")}
-              </button>
-              <button className="btn btn-primary" disabled={burning} onClick={() => void handleBurn()}>
-                {burning ? "…" : t("inbox.owner.burnConfirmBtn")}
+              <input
+                id="inbox-rename"
+                className="input"
+                maxLength={INBOX_DISPLAY_NAME_MAX_CHARS}
+                value={displayNameDraft}
+                onChange={(e) => setDisplayNameDraft(e.target.value)}
+              />
+              <button className="btn btn-secondary" disabled={savingSettings || !displayNameDraft.trim()} onClick={() => void handleSaveDisplayName()}>
+                {t("inbox.owner.saveBtn")}
               </button>
             </div>
           </div>
-        )}
+
+          <div className="stack-sm">
+            <label className="label" htmlFor="inbox-pin-edit">
+              {inbox.requires_pin ? t("inbox.owner.pinEnabledLabel") : t("inbox.owner.pinDisabledLabel")}
+            </label>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <input
+                id="inbox-pin-edit"
+                className="input"
+                type="password"
+                autoComplete="new-password"
+                placeholder={t("inbox.owner.pinPlaceholder")}
+                value={pinDraft}
+                onChange={(e) => setPinDraft(e.target.value)}
+              />
+              <button className="btn btn-secondary" disabled={savingSettings || !pinDraft.trim()} onClick={() => void handleSavePin(false)}>
+                {t("inbox.owner.setPinBtn")}
+              </button>
+              {inbox.requires_pin && (
+                <button className="btn btn-secondary" disabled={savingSettings} onClick={() => void handleSavePin(true)}>
+                  {t("inbox.owner.clearPinBtn")}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {fingerprint && (
+            <details className="stack-sm">
+              <summary className="hint" style={{ cursor: "pointer" }}>{t("inbox.owner.dnsHeading")}</summary>
+              <p className="hint">{t("inbox.owner.dnsHint")}</p>
+              <p className="hint"><strong>{t("inbox.owner.dnsHostLabel")}</strong> <code>_sealdrop.yourdomain.com</code> (TXT)</p>
+              <div className="stack-sm">
+                <span className="hint"><strong>{t("inbox.owner.dnsValueLabel")}</strong></span>
+                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                  <code style={{ wordBreak: "break-all", fontSize: "0.85rem" }}>{`v=sealdrop1; inbox=${inbox.inbox_id}; fp=${fingerprint}`}</code>
+                  <CopyButton text={`v=sealdrop1; inbox=${inbox.inbox_id}; fp=${fingerprint}`} />
+                </div>
+              </div>
+              <p className="hint">{t("inbox.owner.dnsShareHint", { url: `${window.location.origin}/to/@yourdomain.com` })}</p>
+            </details>
+          )}
+
+          <hr className="divider" />
+
+          {!confirmBurn ? (
+            <button className="btn btn-secondary" style={{ color: "var(--de-error)" }} onClick={() => setConfirmBurn(true)}>
+              {t("inbox.owner.burnBtn")}
+            </button>
+          ) : (
+            <div className="error-box stack-sm" role="alertdialog" aria-label={t("inbox.owner.burnConfirmTitle")}>
+              <strong>{t("inbox.owner.burnConfirmTitle")}</strong>
+              <p>{t("inbox.owner.burnConfirmBody")}</p>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button className="btn btn-secondary" disabled={burning} onClick={() => setConfirmBurn(false)}>
+                  {t("inbox.owner.cancelBtn")}
+                </button>
+                <button className="btn btn-primary" disabled={burning} onClick={() => void handleBurn()}>
+                  {burning ? "…" : t("inbox.owner.burnConfirmBtn")}
+                </button>
+              </div>
+            </div>
+          )}
+        </details>
 
         <MultiLineText text={t("inbox.owner.safety")} className="safety-label" />
       </div>

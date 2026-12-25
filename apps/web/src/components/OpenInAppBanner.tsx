@@ -17,7 +17,12 @@ export function isIOSBrowser(nav?: BrowserNavigatorLike): boolean {
  */
 export function buildSealDropAppUrl(pathname: string, hash: string): string | null {
   const cleanPath = pathname.replace(/^\/+/, "");
-  if (!cleanPath.startsWith("s/") && !cleanPath.startsWith("r/") && !cleanPath.startsWith("to/")) {
+  if (
+    !cleanPath.startsWith("s/") &&
+    !cleanPath.startsWith("r/") &&
+    !cleanPath.startsWith("to/") &&
+    !cleanPath.startsWith("pair/")
+  ) {
     return null;
   }
   return `sealdrop://${cleanPath}${hash}`;

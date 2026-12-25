@@ -17,7 +17,9 @@ import {
   type InboxDomainResolveResponse,
   type InboxPublicInfoResponse,
   type InboxFileInitResponse,
+  type InboxKnockCreateResponse,
   type InboxOwnerFilesResponse,
+  type InboxOwnerKnocksResponse,
   type InboxOwnerSummaryResponse,
   type InboxPatchResponse,
 } from "@sealdrop/shared";
@@ -543,6 +545,50 @@ export async function updatePersonalInbox(
 
 export async function burnPersonalInbox(inboxId: string, ownerToken: string): Promise<void> {
   await req(`/api/inbox/${segment(inboxId)}`, {
+    method: "DELETE",
+    headers: { "X-Inbox-Owner-Token": ownerToken },
+  });
+}
+
+export interface InboxKnockCreateBody {
+  key_exchange: "xwing-v1";
+  kem_ciphertext: string;
+  wrapped_key: string;
+  wrapped_key_iv: string;
+  encrypted_payload: string;
+  payload_iv: string;
+  turnstile_token?: string;
+}
+
+export async function sendInboxKnock(
+  inboxId: string,
+  body: InboxKnockCreateBody,
+  uploadPin?: string,
+): Promise<InboxKnockCreateResponse> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (uploadPin && uploadPin.trim().length > 0) headers["X-Inbox-Pin"] = uploadPin.trim();
+  return req(`/api/inbox/${segment(inboxId)}/knock`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+}
+
+export async function getInboxOwnerKnocks(
+  inboxId: string,
+  ownerToken: string,
+): Promise<InboxOwnerKnocksResponse> {
+  return req(`/api/inbox/${segment(inboxId)}/owner/knocks`, {
+    headers: { "X-Inbox-Owner-Token": ownerToken },
+  });
+}
+
+export async function deleteInboxKnock(
+  inboxId: string,
+  knockId: string,
+  ownerToken: string,
+): Promise<void> {
+  await req(`/api/inbox/${segment(inboxId)}/owner/knocks/${segment(knockId)}`, {
     method: "DELETE",
     headers: { "X-Inbox-Owner-Token": ownerToken },
   });

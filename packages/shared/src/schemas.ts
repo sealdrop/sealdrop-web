@@ -362,6 +362,56 @@ export const InboxFileInitSchema = z
     }
   });
 
+export const PAIR_ID_PATTERN = /^[a-f0-9]{32}$/;
+export const KNOCK_ID_PATTERN = /^[a-f0-9]{32}$/;
+
+export const InboxKnockCreateSchema = z
+  .object({
+    key_exchange: z.literal(KEY_EXCHANGE_XWING_V1).default(KEY_EXCHANGE_XWING_V1),
+    kem_ciphertext: z.string().min(1),
+    wrapped_key: z.string().min(1),
+    wrapped_key_iv: z.string().min(1),
+    encrypted_payload: base64url.min(24).max(4096),
+    payload_iv: z.string().min(1),
+    turnstile_token: z.string().min(1).optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (!isCanonicalBase64UrlForBytes(value.kem_ciphertext, XWING_CIPHERTEXT_BYTES)) {
+      ctx.addIssue({ code: "custom", path: ["kem_ciphertext"], message: "must be a canonical 1120-byte base64url value" });
+    }
+    if (!isCanonicalBase64UrlForBytes(value.wrapped_key, WRAPPED_KEY_BYTES)) {
+      ctx.addIssue({ code: "custom", path: ["wrapped_key"], message: "must be a canonical 48-byte base64url value" });
+    }
+    if (!isCanonicalBase64UrlForBytes(value.wrapped_key_iv, WRAP_IV_BYTES)) {
+      ctx.addIssue({ code: "custom", path: ["wrapped_key_iv"], message: "must be a canonical 12-byte base64url value" });
+    }
+    if (!isCanonicalBase64UrlForBytes(value.payload_iv, WRAP_IV_BYTES)) {
+      ctx.addIssue({ code: "custom", path: ["payload_iv"], message: "must be a canonical 12-byte base64url value" });
+    }
+  });
+
+export const DevicePairCreateSchema = z
+  .object({
+    encrypted_offer: base64url.min(24).max(8192),
+    offer_iv: z.string().min(1),
+  })
+  .superRefine((value, ctx) => {
+    if (!isCanonicalBase64UrlForBytes(value.offer_iv, WRAP_IV_BYTES)) {
+      ctx.addIssue({ code: "custom", path: ["offer_iv"], message: "must be a canonical 12-byte base64url value" });
+    }
+  });
+
+export const DevicePairCompleteSchema = z
+  .object({
+    encrypted_reply: base64url.min(24).max(8192),
+    reply_iv: z.string().min(1),
+  })
+  .superRefine((value, ctx) => {
+    if (!isCanonicalBase64UrlForBytes(value.reply_iv, WRAP_IV_BYTES)) {
+      ctx.addIssue({ code: "custom", path: ["reply_iv"], message: "must be a canonical 12-byte base64url value" });
+    }
+  });
+
 export type SendInitInput = z.infer<typeof SendInitSchema>;
 export type ReceiveInitInput = z.infer<typeof ReceiveInitSchema>;
 export type ReceiveFileInitInput = z.infer<typeof ReceiveFileInitSchema>;
@@ -374,3 +424,6 @@ export type P2PRoomInitInput = z.infer<typeof P2PRoomInitSchema>;
 export type InboxCreateInput = z.infer<typeof InboxCreateSchema>;
 export type InboxPatchInput = z.infer<typeof InboxPatchSchema>;
 export type InboxFileInitInput = z.infer<typeof InboxFileInitSchema>;
+export type InboxKnockCreateInput = z.infer<typeof InboxKnockCreateSchema>;
+export type DevicePairCreateInput = z.infer<typeof DevicePairCreateSchema>;
+export type DevicePairCompleteInput = z.infer<typeof DevicePairCompleteSchema>;

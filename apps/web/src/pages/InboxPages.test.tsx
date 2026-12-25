@@ -2,21 +2,24 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import i18n from "i18next";
 import {
   computePublicKeyFingerprint,
   encryptMetadata,
+  encryptStream,
   generateFileKey,
   generateIV,
   generateOwnerKeyPairV2,
   toBase64Url,
   wrapFileKeyV2,
+  wrapP2PKnock,
 } from "@sealdrop/crypto";
 import { InboxUploadPage } from "./InboxUploadPage.js";
 import { InboxOwnerPage } from "./InboxOwnerPage.js";
+import { PairDevicePage } from "./PairDevicePage.js";
 
 vi.mock("../lib/api.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api.js")>();
@@ -25,6 +28,9 @@ vi.mock("../lib/api.js", async (importOriginal) => {
     getPersonalInbox: vi.fn(),
     resolveDomainInbox: vi.fn(),
     getInboxOwnerFiles: vi.fn(),
+    getInboxOwnerFileBlob: vi.fn(),
+    getInboxOwnerKnocks: vi.fn().mockResolvedValue({ knocks: [] }),
+    deleteInboxKnock: vi.fn().mockResolvedValue(undefined),
   };
 });
 
@@ -49,6 +55,8 @@ const INBOX_ID = "a".repeat(32);
 describe("Personal Sealed Inbox pages", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(api.getInboxOwnerKnocks).mockResolvedValue({ knocks: [] });
+    vi.mocked(api.deleteInboxKnock).mockResolvedValue(undefined);
     window.location.hash = "";
     document.querySelectorAll('meta[name="robots"]').forEach((el) => el.remove());
   });
@@ -299,5 +307,283 @@ describe("Personal Sealed Inbox pages", () => {
       expect(screen.getByText(/Dana/)).toBeInTheDocument();
       expect(screen.getByText(/Signed copy/)).toBeInTheDocument();
     });
+  });
+
+  it("safely previews text/plain files inline and keeps settings collapsed by default", async () => {
+    const testI18n = await createTestI18n();
+    const kp = await generateOwnerKeyPairV2();
+    const fileKey = await generateFileKey();
+    const metaIv = generateIV();
+    const fileIv = generateIV();
+    const payload = new TextEncoder().encode("hello sealed preview");
+    const encMeta = await encryptMetadata(
+      {
+        filename: "note.txt",
+        mimeType: "text/plain",
+        sizeBytes: payload.byteLength,
+      },
+      fileKey,
+      metaIv,
+    );
+    const wrapped = await wrapFileKeyV2(fileKey, kp.publicKey, INBOX_ID);
+    const plainStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(payload);
+        controller.close();
+      },
+    });
+    const encStream = encryptStream(plainStream, fileKey, fileIv);
+
+    vi.mocked(api.getInboxOwnerFiles).mockResolvedValue({
+      inbox: {
+        inbox_id: INBOX_ID,
+        display_name: "Voyo Inbox",
+        tier: "free",
+        key_exchange: "xwing-v1",
+        public_key: kp.publicKey,
+        is_paused: false,
+        auto_paused_reason: null,
+        requires_pin: false,
+        file_count: 1,
+        storage_used_bytes: payload.byteLength,
+        max_files: 50,
+        max_storage_bytes: 5 * 1024 * 1024 * 1024,
+        max_file_size_bytes: 2 * 1024 * 1024 * 1024,
+        file_ttl_days: 14,
+        inactivity_days: 90,
+        last_owner_seen_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      },
+      files: [
+        {
+          file_id: "c".repeat(32),
+          key_exchange: "xwing-v1",
+          encrypted_metadata: toBase64Url(encMeta),
+          metadata_iv: toBase64Url(metaIv.buffer as ArrayBuffer),
+          file_iv: toBase64Url(fileIv.buffer as ArrayBuffer),
+          wrapped_file_key: wrapped.wrappedKey,
+          kem_ciphertext: wrapped.kemCiphertext,
+          wrapped_key_iv: wrapped.wrappedKeyIv,
+          size_bytes: payload.byteLength,
+          chunk_count: 1,
+          created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 86400_000).toISOString(),
+        },
+      ],
+    });
+    vi.mocked(api.getInboxOwnerFileBlob).mockResolvedValue(encStream);
+
+    window.location.hash = `#sk=${kp.privateKeyFragment}&ot=${"y".repeat(43)}`;
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/to/${INBOX_ID}/owner`]}>
+          <Routes>
+            <Route path="/to/:inboxId/owner" element={<InboxOwnerPage />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    const previewBtn = await screen.findByRole("button", { name: "Preview" });
+    const settingsDetails = screen.getByText(/Inbox controls/i).closest("details");
+    expect(settingsDetails).not.toBeNull();
+    expect(settingsDetails).not.toHaveAttribute("open");
+
+    fireEvent.click(previewBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText("hello sealed preview")).toBeInTheDocument();
+    });
+  });
+
+  it("decrypts incoming P2P knock banner, accepts to /p/:roomId#key=..., and dismisses knocks", async () => {
+    const testI18n = await createTestI18n();
+    const kp = await generateOwnerKeyPairV2();
+    const roomId = "d".repeat(32);
+    const masterKey = "e".repeat(43);
+    const knockId = "f".repeat(32);
+    const wrappedKnock = await wrapP2PKnock(
+      {
+        type: "p2p_knock_v1",
+        roomId,
+        masterKey,
+        filename: "beam.zip",
+        mimeType: "application/zip",
+        sizeBytes: 12345,
+        senderName: "Maya",
+      },
+      kp.publicKey,
+      INBOX_ID,
+    );
+
+    vi.mocked(api.getInboxOwnerFiles).mockResolvedValue({
+      inbox: {
+        inbox_id: INBOX_ID,
+        display_name: "Voyo Inbox",
+        tier: "free",
+        key_exchange: "xwing-v1",
+        public_key: kp.publicKey,
+        is_paused: false,
+        auto_paused_reason: null,
+        requires_pin: false,
+        file_count: 0,
+        storage_used_bytes: 0,
+        max_files: 50,
+        max_storage_bytes: 5 * 1024 * 1024 * 1024,
+        max_file_size_bytes: 2 * 1024 * 1024 * 1024,
+        file_ttl_days: 14,
+        inactivity_days: 90,
+        last_owner_seen_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      },
+      files: [],
+    });
+    vi.mocked(api.getInboxOwnerKnocks).mockResolvedValue({
+      knocks: [
+        {
+          knock_id: knockId,
+          key_exchange: "xwing-v1",
+          kem_ciphertext: wrappedKnock.kemCiphertext,
+          wrapped_key: wrappedKnock.wrappedKey,
+          wrapped_key_iv: wrappedKnock.wrappedKeyIv,
+          encrypted_payload: wrappedKnock.encryptedPayload,
+          payload_iv: wrappedKnock.payloadIv,
+          created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 45_000).toISOString(),
+        },
+      ],
+    });
+
+    const ownerToken = "z".repeat(43);
+    window.location.hash = `#sk=${kp.privateKeyFragment}&ot=${ownerToken}`;
+
+    function P2PDestProbe() {
+      const loc = useLocation();
+      return <div data-testid="p2p-dest">{`${loc.pathname}${loc.hash}`}</div>;
+    }
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/to/${INBOX_ID}/owner`]}>
+          <Routes>
+            <Route path="/to/:inboxId/owner" element={<InboxOwnerPage />} />
+            <Route path="/p/:roomId" element={<P2PDestProbe />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Incoming Direct P2P Beam")).toBeInTheDocument();
+      expect(screen.getByText(/beam\.zip/)).toBeInTheDocument();
+      expect(screen.getByText(/Maya/)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Accept (P2P)" }));
+    await waitFor(() => {
+      expect(api.deleteInboxKnock).toHaveBeenCalledWith(INBOX_ID, knockId, ownerToken);
+      expect(screen.getByTestId("p2p-dest")).toHaveTextContent(`/p/${roomId}#key=${masterKey}`);
+    });
+  });
+
+  it("dismisses incoming P2P knock without navigating", async () => {
+    const testI18n = await createTestI18n();
+    const kp = await generateOwnerKeyPairV2();
+    const knockId = "0".repeat(32);
+    const wrappedKnock = await wrapP2PKnock(
+      {
+        type: "p2p_knock_v1",
+        roomId: "1".repeat(32),
+        masterKey: "2".repeat(43),
+        filename: "ignore.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: 512,
+      },
+      kp.publicKey,
+      INBOX_ID,
+    );
+
+    vi.mocked(api.getInboxOwnerFiles).mockResolvedValue({
+      inbox: {
+        inbox_id: INBOX_ID,
+        display_name: "Voyo Inbox",
+        tier: "free",
+        key_exchange: "xwing-v1",
+        public_key: kp.publicKey,
+        is_paused: false,
+        auto_paused_reason: null,
+        requires_pin: false,
+        file_count: 0,
+        storage_used_bytes: 0,
+        max_files: 50,
+        max_storage_bytes: 5 * 1024 * 1024 * 1024,
+        max_file_size_bytes: 2 * 1024 * 1024 * 1024,
+        file_ttl_days: 14,
+        inactivity_days: 90,
+        last_owner_seen_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      },
+      files: [],
+    });
+    vi.mocked(api.getInboxOwnerKnocks).mockResolvedValue({
+      knocks: [
+        {
+          knock_id: knockId,
+          key_exchange: "xwing-v1",
+          kem_ciphertext: wrappedKnock.kemCiphertext,
+          wrapped_key: wrappedKnock.wrappedKey,
+          wrapped_key_iv: wrappedKnock.wrappedKeyIv,
+          encrypted_payload: wrappedKnock.encryptedPayload,
+          payload_iv: wrappedKnock.payloadIv,
+          created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 45_000).toISOString(),
+        },
+      ],
+    });
+
+    const ownerToken = "w".repeat(43);
+    window.location.hash = `#sk=${kp.privateKeyFragment}&ot=${ownerToken}`;
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/to/${INBOX_ID}/owner`]}>
+          <Routes>
+            <Route path="/to/:inboxId/owner" element={<InboxOwnerPage />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/ignore\.pdf/)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => {
+      expect(api.deleteInboxKnock).toHaveBeenCalledWith(INBOX_ID, knockId, ownerToken);
+      expect(screen.queryByText(/ignore\.pdf/)).not.toBeInTheDocument();
+    });
+  });
+
+  it("renders PairDevicePage with copy link and noindex", async () => {
+    const testI18n = await createTestI18n();
+    const pairId = "9".repeat(32);
+
+    render(
+      <I18nextProvider i18n={testI18n}>
+        <MemoryRouter initialEntries={[`/pair/${pairId}`]}>
+          <Routes>
+            <Route path="/pair/:pairId" element={<PairDevicePage />} />
+          </Routes>
+        </MemoryRouter>
+      </I18nextProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Pair your devices" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+    });
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, nofollow");
   });
 });
