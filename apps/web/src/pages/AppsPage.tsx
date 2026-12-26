@@ -370,6 +370,13 @@ export function AppsPage() {
                     <li key={idx}>{item}</li>
                   ))}
                 </ul>
+                {IOS_APP_STORE_URL && (
+                  <p className="l-apps-note">
+                    <a href={IOS_APP_STORE_URL} target="_blank" rel="noreferrer">
+                      {t("apps.hero.downloadBtn")}
+                    </a>
+                  </p>
+                )}
               </article>
             </FadeIn>
             <FadeIn delay={0.1}>
@@ -380,13 +387,17 @@ export function AppsPage() {
                     <li key={idx}>{item}</li>
                   ))}
                 </ul>
-                {MACOS_APP_STORE_URL && (
+                {MACOS_APP_STORE_URL ? (
                   <p className="l-apps-note">
                     <a href={MACOS_APP_STORE_URL} target="_blank" rel="noreferrer">
                       {t("apps.hero.downloadBtn")}
                     </a>
                   </p>
-                )}
+                ) : IOS_APP_STORE_URL ? (
+                  <p className="l-apps-note">
+                    <Badge>{t("apps.hero.comingSoonBadge")}</Badge>
+                  </p>
+                ) : null}
               </article>
             </FadeIn>
             <FadeIn delay={0.18}>

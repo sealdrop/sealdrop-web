@@ -20,7 +20,7 @@ export function resolveAppStoreConfig(env: AppStoreEnv): AppStoreConfig {
   const rawMacUrl = env.VITE_MACOS_APP_STORE_URL?.trim() ?? "";
   const macosAppStoreUrl = rawMacUrl.startsWith(APPLE_STORE_URL_PREFIX)
     ? rawMacUrl
-    : iosAppStoreUrl;
+    : null;
 
   return {
     iosAppId,

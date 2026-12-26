@@ -2,7 +2,7 @@
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import i18n from "i18next";
@@ -95,7 +95,14 @@ describe("resolveAppStoreConfig", () => {
     expect(resolveAppStoreConfig({ VITE_IOS_APP_STORE_ID: " 6741234567 " })).toEqual({
       iosAppId: "6741234567",
       iosAppStoreUrl: "https://apps.apple.com/app/id6741234567",
-      macosAppStoreUrl: "https://apps.apple.com/app/id6741234567",
+      macosAppStoreUrl: null,
+    });
+    expect(resolveAppStoreConfig({
+      VITE_MACOS_APP_STORE_URL: "https://apps.apple.com/app/id6749999999",
+    })).toEqual({
+      iosAppId: null,
+      iosAppStoreUrl: null,
+      macosAppStoreUrl: "https://apps.apple.com/app/id6749999999",
     });
     expect(resolveAppStoreConfig({
       VITE_IOS_APP_STORE_ID: "6741234567",
@@ -181,6 +188,44 @@ describe("AppsPage", () => {
       expect(screen.getByText(item.caption)).toBeInTheDocument();
       const img = screen.getByAltText(item.alt);
       expect(img.getAttribute("src")).toContain(item.marker);
+    }
+  });
+
+  it("shows iOS App Store links while keeping macOS marked as in review when only iOS ID is configured", async () => {
+    vi.stubEnv("VITE_IOS_APP_STORE_ID", "6850265179");
+    vi.stubEnv("VITE_MACOS_APP_STORE_URL", "");
+    vi.resetModules();
+
+    try {
+      const { AppsPage: ConfiguredAppsPage } = await import("./AppsPage.js");
+      render(
+        <I18nextProvider i18n={i18n}>
+          <MemoryRouter initialEntries={["/apps"]}>
+            <ConfiguredAppsPage />
+          </MemoryRouter>
+        </I18nextProvider>,
+      );
+
+      const storeLinks = screen.getAllByRole("link", { name: "Download on the App Store" });
+      expect(storeLinks).toHaveLength(3);
+      for (const link of storeLinks) {
+        expect(link).toHaveAttribute("href", "https://apps.apple.com/app/id6850265179");
+      }
+
+      const iosCard = screen.getByRole("heading", { name: /iPhone & iPad/i }).closest("article");
+      expect(iosCard).not.toBeNull();
+      expect(within(iosCard!).getByRole("link", { name: "Download on the App Store" })).toHaveAttribute(
+        "href",
+        "https://apps.apple.com/app/id6850265179",
+      );
+
+      const macCard = screen.getByRole("heading", { name: /macOS Menu Bar/i }).closest("article");
+      expect(macCard).not.toBeNull();
+      expect(within(macCard!).queryByRole("link")).toBeNull();
+      expect(within(macCard!).getByText("App Store review in progress")).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
     }
   });
 
