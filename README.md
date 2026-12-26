@@ -2,6 +2,8 @@
 
 > Send or receive a sealed file. No account. Gone after use.
 
+[![Download on the App Store](https://img.shields.io/badge/Download_on_the-App_Store-000000?logo=apple&logoColor=white&style=for-the-badge)](https://apps.apple.com/app/sealdrop/id6850265179) [![Web App](https://img.shields.io/badge/Web_App-sealdrop.io-2563EB?style=for-the-badge)](https://sealdrop.io) [![Android](https://img.shields.io/badge/Android-FOSS_APK_%2F_F--Droid-3DDC84?logo=android&logoColor=white&style=for-the-badge)](https://sealdrop.io/apps#android-install)
+
 This repository contains the **frontend client and browser crypto code**
 for [SealDrop](https://sealdrop.io) — the React/TypeScript app and the
 shared Web Crypto utilities that run entirely in your browser to encrypt
